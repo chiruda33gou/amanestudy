@@ -3,407 +3,362 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>満ち欠けする月クイズ</title>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>角度ドリル</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
 <style>
-/* VOICE: やさしく元気な理科ドリル。小学生がひとりで進められる。
-   IDEA: 夜空に浮かぶ「観察カード」。1問ずつ月の図を見て答える。
-   PICTURE: 問題ごとの月の図（形・公転・空の通り道）を大きく。
-   COLOUR and TYPE: 夜の藍 #101a33、月のクリーム #f6e7a8、正解ミント・不正解サンゴ。Zen Maru Gothic。
-   LAYOUT: 1カラム。上に進み具合、まん中に図と問題、下に選択肢。
-   古いブラウザ対応：CSS変数・grid・gap・clamp()は使わない */
-*{-webkit-box-sizing:border-box;box-sizing:border-box}
-html,body{margin:0;padding:0}
-body{background:#101a33;color:#eef1fb;font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;font-size:17px;line-height:1.6;min-height:100%;overflow-x:hidden}
-.wrap{max-width:720px;margin:0 auto;padding:32px 16px 48px}
-h1{font-size:38px;line-height:1.15;margin:0 0 6px;font-weight:900}
-.lead{color:#a9b3d6;margin:0 0 22px}
-.hero{margin:18px 0 26px}
-.hero svg{width:60px;height:60px;margin-right:8px;vertical-align:middle}
-.chips{margin:8px 0 20px}
-.chip{display:inline-block;border:2px solid #2b3b6b;background:transparent;color:#eef1fb;border-radius:999px;padding:9px 16px;font-family:inherit;font-size:15px;cursor:pointer;min-height:44px;margin:0 8px 8px 0}
-.chip.on{background:#f6e7a8;color:#1a1a2e;border-color:#f6e7a8;font-weight:700}
-.btn{display:inline-block;border:2px solid #f6e7a8;border-radius:14px;padding:12px 24px;font-family:inherit;font-weight:700;font-size:18px;background:#f6e7a8;color:#1a1a2e;cursor:pointer;min-height:52px;margin:0 10px 10px 0}
-.btn.ghost{background:transparent;color:#eef1fb;border-color:#2b3b6b}
-button:focus{outline:3px solid #8fd3ff}
-.top{overflow:hidden;font-size:15px;color:#a9b3d6;margin-bottom:8px;line-height:40px}
-.top .l{float:left;margin-right:16px}
-.top .r{float:right}
-.prog{height:8px;background:#2b3b6b;border-radius:9px;overflow:hidden;margin-bottom:18px}
-.prog i{display:block;height:100%;background:#f6e7a8}
-.card{background:#18254a;border:1px solid #2b3b6b;border-radius:20px;padding:22px}
-.cat{display:inline-block;font-size:13px;color:#f6e7a8;border:1px solid #f6e7a8;border-radius:999px;padding:1px 10px;margin-bottom:10px}
-.q{font-size:21px;font-weight:700;margin:0 0 14px;line-height:1.5}
-.fig{text-align:center;margin:4px 0 16px}
-.fig svg{width:100%;max-width:340px;height:240px}
-.fig.small svg{max-width:140px;height:140px}
-.fig.sky svg{max-width:460px;height:auto}
-.ch{overflow:hidden;margin:0 -5px}
-.opt{display:block;float:left;width:50%;padding:0 5px;margin:0 0 10px}
-.ch.one .opt{float:none;width:100%}
-.opt button{display:block;width:100%;text-align:left;border:2px solid #2b3b6b;background:#121d3c;color:#eef1fb;border-radius:14px;padding:10px 12px;font-family:inherit;font-size:16px;line-height:1.45;cursor:pointer;min-height:58px}
-.opt button:hover{border-color:#f6e7a8}
-.opt .k{display:inline-block;width:28px;height:28px;line-height:28px;text-align:center;border-radius:50%;background:#2b3b6b;font-size:14px;font-weight:700;margin-right:8px;vertical-align:middle}
-.opt svg{width:44px;height:44px;vertical-align:middle;margin-right:8px}
-.opt .t{vertical-align:middle}
-.opt button.ok{border-color:#4fd1a5;background:#123d3a}
-.opt button.ng{border-color:#ff7a6b;background:#3e1f2a}
-.opt button.dim{opacity:.45;filter:alpha(opacity=45)}
-.opt button[disabled]{cursor:default;color:#eef1fb}
-.fb{margin-top:6px;border-radius:14px;padding:14px 16px;display:none}
-.fb.show{display:block}
-.fb.ok{background:#123d3a;border:1px solid #4fd1a5}
-.fb.ng{background:#3e1f2a;border:1px solid #ff7a6b}
-.fb b{font-size:20px}
-.fb p{margin:6px 0 10px}
-.timer{height:6px;border-radius:6px;background:#4a5577;overflow:hidden}
-.timer i{display:block;height:100%;width:100%;background:#eef1fb}
-.skip{background:none;border:0;color:#a9b3d6;font-family:inherit;font-size:14px;text-decoration:underline;cursor:pointer;padding:8px 0;min-height:40px}
-.score{font-size:76px;font-weight:900;line-height:1;color:#f6e7a8}
-.score span{font-size:30px}
-.rv{list-style:none;padding:0;margin:18px 0}
-.rv li{border-top:1px solid #2b3b6b;padding:12px 0}
-.rv small{color:#a9b3d6;display:block;font-size:14px}
-.row{margin-top:18px}
-@media (max-width:520px){
-  h1{font-size:30px}
-  .q{font-size:19px}
-  .card{padding:16px}
-  .opt{float:none;width:100%}
-  .hero svg{width:48px;height:48px}
-  .fig svg{height:210px}
-  .score{font-size:60px}
+/* VOICE: やさしい先生のノート。面積ドリルと同じ仲間に見えること
+   IDEA: 方眼ノートに分度器で描いたような図形と、赤ペンの丸付け
+   PICTURE: 実際の角度どおりに描いた図形。角に弧と数字、求める角は赤の「?」
+   COLOUR and TYPE: 白い方眼紙・墨色・付箋の黄・赤ペン。夜は黒板とチョーク。Zen Maru Gothic
+   LAYOUT: 上に問題用紙（図＋問題文＋4択）、下に図形の選択。720px未満で縦積み
+   互換性: CSS変数・grid・clamp を使わず、ES5 だけで書く（IE11 / 古いSafari 対応） */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#fff;color:#1f2328;font-size:16px;line-height:1.6;font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN",Meiryo,"Yu Gothic",sans-serif;overflow-x:hidden}
+.band{padding:40px 4%;max-width:1240px;margin:0 auto}
+header{margin-bottom:18px;overflow:hidden}
+h1{font-size:44px;line-height:1.1;margin:0 0 8px;font-weight:900;float:left;margin-right:24px}
+.score{float:right;font-weight:700;padding-top:8px}
+.score b{font-size:28px}
+.dots{display:inline-block;margin-left:14px;vertical-align:middle}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #5b6470;margin:0 3px;vertical-align:middle}
+.dot.o{background:#e0262b;border-color:#e0262b}
+.dot.x{background:#5b6470}
+.dot.now{border-color:#1f2328;width:18px;height:18px}
+.sheet{display:-ms-flexbox;display:-webkit-box;display:flex;-ms-flex-align:start;-webkit-box-align:start;align-items:flex-start}
+.left{width:57%;margin-right:4%}
+.right{width:39%}
+.paper{position:relative;border:2px solid #1f2328;border-radius:14px;overflow:hidden;background:#fff}
+.figbox{position:relative;width:100%;height:0;padding-bottom:70%}
+.figbox svg{position:absolute;left:0;top:0;width:100%;height:100%}
+.tag{position:absolute;top:12px;left:12px;background:#1f2328;color:#fff;font-weight:700;font-size:14px;padding:4px 12px;border-radius:99px}
+.qno{color:#5b6470;font-weight:700;margin:0 0 6px}
+.q{font-size:23px;line-height:1.5;font-weight:700;margin:0 0 16px}
+.choices{overflow:hidden;margin:0 -5px 6px}
+.choices button{float:left;width:46%;width:calc(50% - 10px);margin:0 5px 10px;min-height:64px;font-size:26px}
+.choices button small{font-size:13px;color:#5b6470;font-weight:500;margin-right:8px}
+.choices .ok{background:#e0262b;border-color:#e0262b;color:#fff}
+.choices .ok small{color:#fff}
+.choices .ng{background:#eceff2;color:#5b6470}
+button{font-family:inherit;font-weight:700;font-size:16px;min-height:48px;padding:0 20px;border-radius:12px;border:2px solid #1f2328;background:#fff;color:#1f2328;cursor:pointer}
+button:focus{outline:3px solid #ffd84d;outline-offset:2px}
+button[disabled]{cursor:default}
+.btns button{margin:0 8px 8px 0}
+.btns button.main,.end button{background:#1f2328;color:#fff}
+.box{border-radius:12px;padding:12px 16px;background:#f2f5f8;margin-top:8px}
+.hide{display:none}
+.res{font-size:22px;font-weight:900;color:#e0262b}
+.calc{font-size:20px;font-weight:700}
+.small{font-size:14px;color:#5b6470;margin:0}
+.set{margin-top:28px;padding-top:22px;border-top:2px dashed #b3d3ee}
+.set h2{font-size:17px;margin:0 0 8px}
+.chips button{min-height:44px;padding:0 16px;background:#f2f5f8;border-color:#f2f5f8;margin:0 8px 8px 0}
+.chips button.on{background:#ffd84d;color:#1f2328;border-color:#1f2328}
+.end{text-align:center;padding:24px 8px}
+.end .big{font-size:64px;font-weight:900;line-height:1;color:#e0262b}
+/* SVG */
+.g1{stroke:#d6e8f7}.g2{stroke:#b3d3ee}.pbg{fill:#fff}
+.shape{fill:#ffd84d;stroke:#1f2328}.ln{stroke:#1f2328}.tx{fill:#1f2328}.tq{fill:#e0262b}
+.arc{stroke:#1f2328;fill:none}.arcq{stroke:#e0262b;fill:none}.mk{stroke:#e0262b}
+/* 夜（黒板） */
+.dk body{background:#1e3329;color:#f1efe6}
+.dk .paper,.dk button,.dk .pbg{background:#22392f;border-color:#f1efe6;color:#f1efe6;fill:#22392f}
+.dk .tag,.dk .btns button.main,.dk .end button{background:#f1efe6;color:#1e3329}
+.dk .qno,.dk .small,.dk .choices button small{color:#b9c4bb}
+.dk .box,.dk .chips button{background:#2a4437;border-color:#2a4437}
+.dk .chips button.on{background:#e9c94a;color:#1f2328;border-color:#f1efe6}
+.dk .choices .ok{background:#ff7b72;border-color:#ff7b72;color:#1e3329}
+.dk .choices .ng{background:#2a4437;color:#b9c4bb}
+.dk .res,.dk .end .big{color:#ff7b72}
+.dk .dot.now{border-color:#f1efe6}.dk .dot.o{background:#ff7b72;border-color:#ff7b72}
+.dk .g1{stroke:#2d4a3d}.dk .g2{stroke:#3b5d4d}.dk .shape{fill:#e9c94a;stroke:#f1efe6}
+.dk .ln,.dk .arc{stroke:#f1efe6}.dk .tx{fill:#f1efe6}.dk .tq{fill:#ff7b72}.dk .mk,.dk .arcq{stroke:#ff7b72}
+.dk .set{border-top-color:#3b5d4d}
+@media (max-width:900px){h1{font-size:36px}.q{font-size:20px}}
+@media (max-width:720px){
+  .sheet{display:block}
+  .left,.right{width:100%;margin-right:0}
+  .left{margin-bottom:16px}
+  h1,.score{float:none}
 }
+@media (max-width:400px){.choices button{font-size:22px}.band{padding:20px 14px}}
 </style>
 </head>
 <body>
-<div class="wrap" id="app"></div>
+<div class="band">
+  <header>
+    <h1>角度ドリル</h1>
+    <div class="score">正解 <b id="sc">0</b> / 10<span class="dots" id="dots"></span></div>
+  </header>
+
+  <div id="sheet"></div>
+
+  <div class="set">
+    <h2>出題する図形</h2>
+    <div class="chips" id="shapes"></div>
+    <p class="small">図の中の「?」の角度を求めます。数は10°きざみなので暗算で解けます。</p>
+  </div>
+</div>
+
 <script>
 (function(){
-var app = document.getElementById('app');
+var SH={tr:'三角形',rt:'直角三角形',is:'二等辺三角形',qd:'四角形',pg:'平行四辺形'};
+var SHK=['tr','rt','is','qd','pg'];
+var N=10;
+var st={shapes:['tr','rt','is','qd','pg']};
+try{var sv=JSON.parse(window.localStorage.getItem('kakudo')||'null');if(sv&&sv.shapes&&sv.shapes.length)st=sv}catch(e){}
+function save(){try{window.localStorage.setItem('kakudo',JSON.stringify(st))}catch(e){}}
+function $(id){return document.getElementById(id)}
+function r(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function r10(a,b){return 10*r(a/10,b/10)}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function has(a,v){for(var i=0;i<a.length;i++)if(a[i]===v)return true;return false}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+var RAD=Math.PI/180;
+var qs,cur,score,done,last='';
 
-/* ---------- 小さな道具 ---------- */
-function each(list, fn){ for (var n = 0; n < list.length; n++) fn(list[n], n); }
-function map(list, fn){ var out = []; for (var n = 0; n < list.length; n++) out.push(fn(list[n], n)); return out; }
-function byId(id){ return document.getElementById(id); }
-function hasClass(el, c){ return (' ' + el.className + ' ').indexOf(' ' + c + ' ') > -1; }
-function addClass(el, c){ if (!hasClass(el, c)) el.className += (el.className ? ' ' : '') + c; }
-function rnd(n){ return Math.round(n * 10) / 10; }
-
-/* ---------- 図のパーツ ---------- */
-var LIT = '#f6e7a8', DARK = '#38456e', EDGE = '#8a93b3', INK = '#eef1fb', SUB = '#a9b3d6';
-
-function half(cx, cy, r, dir){
-  var p;
-  if (dir === 'right') p = 'M' + cx + ' ' + (cy - r) + 'A' + r + ' ' + r + ' 0 0 1 ' + cx + ' ' + (cy + r) + 'Z';
-  else if (dir === 'left') p = 'M' + cx + ' ' + (cy - r) + 'A' + r + ' ' + r + ' 0 0 0 ' + cx + ' ' + (cy + r) + 'Z';
-  else if (dir === 'top') p = 'M' + (cx - r) + ' ' + cy + 'A' + r + ' ' + r + ' 0 0 1 ' + (cx + r) + ' ' + cy + 'Z';
-  else p = 'M' + (cx - r) + ' ' + cy + 'A' + r + ' ' + r + ' 0 0 0 ' + (cx + r) + ' ' + cy + 'Z';
-  return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + DARK + '"/><path d="' + p + '" fill="' + LIT + '"/>';
-}
-
-// 地球から見た月の形
-function moonAt(cx, cy, r, t){
-  if (t === 'new') return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + DARK + '" stroke="' + EDGE + '" stroke-dasharray="3 3" stroke-width="1.5"/>';
-  if (t === 'full') return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + LIT + '"/>';
-  if (t === 'first') return half(cx, cy, r, 'right');
-  if (t === 'last') return half(cx, cy, r, 'left');
-  if (t === 'crescent') return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + DARK + '"/><path d="M' + cx + ' ' + (cy - r) +
-    'A' + r + ' ' + r + ' 0 0 1 ' + cx + ' ' + (cy + r) + 'A' + (r * 0.5) + ' ' + r + ' 0 0 0 ' + cx + ' ' + (cy - r) + 'Z" fill="' + LIT + '"/>';
-  if (t === 'plain') return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#1c2950" stroke="' + INK + '" stroke-width="2"/>';
-  return half(cx, cy, r, t);
-}
-function icon(t){ return '<svg viewBox="0 0 60 60" width="60" height="60" aria-hidden="true">' + moonAt(30, 30, 24, t) + '</svg>'; }
-function bigMoon(t){ return function(){ return '<svg viewBox="0 0 120 120" width="140" height="140">' + moonAt(60, 60, 48, t) + '</svg>'; }; }
-
-// 矢印は marker を使わず三角形で描く（古いブラウザ対策）
-function arrowLine(x1, y1, x2, y2, color, w){
-  var a = Math.atan2(y2 - y1, x2 - x1), s = 7;
-  var p1x = x2 - s * Math.cos(a - 0.45), p1y = y2 - s * Math.sin(a - 0.45);
-  var p2x = x2 - s * Math.cos(a + 0.45), p2y = y2 - s * Math.sin(a + 0.45);
-  return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + color + '" stroke-width="' + w + '"/>' +
-    '<polygon points="' + rnd(x2) + ',' + rnd(y2) + ' ' + rnd(p1x) + ',' + rnd(p1y) + ' ' + rnd(p2x) + ',' + rnd(p2y) + '" fill="' + color + '"/>';
-}
-
-// 宇宙から見た図（北極の上から）
-function orbit(light, labels){
-  return function(){
-    var cx = 180, cy = 180, R = 100, mr = 16;
-    var pos = {top: [cx, cy - R], left: [cx - R, cy], bottom: [cx, cy + R], right: [cx + R, cy]};
-    var s = '<svg viewBox="0 0 360 360" width="340" height="240" role="img" aria-label="宇宙から見た地球と月">';
-    s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="none" stroke="' + SUB + '" stroke-dasharray="5 5"/>';
-    // 公転の向き（反時計回り）
-    var a1 = -25 * Math.PI / 180, a2 = -60 * Math.PI / 180, Ra = R + 18;
-    var ex = cx + Ra * Math.cos(a2), ey = cy + Ra * Math.sin(a2);
-    s += '<path d="M' + rnd(cx + Ra * Math.cos(a1)) + ' ' + rnd(cy + Ra * Math.sin(a1)) + 'A' + Ra + ' ' + Ra + ' 0 0 0 ' + rnd(ex) + ' ' + rnd(ey) + '" fill="none" stroke="' + SUB + '" stroke-width="2"/>';
-    var ta = a2 - Math.PI / 2; // 進む向き
-    s += '<polygon points="' + rnd(ex + 8 * Math.cos(ta)) + ',' + rnd(ey + 8 * Math.sin(ta)) + ' ' + rnd(ex + 5 * Math.cos(a2)) + ',' + rnd(ey + 5 * Math.sin(a2)) + ' ' + rnd(ex - 5 * Math.cos(a2)) + ',' + rnd(ey - 5 * Math.sin(a2)) + '" fill="' + SUB + '"/>';
-
-    function arrows(dir, lab){
-      var a = '';
-      for (var n = -2; n <= 2; n++){
-        var k = n * 42;
-        if (dir === 'right') a += arrowLine(356, cy + k, cx + R + mr + 14, cy + k, LIT, 2);
-        if (dir === 'left') a += arrowLine(4, cy + k, cx - R - mr - 14, cy + k, LIT, 2);
-        if (dir === 'top') a += arrowLine(cx + k, 4, cx + k, cy - R - mr - 14, LIT, 2);
-        if (dir === 'bottom') a += arrowLine(cx + k, 356, cx + k, cy + R + mr + 14, LIT, 2);
-      }
-      var lp = {right: [340, cy - 52], left: [22, cy - 52], top: [cx + 64, 16], bottom: [cx + 64, 352]}[dir];
-      a += '<text x="' + lp[0] + '" y="' + lp[1] + '" fill="' + LIT + '" font-size="17" font-weight="bold" text-anchor="middle">' + lab + '</text>';
-      return a;
-    }
-    if (light === 'all') s += arrows('top', '①') + arrows('left', '②') + arrows('bottom', '③') + arrows('right', '④');
-    else s += arrows(light, '太陽の光');
-
-    s += light === 'all' ? '<circle cx="' + cx + '" cy="' + cy + '" r="30" fill="#2a6f9e"/>' : half(cx, cy, 30, light);
-    s += '<circle cx="' + cx + '" cy="' + cy + '" r="3" fill="#fff"/><text x="' + cx + '" y="' + (cy + 50) + '" fill="' + INK + '" font-size="14" text-anchor="middle">地球（北極）</text>';
-
-    var off = {top: [0, -26], left: [-28, 6], bottom: [0, 34], right: [30, 6]};
-    each(['top', 'left', 'bottom', 'right'], function(k){
-      var x = pos[k][0], y = pos[k][1];
-      s += light === 'all' ? moonAt(x, y, mr, 'plain') : half(x, y, mr, light);
-      var dx = off[k][0] + (light === 'all' && k === 'top' ? -30 : 0);
-      s += '<text x="' + (x + dx) + '" y="' + (y + off[k][1]) + '" fill="' + INK + '" font-size="17" font-weight="bold" text-anchor="middle">' + labels[k] + '</text>';
-    });
-    return s + '</svg>';
-  };
-}
-var ABCD = {top: 'A', left: 'B', bottom: 'C', right: 'D'};
-var N14 = {top: '①', left: '②', bottom: '③', right: '④'};
-
-// 月の通り道（空）
-function sky(t, moon, dirs){
-  return function(){
-    dirs = dirs || ['東', '南', '西'];
-    var pts = [[46, 150], [170, 46], [294, 150]];
-    var s = '<svg viewBox="0 0 340 200" width="440" height="259" role="img" aria-label="月の通り道">';
-    s += '<path d="M10 160Q170 120 330 160L330 200L10 200Z" fill="#22305a"/><path d="M10 160Q170 120 330 160" fill="none" stroke="' + SUB + '" stroke-width="2"/>';
-    s += '<path d="M58 132Q170 -10 282 132" fill="none" stroke="' + SUB + '" stroke-dasharray="4 5" stroke-width="1.5"/>';
-    s += '<polygon points="282,132 271,126 278,121" fill="' + SUB + '"/>';
-    s += '<line x1="170" y1="64" x2="170" y2="142" stroke="' + SUB + '" stroke-dasharray="2 4"/>';
-    each(pts, function(p, n){
-      if (moon[n]) s += moonAt(p[0], p[1] - (n === 1 ? 0 : 8), 15, moon[n]);
-      if (t[n]) s += '<text x="' + (p[0] + (n === 0 ? -6 : n === 2 ? 6 : 28)) + '" y="' + (p[1] - (n === 1 ? -6 : 30)) + '" fill="' + INK + '" font-size="15" font-weight="bold" text-anchor="' + (n === 1 ? 'start' : 'middle') + '">' + t[n] + '</text>';
-      s += '<text x="' + p[0] + '" y="188" fill="' + INK + '" font-size="16" font-weight="bold" text-anchor="middle">' + dirs[n] + '</text>';
-    });
-    s += '<text x="230" y="178" fill="' + SUB + '" font-size="12">地平線</text>';
-    return s + '</svg>';
-  };
-}
-
-// 月の出〜月の入りのグラフ（学び直し②）
-function graph(){
-  var rows = [['11/4', 0, 12], ['11/11', 6, 18], ['11/18', 12, 24], ['11/25', 18, 30]];
-  function x(h){ return rnd(70 + h * 10.4); }
-  var s = '<svg viewBox="0 0 340 190" width="440" height="246" role="img" aria-label="月の出から月の入りまでのグラフ">';
-  for (var h = 0; h <= 24; h += 6){
-    s += '<line x1="' + x(h) + '" y1="22" x2="' + x(h) + '" y2="170" stroke="' + EDGE + '" stroke-dasharray="2 4"/><text x="' + x(h) + '" y="15" fill="' + SUB + '" font-size="12" text-anchor="middle">' + (h % 24) + '時</text>';
+/* 問題をつくる。ang:各頂点の角度、unk:求める角の番号、hide:表示しない角の番号 */
+function gen(){
+  var shape=pick(st.shapes);
+  if(st.shapes.length>1)while(shape===last)shape=pick(st.shapes);
+  last=shape;
+  var q={shape:shape,hide:[],wr:[]},A,B,C,D,a,p,u,k;
+  if(shape==='tr'){
+    do{A=r10(30,110);B=r10(30,110);C=180-A-B}while(C<30);
+    q.ang=[A,B,C];u=r(0,2);q.unk=u;
+    k=[];for(var i=0;i<3;i++)if(i!==u)k.push(q.ang[i]);
+    q.ans=q.ang[u];
+    q.text='三角形の2つの角が '+k[0]+'° と '+k[1]+'° です。?の角は何度ですか。';
+    q.formula='三角形の3つの角の和は 180°';
+    q.calc='180 − ('+k[0]+' ＋ '+k[1]+') ＝ '+q.ans;
+    q.wr=[360-k[0]-k[1],k[0]+k[1],180-k[0],180-k[1],q.ans+10,q.ans-10];
   }
-  each(rows, function(r, n){
-    var y = 44 + n * 36;
-    function seg(a, b){ return '<line x1="' + x(a) + '" y1="' + y + '" x2="' + x(b) + '" y2="' + y + '" stroke="' + LIT + '" stroke-width="5" stroke-linecap="round"/>'; }
-    s += '<text x="8" y="' + (y + 5) + '" fill="' + INK + '" font-size="14">' + r[0] + '</text>';
-    var end = r[2] > 24 ? r[2] - 24 : r[2];
-    s += r[2] > 24 ? seg(r[1], 24) + seg(0, end) : seg(r[1], r[2]);
-    s += '<circle cx="' + x(end) + '" cy="' + y + '" r="5" fill="' + LIT + '"/>';
-    s += '<circle cx="' + x(r[1]) + '" cy="' + y + '" r="5" fill="#18254a" stroke="' + LIT + '" stroke-width="2"/>';
-  });
-  s += '<text x="70" y="186" fill="' + SUB + '" font-size="11">○月の出　●月の入り（11/25は次の日の朝に入る）</text>';
-  return s + '</svg>';
+  if(shape==='rt'){
+    a=pick([20,30,40,50,60,70]);q.ang=[90,a,90-a];q.unk=2;q.ans=90-a;q.right=0;
+    q.text='直角三角形の1つの角が '+a+'° です。?の角は何度ですか。';
+    q.formula='三角形の3つの角の和は 180°、直角は 90°';
+    q.calc='180 − (90 ＋ '+a+') ＝ '+q.ans;
+    q.wr=[180-a,360-90-a,90+a,a,q.ans+10];
+  }
+  if(shape==='is'){
+    p=pick([20,40,60,80,100,120,140]);B=(180-p)/2;q.ang=[B,B,p];q.ticks=1;
+    if(Math.random()<0.5){
+      q.unk=0;q.hide=[1];q.ans=B;
+      q.text='二等辺三角形の頂点の角が '+p+'° です。?の角は何度ですか。';
+      q.formula='二等辺三角形の底辺の両はしの角は等しい。3つの角の和は 180°';
+      q.calc='(180 − '+p+') ÷ 2 ＝ '+B;
+      q.wr=[180-p,p,(360-p)/2,90-p/2+10,B+10];
+    }else{
+      q.unk=2;q.hide=[1];q.ans=p;
+      q.text='二等辺三角形の底辺の角の1つが '+B+'° です。?の角は何度ですか。';
+      q.formula='二等辺三角形の底辺の両はしの角は等しい。3つの角の和は 180°';
+      q.calc='180 − '+B+' × 2 ＝ '+p;
+      q.wr=[180-B,B,360-B*2,p+20,p-20];
+    }
+  }
+  if(shape==='qd'){
+    do{A=r10(60,130);B=r10(60,130);C=r10(60,130);D=360-A-B-C}while(D<60||D>130);
+    q.ang=[A,B,C,D];u=r(0,3);q.unk=u;q.ans=q.ang[u];
+    k=[];for(i=0;i<4;i++)if(i!==u)k.push(q.ang[i]);
+    q.text='四角形の3つの角が '+k[0]+'°、'+k[1]+'°、'+k[2]+'° です。?の角は何度ですか。';
+    q.formula='四角形の4つの角の和は 360°';
+    q.calc='360 − ('+k[0]+' ＋ '+k[1]+' ＋ '+k[2]+') ＝ '+q.ans;
+    q.wr=[180-k[0]-k[1]-k[2],540-k[0]-k[1]-k[2],360-k[0]-k[1],q.ans+10,q.ans-10,q.ans+20];
+  }
+  if(shape==='pg'){
+    a=pick([50,60,70,80,100,110,120,130]);q.ang=[a,180-a,a,180-a];q.par=1;
+    q.hide=[1,2,3];
+    if(Math.random()<0.5){
+      q.unk=1;q.ans=180-a;
+      q.text='平行四辺形の1つの角が '+a+'° です。となりの?の角は何度ですか。';
+      q.formula='平行四辺形のとなり合う角の和は 180°';
+      q.calc='180 − '+a+' ＝ '+q.ans;
+      q.wr=[a,360-a,90-a+90+10,q.ans+10,q.ans-10];
+    }else{
+      q.unk=2;q.ans=a;
+      q.text='平行四辺形の1つの角が '+a+'° です。向かい合う?の角は何度ですか。';
+      q.formula='平行四辺形の向かい合う角は等しい';
+      q.calc='向かい合う角なので '+a+'°';
+      q.wr=[180-a,360-a,a+10,a-10,360-2*a];
+    }
+  }
+  for(i=0;i<q.hide.length;i++)if(q.hide[i]===q.unk)q.hide.splice(i,1);
+  var ch=[q.ans],v,g=1;
+  shuffle(q.wr);
+  for(i=0;i<q.wr.length;i++){v=q.wr[i];if(ch.length<4&&v>0&&v<360&&v%5===0&&!has(ch,v))ch.push(v)}
+  while(ch.length<4){v=q.ans+(g%2?1:-1)*10*Math.ceil(g/2);if(v>0&&v<360&&!has(ch,v))ch.push(v);g++}
+  q.ch=shuffle(ch);q.mirror=Math.random()<0.5;
+  return q;
 }
 
-/* ---------- 問題 ---------- */
-function M(t, l){ return {m: t, t: l}; }
-var KATA = ['新月', '上げんの月', '満月', '下げんの月'];
-var KATA_PIC = [M('new', '新月'), M('first', '上げんの月'), M('full', '満月'), M('last', '下げんの月')];
-var JI = ['0時', '6時', '12時', '18時'];
-
-var Q = [
-// 月の特ちょう
-{c:'月の特ちょう', q:'太陽のように、自分で光を出している天体を何といいますか。', ch:['恒星','惑星','衛星','クレーター'], a:0, e:'自分で光を出す天体は「恒星」。太陽は恒星です。'},
-{c:'月の特ちょう', q:'地球のように、恒星（太陽）のまわりを公転している天体を何といいますか。', ch:['恒星','惑星','衛星','すい星'], a:1, e:'恒星のまわりを公転する天体は「惑星」。地球は惑星です。'},
-{c:'月の特ちょう', q:'月のように、惑星（地球）のまわりを公転している天体を何といいますか。', ch:['恒星','惑星','衛星','銀河'], a:2, e:'惑星のまわりを公転する天体は「衛星」。月は地球の衛星です。'},
-{c:'月の特ちょう', q:'地球から月までのきょりは、約何kmですか。', ch:['約3万8000km','約38万km','約380万km','約3800万km'], a:1, e:'地球から月までは約38万kmです。'},
-{c:'月の特ちょう', q:'地球から月までには、地球が約何個ならぶくらいはなれていますか。', ch:['約20個','約30個','約40個','約50個'], a:1, e:'約38万kmは、地球が約30個ならぶきょりです。'},
-{c:'月の特ちょう', q:'地球の直径は約13000km、月の直径は約3500kmです。地球の直径は月の約何倍ですか。', ch:['約2倍','約3倍','約4倍','約10倍'], a:2, e:'13000÷3500＝約3.7 → 約4倍。月の大きさは地球を4等分したくらいです。'},
-{c:'月の特ちょう', q:'夜に月が明るく光っているように見えるのはなぜですか。', ch:['月が自分で光を出しているから','月が太陽の光を反射しているから','月の表面が燃えているから','地球の明かりを受けているから'], a:1, one:1, e:'月は自分では光を出していません。太陽の光を反射して光って見えます。'},
-{c:'月の特ちょう', q:'月の表面にある、まるいくぼみを何といいますか。', ch:['クレーター','火口湖','海こう','ぼん地'], a:0, e:'月の表面のくぼみは「クレーター」といいます。'},
-{c:'月の特ちょう', q:'月の表面には空気（大気）がありません。そのため、月の表面の温度はどうなっていますか。', ch:['昼と夜の温度差がとても大きい（100℃以上）','一日中ほとんど同じ温度','地球とほぼ同じ温度','いつも0℃くらい'], a:0, one:1, e:'空気がないので、昼と夜の温度差が100℃以上にもなります。'},
-// 満ち欠け
-{c:'満ち欠けの順と周期', q:'月の形が変わっていく正しい順はどれですか。', ch:['新月→上げんの月→満月→下げんの月','新月→下げんの月→満月→上げんの月','満月→上げんの月→新月→下げんの月','新月→満月→上げんの月→下げんの月'], a:0, one:1, e:'新月 → 上げんの月 → 満月 → 下げんの月 → 新月…の順にくり返します。'},
-{c:'満ち欠けの順と周期', q:'新月から上げんの月になるまで、約何日かかりますか。', ch:['約3日','約7〜8日','約15日','約22〜23日'], a:1, e:'新月から上げんの月までは約7〜8日です。'},
-{c:'満ち欠けの順と周期', q:'新月から満月になるまで、約何日かかりますか。', ch:['約7日','約15日','約23日','約30日'], a:1, e:'新月から満月までは約15日です。'},
-{c:'満ち欠けの順と周期', q:'新月から下げんの月になるまで、約何日かかりますか。', ch:['約7〜8日','約15日','約22〜23日','約30日'], a:2, e:'新月から下げんの月までは約22〜23日です。'},
-{c:'満ち欠けの順と周期', q:'満月が新月の形になるまで、およそ何日かかりますか。', ch:['3日','7日','15日','30日'], a:2, e:'満月から下げんの月まで約7〜8日、そこから新月まで約7〜8日。合わせて約15日です。'},
-{c:'満ち欠けの順と周期', q:'月の満ち欠けの周期（新月から次の新月まで）は約何日ですか。', ch:['約7日','約15日','約23日','約30日'], a:3, e:'月の満ち欠けの周期は約30日です。'},
-{c:'満ち欠けの順と周期', q:'この形の月を何といいますか。', f:bigMoon('full'), small:1, ch:KATA, a:2, e:'全体が光って見える月は「満月」です。'},
-{c:'満ち欠けの順と周期', q:'この形の月（右半分が光っている）を何といいますか。', f:bigMoon('first'), small:1, ch:KATA, a:1, e:'右半分が光る半月は「上げんの月」。新月の約7〜8日後に見られます。'},
-{c:'満ち欠けの順と周期', q:'この形の月（左半分が光っている）を何といいますか。', f:bigMoon('last'), small:1, ch:KATA, a:3, e:'左半分が光る半月は「下げんの月」。新月の約22〜23日後に見られます。'},
-{c:'満ち欠けの順と周期', q:'上げんの月を日本で見ると、どのような形に見えますか。', ch:[M('new','ア'),M('full','イ'),M('last','ウ'),M('first','エ')], a:3, e:'上げんの月は右半分が光って見えます。'},
-{c:'満ち欠けの順と周期', q:'右側が細く光るこの月（三日月）が見られるのは、いつごろですか。', f:bigMoon('crescent'), small:1, ch:['新月と上げんの月のあいだ','上げんの月と満月のあいだ','満月と下げんの月のあいだ','下げんの月と新月のあいだ'], a:0, one:1, e:'新月のあと、右側から少しずつ光る部分がふえていきます。三日月は新月と上げんの月のあいだです。'},
-// 時刻と方角
-{c:'見える時刻と方角', q:'月は、どの方角から出て、どこを通り、どの方角へしずみますか。', ch:['東 → 南 → 西','西 → 南 → 東','東 → 北 → 西','南 → 東 → 北'], a:0, e:'月は太陽と同じように、東から出て、南の空を通り、西へしずみます。'},
-{c:'見える時刻と方角', q:'月の出から南中まで、また南中から月の入りまでは、それぞれおよそ何時間ですか。', ch:['約3時間','約6時間','約12時間','約24時間'], a:1, e:'月の出 → 南中 → 月の入りは、それぞれおよそ6時間です。'},
-{c:'見える時刻と方角', q:'新月 → 上げんの月 → 満月 → 下げんの月と変わるごとに、月の出の時刻はどうなりますか。', ch:['約6時間ずつおそくなる','約6時間ずつ早くなる','いつも同じ時刻','約12時間ずつおそくなる'], a:0, one:1, e:'月の出・南中・月の入りの時刻は、形が変わるごとに約6時間ずつおそくなります。'},
-{c:'見える時刻と方角', q:'新月・上げんの月・満月・下げんの月のうち、太陽と同じ方角にあり、同じように動いていく月はどれですか。', ch:KATA, a:0, e:'新月は太陽と同じ方角にあります。だから明るい昼の空にあって見えません。'},
-{c:'見える時刻と方角', q:'新月が月の出をむかえる（東からのぼる）のは、およそ何時ですか。', ch:JI, a:1, e:'新月は太陽と同じ動き。6時に出て、12時に南中、18時に入ります。'},
-{c:'見える時刻と方角', q:'上げんの月が南中する時刻は、およそ何時ですか。', ch:JI, a:3, e:'上げんの月は 12時に出て → 18時に南中 → 0時に入ります。'},
-{c:'見える時刻と方角', q:'満月が西へしずむ（月の入り）のは、およそ何時ですか。', ch:JI, a:1, e:'満月は 18時に出て → 0時に南中 → 6時に入ります。'},
-{c:'見える時刻と方角', q:'下げんの月が南中する時刻は、およそ何時ですか。', ch:JI, a:1, e:'下げんの月は 0時に出て → 6時に南中 → 12時に入ります。'},
-{c:'見える時刻と方角', q:'下げんの月が西へしずむ（月の入り）のは、およそ何時ですか。', ch:JI, a:2, e:'下げんの月は 0時に出て → 6時に南中 → 12時に入ります。'},
-{c:'見える時刻と方角', q:'図のように、18時に東からのぼり、0時に南中、6時に西へしずむ月はどれですか。', f:sky(['18時','0時','6時'],['plain','plain','plain']), wide:1, ch:KATA, a:2, e:'夕方に出て真夜中に南中する月は満月です。一晩中見えます。'},
-{c:'見える時刻と方角', q:'図のA〜Cは方角を表します。月が18時にAからのぼり、6時にCへしずみました。Bの方角はどれですか。', f:sky(['18時','0時','6時'],['full','full','full'],['A','B','C']), wide:1, ch:['東','西','南','北'], a:2, e:'月は東（A）から出て、南（B）を通り、西（C）へしずみます。'},
-{c:'見える時刻と方角', q:'同じ図で、月がAの方角からのぼり、Bの方角にくるまでに何時間かかりましたか。', f:sky(['18時','0時','6時'],['full','full','full'],['A','B','C']), wide:1, ch:['3時間','6時間','12時間','18時間'], a:1, e:'18時から0時までなので、6時間です。'},
-{c:'見える時刻と方角', q:'右半分が光った月が、18時に南の空に見えました。この月が東からのぼったのは、およそ何時ですか。', f:sky(['','18時',''],[null,'first',null]), wide:1, ch:['6時','12時','15時','0時'], a:1, e:'これは上げんの月。南中の約6時間前、12時ごろにのぼります。'},
-{c:'見える時刻と方角', q:'11月の4日・11日・18日・25日に、月の出から月の入りまでを調べたグラフです。月の出の時刻はどのように変わっていますか。', f:graph, wide:1, ch:['1週間ごとに約6時間ずつおそくなる','1週間ごとに約6時間ずつ早くなる','ほとんど変わらない','1週間ごとに約12時間ずつおそくなる'], a:0, one:1, e:'○（月の出）が 0時 → 6時 → 12時 → 18時と、約6時間ずつ右（おそいほう）へずれています。'},
-{c:'見える時刻と方角', q:'同じグラフで、11月4日（0時に出て12時に入る）に見られた月はどれですか。', f:graph, wide:1, ch:KATA, a:3, e:'0時に出て、6時に南中、12時に入るのは下げんの月です。'},
-// しくみ
-{c:'満ち欠けのしくみ', q:'月が満ち欠けするのはなぜですか。', ch:['太陽の光を反射しながら地球のまわりを公転し、光の当たる部分の見え方が変わるから','地球のかげが月にうつるから','月が自分で形を変えるから','雲が月をかくすから'], a:0, one:1, e:'月は太陽の光を反射しながら地球のまわりを公転しています。地球から見える「光が当たった部分」が変わるので、満ち欠けします。'},
-{c:'満ち欠けのしくみ', q:'北極の上（宇宙）から見たとき、月が地球のまわりを公転する向きはどちらですか。', f:orbit('right', ABCD), ch:['時計の針と同じ向き','時計の針と反対の向き'], a:1, e:'北極の上から見ると、月は時計の針と反対の向き（左回り）に公転しています。'},
-{c:'満ち欠けのしくみ', q:'太陽の光が右から当たっています。④の位置にある月は、地球からどう見えますか。', f:orbit('right', N14), ch:KATA_PIC, a:0, e:'④は太陽と同じ方向。地球からは光が当たっていない側しか見えないので新月です。'},
-{c:'満ち欠けのしくみ', q:'太陽の光が右から当たっています。②の位置にある月は、地球からどう見えますか。', f:orbit('right', N14), ch:KATA_PIC, a:2, e:'②は太陽と反対側。光が当たった面が全部地球を向くので満月です。'},
-{c:'満ち欠けのしくみ', q:'太陽の光が右から当たっています。①の位置にある月は、地球からどう見えますか。', f:orbit('right', N14), ch:KATA_PIC, a:1, e:'④（新月）から左回りに4分の1進んだ①は上げんの月。右半分が光って見えます。'},
-{c:'満ち欠けのしくみ', q:'太陽の光が右から当たっています。③の位置にある月は、地球からどう見えますか。', f:orbit('right', N14), ch:[M('new','ア'),M('full','イ'),M('last','ウ'),M('first','エ')], a:2, e:'③は満月（②）のあとの位置なので下げんの月。左半分が光って見えます。'},
-{c:'満ち欠けのしくみ', q:'太陽の光が左から当たるとき、Cの位置にある月は地球からどう見えますか。', f:orbit('left', ABCD), ch:[M('new','ア'),M('first','イ'),M('last','ウ'),M('full','エ')], a:1, e:'光が左からなら、Bが新月。そこから左回りに進んだCは上げんの月（右半分が光る）です。'},
-{c:'満ち欠けのしくみ', q:'太陽の光が右から当たるとき、下げんの月（左半分が光る）が見えるのは、月がA〜Dのどこにあるときですか。', f:orbit('right', ABCD), ch:['A','B','C','D'], a:2, e:'Dが新月、Aが上げんの月、Bが満月、Cが下げんの月です。'},
-{c:'満ち欠けのしくみ', q:'Dの位置にある月が上げんの月に見えるのは、①〜④のどの方向から太陽の光が当たるときですか。', f:orbit('all', ABCD), ch:['①','②','③','④'], a:2, e:'上げんの月は、新月の位置から左回りに4分の1進んだところ。Dが上げんの月なら新月はC。つまり光は③（下）から当たっています。'},
-{c:'満ち欠けのしくみ', q:'部屋でライトと大小のボールを使った実験。ボールがライトと自分のあいだにあるとき、ボールはどう見えますか。', ch:[M('new','ア'),M('full','イ'),M('first','ウ'),M('last','エ')], a:0, e:'ボールの光が当たっている側は向こう（ライト側）。こちらからは暗い側しか見えないので、新月と同じです。'},
-{c:'満ち欠けのしくみ', q:'ライトの光が右から当たっています。ボールを持った人から見て、右手側が光り、左手側が暗く見えました。このとき見えるボールの形は、何という月と同じですか。', ch:KATA, a:1, e:'右半分が明るく見えるので、上げんの月と同じ形です。'}
-];
-var CATS = ['すべて', '月の特ちょう', '満ち欠けの順と周期', '見える時刻と方角', '満ち欠けのしくみ'];
-
-/* ---------- 状態 ---------- */
-var cat = 'すべて', list = [], idx = 0, score = 0, wrong = [], timer = null, anim = null, locked = false;
-
-function shuffle(a){
-  a = a.slice();
-  for (var k = a.length - 1; k > 0; k--){ var j = Math.floor(Math.random() * (k + 1)); var tmp = a[k]; a[k] = a[j]; a[j] = tmp; }
-  return a;
-}
-function pick(c){
-  if (c === 'すべて') return Q.slice();
-  var out = []; each(Q, function(q){ if (q.c === c) out.push(q); }); return out;
-}
-function label(c){ return typeof c === 'string' ? c : c.t; }
-function stopTimers(){ clearTimeout(timer); clearInterval(anim); }
-
-function home(){
-  stopTimers();
-  var n = pick(cat).length;
-  app.innerHTML =
-    '<div class="hero">' + map(['new', 'crescent', 'first', 'full', 'last'], icon).join('') + '</div>' +
-    '<h1>満ち欠けする月クイズ</h1>' +
-    '<p class="lead">第6回「天体の観測」のプリントから出題。答えると3秒で次の問題へ進みます。</p>' +
-    '<div style="font-weight:bold">出題するはんい</div>' +
-    '<div class="chips">' + map(CATS, function(c, n2){
-      return '<button type="button" class="chip' + (c === cat ? ' on' : '') + '" data-n="' + n2 + '">' + c + '</button>';
-    }).join('') + '</div>' +
-    '<button type="button" class="btn" id="go">' + n + '問ではじめる</button>';
-  each(app.getElementsByTagName('button'), function(b){
-    if (hasClass(b, 'chip')) b.onclick = function(){ cat = CATS[+this.getAttribute('data-n')]; home(); };
-  });
-  byId('go').onclick = function(){ start(pick(cat)); };
+/* 角度どおりの頂点（数学の座標、y上向き）をつくる */
+function verts(q){
+  var A=q.ang[0]*RAD,B=q.ang[1]*RAD,C=q.ang[2]*RAD,L,P,t,i,s,u,d1,d2,dx,dy,det,best=null;
+  if(q.ang.length===3){
+    L=Math.sin(B)/Math.sin(C);
+    P=[[0,0],[1,0],[L*Math.cos(A),L*Math.sin(A)]];
+  }else{
+    var D=q.ang[3]*RAD;
+    for(i=0;i<12;i++){
+      t=q.shape==='pg'?0.75:(0.6+i*0.05);
+      var Dp=[t*Math.cos(A),t*Math.sin(A)];
+      d1=[Math.cos(Math.PI-B),Math.sin(Math.PI-B)];
+      d2=[Math.cos(A+Math.PI+D),Math.sin(A+Math.PI+D)];
+      dx=Dp[0]-1;dy=Dp[1];
+      det=d1[0]*(-d2[1])-d1[1]*(-d2[0]);
+      if(Math.abs(det)<1e-6)continue;
+      s=(dx*(-d2[1])-dy*(-d2[0]))/det;
+      u=(d1[0]*dy-d1[1]*dx)/det;
+      if(s>0.35&&u>0.3){best=[[0,0],[1,0],[1+s*d1[0],s*d1[1]],Dp];if(q.shape==='pg'||(s>0.5&&u>0.45))break}
+    }
+    P=best||[[0,0],[1,0],[1+0.7*Math.cos(Math.PI-B),0.7*Math.sin(Math.PI-B)],[0.7*Math.cos(A),0.7*Math.sin(A)]];
+  }
+  if(q.mirror)for(i=0;i<P.length;i++)P[i]=[-P[i][0],P[i][1]];
+  return P;
 }
 
-function start(qs){ list = shuffle(qs); idx = 0; score = 0; wrong = []; show(); }
+function draw(q,mark){
+  var W=600,H=420,PAD=64,P=verts(q),n=P.length,i,minx=1e9,maxx=-1e9,miny=1e9,maxy=-1e9;
+  for(i=0;i<n;i++){minx=Math.min(minx,P[i][0]);maxx=Math.max(maxx,P[i][0]);miny=Math.min(miny,P[i][1]);maxy=Math.max(maxy,P[i][1])}
+  var k=Math.min((W-2*PAD)/(maxx-minx),(H-2*PAD)/(maxy-miny)),ox=(W-(maxx-minx)*k)/2,oy=(H-(maxy-miny)*k)/2;
+  var S=[];for(i=0;i<n;i++)S.push([ox+(P[i][0]-minx)*k,oy+(maxy-P[i][1])*k]);
+  function f(v){return Math.round(v*10)/10}
+  var poly=[];for(i=0;i<n;i++)poly.push(f(S[i][0])+','+f(S[i][1]));
+  var out='';
+  /* 角の印と数字 */
+  for(i=0;i<n;i++){
+    var V=S[i],a=S[(i+n-1)%n],b=S[(i+1)%n];
+    var u1=[a[0]-V[0],a[1]-V[1]],u2=[b[0]-V[0],b[1]-V[1]],l1=Math.sqrt(u1[0]*u1[0]+u1[1]*u1[1]),l2=Math.sqrt(u2[0]*u2[0]+u2[1]*u2[1]);
+    u1=[u1[0]/l1,u1[1]/l1];u2=[u2[0]/l2,u2[1]/l2];
+    var isU=i===q.unk,hidden=has(q.hide,i),ang=q.ang[i],rr=ang<45?40:30;
+    if(hidden)continue;
+    var cls=isU?'arcq':'arc';
+    if(ang===90&&!isU){
+      out+='<path d="M'+f(V[0]+18*u1[0])+' '+f(V[1]+18*u1[1])+'L'+f(V[0]+18*(u1[0]+u2[0]))+' '+f(V[1]+18*(u1[1]+u2[1]))+'L'+f(V[0]+18*u2[0])+' '+f(V[1]+18*u2[1])+'" class="arc" stroke-width="2.5"/>';
+    }else{
+      var cr=u1[0]*u2[1]-u1[1]*u2[0];
+      out+='<path d="M'+f(V[0]+rr*u1[0])+' '+f(V[1]+rr*u1[1])+'A'+rr+' '+rr+' 0 0 '+(cr>0?1:0)+' '+f(V[0]+rr*u2[0])+' '+f(V[1]+rr*u2[1])+'" class="'+cls+'" stroke-width="'+(isU?4:2.5)+'"/>';
+    }
+    var bx=u1[0]+u2[0],by=u1[1]+u2[1],bl=Math.sqrt(bx*bx+by*by)||1;
+    var dist=Math.max(52,Math.min(100,26/Math.sin(ang*RAD/2)));
+    if(ang===90&&!isU)dist=46;
+    var tx=V[0]+dist*bx/bl,ty=V[1]+dist*by/bl+8;
+    out+='<text x="'+f(tx)+'" y="'+f(ty)+'" text-anchor="middle" font-size="'+(isU?28:22)+'" font-weight="700" class="'+(isU?'tq':'tx')+'">'+(isU?'?':ang+'°')+'</text>';
+  }
+  /* 二等辺三角形：等しい辺の印 */
+  if(q.ticks){
+    var pairs=[[0,2],[1,2]];
+    for(i=0;i<2;i++){
+      var p1=S[pairs[i][0]],p2=S[pairs[i][1]],mx=(p1[0]+p2[0])/2,my=(p1[1]+p2[1])/2,ex=p2[0]-p1[0],ey=p2[1]-p1[1],el=Math.sqrt(ex*ex+ey*ey);
+      var nx=-ey/el*10,ny=ex/el*10;
+      out+='<line x1="'+f(mx-nx)+'" y1="'+f(my-ny)+'" x2="'+f(mx+nx)+'" y2="'+f(my+ny)+'" class="ln" stroke-width="3"/>';
+    }
+  }
+  /* 平行四辺形：平行の印 */
+  if(q.par){
+    var sides=[[0,1,1],[3,2,1],[1,2,2],[0,3,2]];
+    for(i=0;i<4;i++){
+      var s1=S[sides[i][0]],s2=S[sides[i][1]],cx=(s1[0]+s2[0])/2,cy=(s1[1]+s2[1])/2,dx=s2[0]-s1[0],dy=s2[1]-s1[1],dl=Math.sqrt(dx*dx+dy*dy);
+      dx/=dl;dy/=dl;
+      for(var j=0;j<sides[i][2];j++){
+        var hx=cx+dx*(j*10-((sides[i][2]-1)*5)+5),hy=cy+dy*(j*10-((sides[i][2]-1)*5)+5);
+        out+='<path d="M'+f(hx-dx*9-dy*7)+' '+f(hy-dy*9+dx*7)+'L'+f(hx)+' '+f(hy)+'L'+f(hx-dx*9+dy*7)+' '+f(hy-dy*9-dx*7)+'" fill="none" class="ln" stroke-width="2.5"/>';
+      }
+    }
+  }
+  var mk='';
+  if(mark==='o')mk='<ellipse cx="300" cy="215" rx="200" ry="170" fill="none" class="mk" stroke-width="10" transform="rotate(-8 300 215)"/>';
+  if(mark==='x')mk='<line x1="160" y1="360" x2="450" y2="70" class="mk" stroke-width="10" stroke-linecap="round"/>';
+  var grid='';
+  for(i=20;i<W;i+=20)grid+='<line x1="'+i+'" y1="0" x2="'+i+'" y2="'+H+'" class="'+(i%100?'g1':'g2')+'" stroke-width="'+(i%100?1:1.5)+'"/>';
+  for(i=20;i<H;i+=20)grid+='<line x1="0" y1="'+i+'" x2="'+W+'" y2="'+i+'" class="'+(i%100?'g1':'g2')+'" stroke-width="'+(i%100?1:1.5)+'"/>';
+  $('figbox').innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" preserveAspectRatio="xMidYMid meet" role="img" aria-label="'+q.text+'">'+
+    '<rect width="600" height="420" class="pbg"/>'+grid+
+    '<polygon points="'+poly.join(' ')+'" class="shape" stroke-width="3.5" stroke-linejoin="round"/>'+out+mk+'</svg>';
+}
+
+function dots(){
+  var h='',i;for(i=0;i<qs.length;i++)h+='<span class="dot '+(qs[i].res||'')+(i===cur&&!done?' now':'')+'"></span>';
+  $('dots').innerHTML=h;$('sc').innerHTML=score;
+}
+
+var SHEET='<div class="sheet"><div class="left"><div class="paper"><div class="figbox" id="figbox"></div><span class="tag" id="tag"></span></div></div>'+
+  '<div class="right"><p class="qno" id="qno"></p><p class="q" id="q"></p><div class="choices" id="choices"></div>'+
+  '<div class="btns"><button type="button" id="hintBtn">ヒント</button><button type="button" class="main" id="next" disabled>次の問題 →</button></div>'+
+  '<div class="box hide" id="hint"></div><div class="box hide" id="result"></div></div></div>';
 
 function show(){
-  locked = false;
-  var q = list[idx];
-  var long = q.one;
-  each(q.ch, function(c){ if (typeof c === 'string' && c.length > 14) long = true; });
-  var ch = map(q.ch, function(c, k){
-    var pic = typeof c === 'string' ? '' : icon(c.m);
-    return '<div class="opt"><button type="button" data-k="' + k + '"><span class="k">' + (k + 1) + '</span>' + pic + '<span class="t">' + label(c) + '</span></button></div>';
-  }).join('');
-  var figCls = q.wide ? ' sky' : (q.small ? ' small' : '');
-  app.innerHTML =
-    '<div class="top"><span class="l">' + (idx + 1) + ' / ' + list.length + ' 問</span><span class="l">正解 ' + score + '</span><button type="button" class="skip r" id="quit">やめる</button></div>' +
-    '<div class="prog"><i style="width:' + (idx / list.length * 100) + '%"></i></div>' +
-    '<div class="card"><span class="cat">' + q.c + '</span>' +
-      '<p class="q">' + q.q + '</p>' +
-      (q.f ? '<div class="fig' + figCls + '">' + q.f() + '</div>' : '') +
-      '<div class="ch' + (long ? ' one' : '') + '">' + ch + '</div>' +
-      '<div class="fb" id="fb"></div>' +
-    '</div>';
-  each(app.getElementsByTagName('button'), function(b){
-    if (b.getAttribute('data-k') !== null) b.onclick = function(){ answer(+this.getAttribute('data-k')); };
-  });
-  byId('quit').onclick = home;
-  window.scrollTo(0, 0);
+  var q=qs[cur],h='',i;
+  $('tag').innerHTML=SH[q.shape];$('qno').innerHTML='第'+(cur+1)+'問';$('q').innerHTML=q.text;
+  for(i=0;i<4;i++)h+='<button type="button" data-v="'+q.ch[i]+'"><small>'+(i+1)+'</small>'+q.ch[i]+'°</button>';
+  $('choices').innerHTML=h;
+  $('next').disabled=true;$('hintBtn').disabled=false;
+  $('hint').className='box hide';$('result').className='box hide';
+  draw(q);dots();
 }
 
-function answer(k){
-  if (locked) return;
-  locked = true;
-  var q = list[idx], ok = k === q.a;
-  if (ok) score++; else wrong.push(q);
-  each(app.getElementsByTagName('button'), function(b){
-    var d = b.getAttribute('data-k');
-    if (d === null) return;
-    var n = +d;
-    b.disabled = true;
-    if (n === q.a) addClass(b, 'ok'); else if (n === k) addClass(b, 'ng'); else addClass(b, 'dim');
-  });
-  var fb = byId('fb');
-  fb.className = 'fb show ' + (ok ? 'ok' : 'ng');
-  fb.innerHTML = '<b>' + (ok ? '○ 正解！' : '× ざんねん…') + '</b>' + (ok ? '' : '　答え：' + label(q.ch[q.a])) +
-    '<p>' + q.e + '</p><div class="timer"><i id="bar"></i></div><button type="button" class="skip" id="nx">すぐ次へ ›</button>';
-  byId('nx').onclick = next;
-  if (fb.scrollIntoView) { try { fb.scrollIntoView(false); } catch (e) {} }
+function start(){
+  qs=[];for(var i=0;i<N;i++)qs.push(gen());
+  cur=0;score=0;done=false;
+  $('sheet').innerHTML=SHEET;bind();show();
+}
 
-  // 3秒カウントダウン（CSSアニメーションを使わず、どのブラウザでも動くように）
-  var bar = byId('bar'), t0 = new Date().getTime();
-  anim = setInterval(function(){
-    var left = 1 - (new Date().getTime() - t0) / 3000;
-    if (left < 0) left = 0;
-    bar.style.width = (left * 100) + '%';
-  }, 50);
-  timer = setTimeout(next, 3000);
+function check(v){
+  var q=qs[cur];if(q.res)return;
+  var ok=v===q.ans;q.res=ok?'o':'x';if(ok)score++;
+  var bs=$('choices').getElementsByTagName('button'),i,bv;
+  for(i=0;i<bs.length;i++){bv=+bs[i].getAttribute('data-v');bs[i].disabled=true;if(bv===q.ans)bs[i].className='ok';else if(bv===v)bs[i].className='ng'}
+  draw(q,q.res);
+  $('result').className='box';
+  $('result').innerHTML='<div class="res">'+(ok?'せいかい！':'ざんねん…')+'</div><p class="small" style="margin:4px 0 2px">'+q.formula+'</p><div class="calc">'+q.calc+'</div><div style="font-weight:700;margin-top:4px">答え　'+q.ans+'°</div>';
+  $('hintBtn').disabled=true;$('next').disabled=false;
+  $('next').innerHTML=cur===N-1?'結果を見る →':'次の問題 →';
+  try{$('next').focus()}catch(e){}
+  dots();
 }
 
 function next(){
-  stopTimers();
-  idx++;
-  if (idx < list.length) show(); else result();
+  if(cur<N-1){cur++;show();return}
+  done=true;dots();
+  var msg=score===10?'満点！すばらしい！':score>=7?'よくできました！':score>=4?'あと少し！もう一度やってみよう':'きまりを見ながら、もう一度チャレンジ！';
+  var miss='',i;for(i=0;i<qs.length;i++)if(qs[i].res==='x')miss+='<li>'+SH[qs[i].shape]+'：'+qs[i].calc+'</li>';
+  $('sheet').innerHTML='<div class="paper end"><p class="qno">10問の結果</p><div class="big">'+score+' / 10</div><p class="q" style="margin:12px 0 18px">'+msg+'</p>'+
+    (miss?'<div class="box" style="text-align:left;max-width:560px;margin:0 auto 18px"><b>まちがえた問題の式</b><ul style="margin:6px 0 0;padding-left:1.2em">'+miss+'</ul></div>':'')+
+    '<button type="button" id="again">もう一度（新しい10問）</button></div>';
+  $('again').onclick=start;
 }
 
-function result(){
-  var pct = Math.round(score / list.length * 100);
-  var msg = pct === 100 ? 'パーフェクト！月はかんぺきです。' :
-            pct >= 80 ? 'よくできました！あと少しで全問正解。' :
-            pct >= 50 ? 'いい調子。まちがえた問題をもう一度やってみよう。' :
-            'プリントを見直してから、もう一度ちょうせんしよう。';
-  var w = wrong.slice(), done = list.slice();
-  app.innerHTML =
-    '<div class="hero">' + map(['new', 'crescent', 'first', 'full'], icon).join('') + '</div>' +
-    '<div class="card"><div class="score">' + score + '<span> / ' + list.length + '</span></div>' +
-    '<p style="font-size:19px;font-weight:bold;margin:10px 0 0">' + msg + '</p>' +
-    (w.length ? '<ul class="rv">' + map(w, function(q){ return '<li>' + q.q + '<small>答え：' + label(q.ch[q.a]) + '</small></li>'; }).join('') + '</ul>' : '') +
-    '<div class="row">' +
-      (w.length ? '<button type="button" class="btn" id="rw">まちがえた問題だけ（' + w.length + '問）</button>' : '') +
-      '<button type="button" class="btn' + (w.length ? ' ghost' : '') + '" id="ag">もう一度</button>' +
-      '<button type="button" class="btn ghost" id="hm">はじめにもどる</button>' +
-    '</div></div>';
-  if (w.length) byId('rw').onclick = function(){ start(w); };
-  byId('ag').onclick = function(){ start(done); };
-  byId('hm').onclick = home;
-  window.scrollTo(0, 0);
+function btnOf(e){var t=e.target||e.srcElement;while(t&&t.nodeName!=='BUTTON'){if(t.nodeName==='DIV')return null;t=t.parentNode}return t}
+
+function bind(){
+  $('choices').onclick=function(e){e=e||window.event;var b=btnOf(e);if(b&&!b.disabled)check(+b.getAttribute('data-v'))};
+  $('next').onclick=next;
+  $('hintBtn').onclick=function(){$('hint').className='box';$('hint').innerHTML='<b>ヒント</b>　'+qs[cur].formula};
 }
 
-// キーボード 1〜4 で回答
-function onKey(e){
-  e = e || window.event;
-  var code = e.keyCode || e.which;
-  var n = code >= 49 && code <= 52 ? code - 48 : (code >= 97 && code <= 100 ? code - 96 : 0);
-  if (!n || locked || !list[idx] || !byId('fb')) return;
-  if (n <= list[idx].ch.length) answer(n - 1);
+function chips(){
+  var h='',i;
+  for(i=0;i<SHK.length;i++)h+='<button type="button" data-s="'+SHK[i]+'" class="'+(has(st.shapes,SHK[i])?'on':'')+'">'+SH[SHK[i]]+'</button>';
+  $('shapes').innerHTML=h;
 }
-if (document.addEventListener) document.addEventListener('keydown', onKey, false);
-else document.attachEvent('onkeydown', onKey);
+$('shapes').onclick=function(e){e=e||window.event;var b=btnOf(e);if(!b)return;var k=b.getAttribute('data-s'),n=[],i;
+  if(has(st.shapes,k)){if(st.shapes.length===1)return;for(i=0;i<st.shapes.length;i++)if(st.shapes[i]!==k)n.push(st.shapes[i]);st.shapes=n}
+  else st.shapes.push(k);
+  save();chips();start()};
 
-home();
+document.onkeydown=function(e){e=e||window.event;if(done||!qs)return;var t=e.target||e.srcElement;if(t&&t.parentNode&&t.parentNode.id==='shapes')return;
+  var n=+(e.key||String.fromCharCode(e.keyCode));if(n>=1&&n<=4){var bs=$('choices')?$('choices').getElementsByTagName('button'):[];if(bs[n-1]&&!bs[n-1].disabled)check(+bs[n-1].getAttribute('data-v'))}};
+
+/* 夜の配色：ビューアの指定（data-theme）か端末のダークモードに合わせる */
+var root=document.documentElement;
+function theme(){var t=root.getAttribute('data-theme'),dk=t==='dark'||(t!=='light'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+  var c=(' '+root.className+' ').replace(' dk ',' ').replace(/^\s+|\s+$/g,'');root.className=dk?(c?c+' dk':'dk'):c}
+theme();
+if(window.MutationObserver)new MutationObserver(theme).observe(root,{attributes:true,attributeFilter:['data-theme']});
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');if(mq.addListener)mq.addListener(theme)}
+
+chips();start();
 })();
 </script>
 </body>
