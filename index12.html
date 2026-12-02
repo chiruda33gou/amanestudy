@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>方陣算ドリル</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+/* VOICE: やさしい先生のノート。面積・角度・植木算ドリルと同じ仲間に見えること
+   IDEA: 方眼ノートに碁石を正方形に並べる。答え合わせで、4つのまとまりに色分けされる
+   PICTURE: 答える前は、かどの部分の碁石と「…」だけの見取り図。答えたあとは全部の碁石を色分けで表示
+   COLOUR and TYPE: 白い方眼紙・墨色の碁石・赤ペン。まとまりは黒・赤・青・緑。夜は黒板。Zen Maru Gothic
+   LAYOUT: 上に問題用紙（図＋問題文＋4択）、下に設定。720px未満で縦積み
+   互換性: CSS変数・grid・clamp を使わず、ES5 だけで書く（IE11 / 古いSafari 対応） */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#fff;color:#1f2328;font-size:16px;line-height:1.6;font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN",Meiryo,"Yu Gothic",sans-serif;overflow-x:hidden}
+.band{padding:40px 4%;max-width:1240px;margin:0 auto}
+header{margin-bottom:18px;overflow:hidden}
+h1{font-size:44px;line-height:1.1;margin:0 0 8px;font-weight:900;float:left;margin-right:24px}
+.score{float:right;font-weight:700;padding-top:8px}
+.score b{font-size:28px}
+.dots{display:inline-block;margin-left:14px;vertical-align:middle}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #5b6470;margin:0 3px;vertical-align:middle}
+.dot.o{background:#e0262b;border-color:#e0262b}
+.dot.x{background:#5b6470}
+.dot.now{border-color:#1f2328;width:18px;height:18px}
+.sheet{display:-ms-flexbox;display:-webkit-box;display:flex;-ms-flex-align:start;-webkit-box-align:start;align-items:flex-start}
+.left{width:57%;margin-right:4%}
+.right{width:39%}
+.paper{position:relative;border:2px solid #1f2328;border-radius:14px;overflow:hidden;background:#fff}
+.figbox{position:relative;width:100%;height:0;padding-bottom:70%}
+.figbox svg{position:absolute;left:0;top:0;width:100%;height:100%}
+.tag{position:absolute;top:12px;left:12px;background:#1f2328;color:#fff;font-weight:700;font-size:14px;padding:4px 12px;border-radius:99px}
+.qno{color:#5b6470;font-weight:700;margin:0 0 6px}
+.q{font-size:22px;line-height:1.55;font-weight:700;margin:0 0 16px}
+.choices{overflow:hidden;margin:0 -5px 6px}
+.choices button{float:left;width:46%;width:calc(50% - 10px);margin:0 5px 10px;min-height:64px;font-size:26px}
+.choices button small{font-size:13px;color:#5b6470;font-weight:500;margin-right:8px}
+.choices .ok{background:#e0262b;border-color:#e0262b;color:#fff}
+.choices .ok small{color:#fff}
+.choices .ng{background:#eceff2;color:#5b6470}
+button{font-family:inherit;font-weight:700;font-size:16px;min-height:48px;padding:0 20px;border-radius:12px;border:2px solid #1f2328;background:#fff;color:#1f2328;cursor:pointer}
+button:focus{outline:3px solid #ffd84d;outline-offset:2px}
+button[disabled]{cursor:default}
+.btns button{margin:0 8px 8px 0}
+.btns button.main,.end button{background:#1f2328;color:#fff}
+.box{border-radius:12px;padding:12px 16px;background:#f2f5f8;margin-top:8px}
+.hide{display:none}
+.res{font-size:22px;font-weight:900;color:#e0262b}
+.calc{font-size:20px;font-weight:700}
+.small{font-size:14px;color:#5b6470;margin:0}
+.set{overflow:hidden;margin-top:28px;padding-top:22px;border-top:2px dashed #b3d3ee}
+.set .col{float:left;width:48%;margin-right:4%}
+.set .col+.col{margin-right:0}
+.set h2{font-size:17px;margin:0 0 8px}
+.chips button{min-height:44px;padding:0 16px;background:#f2f5f8;border-color:#f2f5f8;margin:0 8px 8px 0}
+.chips button.on{background:#ffd84d;color:#1f2328;border-color:#1f2328}
+.end{text-align:center;padding:24px 8px}
+.end .big{font-size:64px;font-weight:900;line-height:1;color:#e0262b}
+/* SVG */
+.g1{stroke:#d6e8f7}.g2{stroke:#b3d3ee}.pbg{fill:#fff}
+.ln{stroke:#1f2328}.tx{fill:#1f2328}.tq{fill:#e0262b}.tn{fill:#5b6470}
+.s0{fill:#1f2328}.s1{fill:#e0262b}.s2{fill:#2a6fd6}.s3{fill:#2f9a4c}.sg{fill:#c9ced4}.sv{fill:#1f2328}
+.st{stroke:#fff}.ol{fill:none;stroke:#8a939e}.mk{stroke:#e0262b}.lbg{fill:#fff;stroke:#1f2328}
+/* 夜（黒板） */
+.dk body{background:#1e3329;color:#f1efe6}
+.dk .paper,.dk button,.dk .pbg,.dk .lbg{background:#22392f;border-color:#f1efe6;color:#f1efe6;fill:#22392f}
+.dk .lbg{stroke:#f1efe6}
+.dk .tag,.dk .btns button.main,.dk .end button{background:#f1efe6;color:#1e3329}
+.dk .qno,.dk .small,.dk .choices button small{color:#b9c4bb}
+.dk .box,.dk .chips button{background:#2a4437;border-color:#2a4437}
+.dk .chips button.on{background:#e9c94a;color:#1f2328;border-color:#f1efe6}
+.dk .choices .ok{background:#ff7b72;border-color:#ff7b72;color:#1e3329}
+.dk .choices .ng{background:#2a4437;color:#b9c4bb}
+.dk .res,.dk .end .big{color:#ff7b72}
+.dk .dot.now{border-color:#f1efe6}.dk .dot.o{background:#ff7b72;border-color:#ff7b72}.dk .g1{stroke:#2d4a3d}.dk .g2{stroke:#3b5d4d}
+.dk .ln{stroke:#f1efe6}.dk .tx{fill:#f1efe6}.dk .tq{fill:#ff7b72}.dk .tn{fill:#b9c4bb}
+.dk .s0,.dk .sv{fill:#f1efe6}.dk .s1{fill:#ff7b72}.dk .s2{fill:#7fb2ff}.dk .s3{fill:#7fd68f}.dk .sg{fill:#4d6a5c}
+.dk .st{stroke:#22392f}.dk .ol{stroke:#b9c4bb}.dk .mk{stroke:#ff7b72}
+.dk .set{border-top-color:#3b5d4d}
+@media (max-width:900px){h1{font-size:36px}.q{font-size:19px}}
+@media (max-width:720px){
+  .sheet{display:block}
+  .left,.right,.set .col{width:100%;margin-right:0;float:none}
+  .left{margin-bottom:16px}
+  h1,.score{float:none}
+  .set .col{margin-bottom:12px}
+}
+@media (max-width:400px){.choices button{font-size:22px}.band{padding:20px 14px}}
+</style>
+</head>
+<body>
+<div class="band">
+  <header>
+    <h1>方陣算ドリル</h1>
+    <div class="score">正解 <b id="sc">0</b> / 10<span class="dots" id="dots"></span></div>
+  </header>
+
+  <div id="sheet"></div>
+
+  <div class="set">
+    <div class="col">
+      <h2>出題する形</h2>
+      <div class="chips" id="types"></div>
+    </div>
+    <div class="col">
+      <h2>問題の種類</h2>
+      <div class="chips" id="levels"></div>
+      <p class="small" id="lvdesc"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+var TY={all:'中までつまった方陣',ring:'まわりの1列',hol:'中がからの方陣',grow:'1まわりふやす'};
+var TYK=['all','ring','hol','grow'];
+var LV={a:['個数を求める','1辺の数から、碁石の個数を求めます'],c:['チャレンジ','碁石の個数から、1辺の数を逆に求めます']};
+var LVK=['a','c'];
+var N=10;
+function has(a,v){for(var i=0;i<a.length;i++)if(a[i]===v)return true;return false}
+var st={types:['all','ring','hol','grow'],lv:'a'};
+try{var sv=JSON.parse(window.localStorage.getItem('hojin')||'null');if(sv&&sv.types&&sv.types.length&&LV[sv.lv])st=sv}catch(e){}
+function save(){try{window.localStorage.setItem('hojin',JSON.stringify(st))}catch(e){}}
+function $(id){return document.getElementById(id)}
+function r(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function isInt(v){return typeof v==='number'&&isFinite(v)&&Math.floor(v)===v}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+var qs,cur,score,done,last='';
+
+function gen(){
+  var type=pick(st.types);
+  if(st.types.length>1)while(type===last)type=pick(st.types);
+  last=type;
+  var rev=st.lv==='c',q={type:type,rev:rev,k:1,wr:[]},n,k,T;
+  if(type==='all'){
+    n=r(3,10);T=n*n;q.n=n;q.side=n;q.formula='中までつまった方陣：全部の数 ＝ 1辺の数 × 1辺の数';
+    if(!rev){q.text='碁石を、1辺に '+n+'個ずつ、中までぎっしり正方形に並べます。碁石は全部で何個ですか。';q.calc=n+' × '+n+' ＝ '+T;q.ans=T;q.wr=[4*n,4*n-4,n*2,(n+1)*(n+1),T-n]}
+    else{q.given='全部で '+T+'個';q.text='碁石を中までぎっしり正方形に並べたら、全部で '+T+'個でした。1辺には何個並んでいますか。';q.calc='□ × □ ＝ '+T+'　→　'+n+' × '+n+' ＝ '+T;q.ans=n;q.wr=[T/4,T/2,n+1,n-1,n+2]}
+  }
+  if(type==='ring'){
+    n=r(4,12);T=4*(n-1);q.n=n;q.side=n;q.formula='まわりの数 ＝ (1辺の数 − 1) × 4　（かどを2回数えないように）';
+    if(!rev){q.text='碁石を、1辺に '+n+'個ずつ正方形に並べました。いちばん外側の1まわりには、碁石が何個ありますか。';q.calc='('+n+' − 1) × 4 ＝ '+T;q.ans=T;q.wr=[4*n,4*n-8,4*n+4,n*n,2*n]}
+    else{q.given='まわり '+T+'個';q.text='碁石を正方形に並べました。いちばん外側の1まわりの碁石は '+T+'個です。1辺には何個並んでいますか。';q.calc=T+' ÷ 4 ＋ 1 ＝ '+n;q.ans=n;q.wr=[T/4,T/4-1,T/4+2,n+2]}
+  }
+  if(type==='hol'){
+    k=pick([2,2,3]);n=k===2?r(6,10):r(8,11);T=4*k*(n-k);q.n=n;q.side=n;q.k=k;
+    q.formula='中がからの方陣：全部の数 ＝ (外側の1辺 − 列の数) × 列の数 × 4';
+    if(!rev){q.text='中がからの正方形の形に、碁石を '+k+'列に並べます。いちばん外側の1辺は '+n+'個です。碁石は全部で何個ですか。';q.calc='('+n+' − '+k+') × '+k+' × 4 ＝ '+T;q.ans=T;q.wr=[4*k*n,4*(n-1)*k,n*n-(n-k)*(n-k),4*(n-k),T+4*k]}
+    else{q.given='全部で '+T+'個';q.text='中がからの正方形の形に、碁石を '+k+'列に並べたら、全部で '+T+'個でした。いちばん外側の1辺は何個ですか。';q.calc=T+' ÷ 4 ÷ '+k+' ＋ '+k+' ＝ '+n;q.ans=n;q.wr=[T/4/k,n-k+1,n+1,n-1,T/4]}
+  }
+  if(type==='grow'){
+    n=r(3,9);T=4*(n+1);q.n=n+2;q.side=n;q.grow=1;
+    q.formula='1まわりふやすと、1辺は2個ふえる。ふえる数 ＝ (新しい1辺 − 1) × 4';
+    if(!rev){q.text='1辺に '+n+'個ずつ、中までぎっしり正方形に並べた碁石があります。この外側に、もう1まわり碁石を並べます。碁石はあと何個いりますか。';q.calc='新しい1辺 '+n+' ＋ 2 ＝ '+(n+2)+'　→　('+(n+2)+' − 1) × 4 ＝ '+T;q.ans=T;q.wr=[4*n,4*(n-1),4*n+8,2*n+1,(n+1)*(n+1)-n*n]}
+    else{q.given='ふえた '+T+'個';q.text='中までぎっしり正方形に並べた碁石の外側に、もう1まわり並べたら、あと '+T+'個いりました。はじめの1辺は何個でしたか。';q.calc=T+' ÷ 4 ＋ 1 ＝ '+(n+2)+'（新しい1辺）　→　'+(n+2)+' − 2 ＝ '+n;q.ans=n;q.wr=[n+2,n+1,T/4,n-1]}
+  }
+  q.unit='個';
+  var ch=[q.ans],i,v,g=1;
+  shuffle(q.wr);
+  for(i=0;i<q.wr.length;i++){v=q.wr[i];if(ch.length<4&&isInt(v)&&v>0&&!has(ch,v))ch.push(v)}
+  while(ch.length<4){v=q.ans+(g%2?1:-1)*Math.ceil(g/2)*(q.rev?1:4);if(v>0&&!has(ch,v))ch.push(v);g++}
+  q.ch=shuffle(ch);
+  return q;
+}
+
+function f(v){return Math.round(v*10)/10}
+function lab(x,y,txt,cls,size,anc){return '<text x="'+f(x)+'" y="'+f(y)+'" text-anchor="'+(anc||'middle')+'" font-size="'+(size||22)+'" font-weight="700" class="'+(cls||'tx')+'">'+txt+'</text>'}
+function line(x1,y1,x2,y2,w,dash){return '<line x1="'+f(x1)+'" y1="'+f(y1)+'" x2="'+f(x2)+'" y2="'+f(y2)+'" class="ln" stroke-width="'+(w||2)+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>'}
+function boxlab(x,y,txt,cls){return '<rect x="'+f(x-34)+'" y="'+f(y-14)+'" width="68" height="28" rx="6" class="lbg" stroke-width="0"/>'+lab(x,y+7,txt,cls,19)}
+
+/* 外側の帯（太さ k）を、かざぐるまのように4つのまとまりに分ける */
+function band(i,j,n,k){
+  if(Math.min(i,j,n-1-i,n-1-j)>=k)return -1;
+  if(i<k&&j<n-k)return 0;
+  if(j>=n-k&&i<n-k)return 1;
+  if(i>=n-k&&j>=k)return 2;
+  return 3;
+}
+
+function draw(q,mark){
+  var W=600,H=420,out='',i,j,full=!!mark;
+  /* 答える前は、碁石を数えて答えが分からないよう、決まった大きさの見取り図で描く */
+  var n=full?q.n:(q.type==='hol'?q.k*2+5:(q.grow?9:8));
+  var top=70,bottom=q.given?355:385,cell=Math.min((bottom-top)/n,440/n),gw=cell*n,x0=(W-gw)/2,y0=top+((bottom-top)-gw)/2;
+  var rs=cell*0.4;
+  function cx(j){return x0+cell*(j+0.5)}
+  function cy(i){return y0+cell*(i+0.5)}
+  function stone(i,j,cls){return '<circle cx="'+f(cx(j))+'" cy="'+f(cy(i))+'" r="'+f(rs)+'" class="'+cls+' st" stroke-width="1.5"/>'}
+  function hollow(i,j){return '<circle cx="'+f(cx(j))+'" cy="'+f(cy(i))+'" r="'+f(rs*0.85)+'" class="ol" stroke-width="1.2" stroke-dasharray="3 3"/>'}
+  var kk=q.type==='hol'?q.k:1;
+  if(full){
+    for(i=0;i<n;i++)for(j=0;j<n;j++){
+      var b=band(i,j,n,kk);
+      if(q.type==='all')out+=stone(i,j,'s0');
+      else if(q.type==='ring')out+=b>=0?stone(i,j,'s'+b):stone(i,j,'sg');
+      else if(q.type==='hol'){if(b>=0)out+=stone(i,j,'s'+b)}
+      else out+=b>=0?stone(i,j,'s'+b):stone(i,j,'sg');
+    }
+  }else{
+    /* 見取り図：外わくの点線、かどの部分の碁石、「…」 */
+    out+='<rect x="'+f(x0+cell*0.1)+'" y="'+f(y0+cell*0.1)+'" width="'+f(gw-cell*0.2)+'" height="'+f(gw-cell*0.2)+'" fill="none" class="ln" stroke-width="1.5" stroke-dasharray="6 6"/>';
+    if(q.type==='hol')out+='<rect x="'+f(x0+cell*kk-cell*0.1)+'" y="'+f(y0+cell*kk-cell*0.1)+'" width="'+f(gw-cell*kk*2+cell*0.2)+'" height="'+f(gw-cell*kk*2+cell*0.2)+'" fill="none" class="ln" stroke-width="1.5" stroke-dasharray="6 6"/>';
+    var cm=q.grow?1:kk;
+    for(i=0;i<n;i++)for(j=0;j<n;j++){
+      var crn=(i<cm||i>=n-cm)&&(j<cm||j>=n-cm),tl=i<3&&j<3;
+      if(q.type==='all'){if(tl||((i===0||i===n-1)&&(j===0||j===n-1)))out+=stone(i,j,'sv');continue}
+      if(band(i,j,n,cm)>=0&&(tl||crn))out+=stone(i,j,'sv');
+    }
+    if(q.grow){for(i=1;i<4;i++)for(j=1;j<4;j++)out+=stone(i,j,'sg');out+=stone(n-2,n-2,'sg');out+=lab(cx((n-1)/2+0.5),cy((n-1)/2+0.5)+8,'・・・','tn',24)}
+    out+=lab((cx(3)+cx(n-2))/2,cy(0)+8,'・・・','tx',24);
+    out+='<g transform="rotate(90 '+f(cx(0))+' '+f((cy(3)+cy(n-2))/2)+')">'+lab(cx(0),(cy(3)+cy(n-2))/2+8,'・・・','tx',24)+'</g>';
+    if(q.type==='all')out+=lab(cx((n-1)/2)+cell,cy((n-1)/2)+cell+8,'・・・','tx',24);
+  }
+  /* 1辺の寸法 */
+  var by=y0-22,sideTxt=q.rev?'?個':q.side+'個',sideCls=q.rev?'tq':'tx';
+  if(q.grow){
+    var gx0=x0+cell,gx1=x0+gw-cell;
+    out+=line(gx0,by,gx1,by,1.5)+line(gx0,by-6,gx0,by+6,1.5)+line(gx1,by-6,gx1,by+6,1.5)+boxlab((gx0+gx1)/2,by,(q.rev&&!full)?'?個':(q.rev?q.ans+'個':q.side+'個'),q.rev?'tq':'tx');
+    out+=lab(x0+gw+10,y0+cell*0.6,'←新しく並べる','tn',14,'start');
+  }else{
+    out+=line(x0,by,x0+gw,by,1.5)+line(x0,by-6,x0,by+6,1.5)+line(x0+gw,by-6,x0+gw,by+6,1.5)+boxlab(x0+gw/2,by,full&&q.rev?q.ans+'個':sideTxt,sideCls);
+  }
+  if(q.type==='hol'){
+    var lx=x0-16;
+    out+=line(lx,y0,lx,y0+cell*kk,1.5)+line(lx-6,y0,lx+6,y0,1.5)+line(lx-6,y0+cell*kk,lx+6,y0+cell*kk,1.5)+lab(lx-8,y0+cell*kk/2+7,kk+'列','tx',18,'end');
+  }
+  if(q.given)out+='<rect x="190" y="370" width="220" height="36" rx="8" class="lbg" stroke-width="2"/>'+lab(300,395,q.given,'tx',19);
+  var mk='';
+  if(mark==='o')mk='<ellipse cx="300" cy="215" rx="230" ry="185" fill="none" class="mk" stroke-width="10" transform="rotate(-8 300 215)"/>';
+  if(mark==='x')mk='<line x1="160" y1="380" x2="450" y2="50" class="mk" stroke-width="10" stroke-linecap="round"/>';
+  var grid='';
+  for(i=20;i<W;i+=20)grid+='<line x1="'+i+'" y1="0" x2="'+i+'" y2="'+H+'" class="'+(i%100?'g1':'g2')+'" stroke-width="'+(i%100?1:1.5)+'"/>';
+  for(i=20;i<H;i+=20)grid+='<line x1="0" y1="'+i+'" x2="'+W+'" y2="'+i+'" class="'+(i%100?'g1':'g2')+'" stroke-width="'+(i%100?1:1.5)+'"/>';
+  $('figbox').innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" preserveAspectRatio="xMidYMid meet" role="img" aria-label="'+q.text+'">'+
+    '<rect width="600" height="420" class="pbg"/>'+grid+out+mk+'</svg>';
+}
+
+function dots(){
+  var h='',i;for(i=0;i<qs.length;i++)h+='<span class="dot '+(qs[i].res||'')+(i===cur&&!done?' now':'')+'"></span>';
+  $('dots').innerHTML=h;$('sc').innerHTML=score;
+}
+
+var SHEET='<div class="sheet"><div class="left"><div class="paper"><div class="figbox" id="figbox"></div><span class="tag" id="tag"></span></div></div>'+
+  '<div class="right"><p class="qno" id="qno"></p><p class="q" id="q"></p><div class="choices" id="choices"></div>'+
+  '<div class="btns"><button type="button" id="hintBtn">ヒント</button><button type="button" class="main" id="next" disabled>次の問題 →</button></div>'+
+  '<div class="box hide" id="hint"></div><div class="box hide" id="result"></div></div></div>';
+
+function show(){
+  var q=qs[cur],h='',i;
+  $('tag').innerHTML=TY[q.type];$('qno').innerHTML='第'+(cur+1)+'問';$('q').innerHTML=q.text;
+  for(i=0;i<4;i++)h+='<button type="button" data-v="'+q.ch[i]+'"><small>'+(i+1)+'</small>'+q.ch[i]+q.unit+'</button>';
+  $('choices').innerHTML=h;
+  $('next').disabled=true;$('hintBtn').disabled=false;
+  $('hint').className='box hide';$('result').className='box hide';
+  draw(q);dots();
+}
+
+function start(){
+  qs=[];for(var i=0;i<N;i++)qs.push(gen());
+  cur=0;score=0;done=false;
+  $('sheet').innerHTML=SHEET;bind();show();
+}
+
+function check(v){
+  var q=qs[cur];if(q.res)return;
+  var ok=v===q.ans;q.res=ok?'o':'x';if(ok)score++;
+  var bs=$('choices').getElementsByTagName('button'),i,bv;
+  for(i=0;i<bs.length;i++){bv=+bs[i].getAttribute('data-v');bs[i].disabled=true;if(bv===q.ans)bs[i].className='ok';else if(bv===v)bs[i].className='ng'}
+  draw(q,q.res);
+  var note=q.type==='all'?'':'<p class="small" style="margin-top:4px">図の4つの色のまとまりは、どれも同じ数。だから「× 4」で求められます。</p>';
+  $('result').className='box';
+  $('result').innerHTML='<div class="res">'+(ok?'せいかい！':'ざんねん…')+'</div><p class="small" style="margin:4px 0 2px">'+q.formula+'</p><div class="calc">'+q.calc+'</div><div style="font-weight:700;margin-top:4px">答え　'+q.ans+q.unit+'</div>'+note;
+  $('hintBtn').disabled=true;$('next').disabled=false;
+  $('next').innerHTML=cur===N-1?'結果を見る →':'次の問題 →';
+  try{$('next').focus()}catch(e){}
+  dots();
+}
+
+function next(){
+  if(cur<N-1){cur++;show();return}
+  done=true;dots();
+  var msg=score===10?'満点！すばらしい！':score>=7?'よくできました！':score>=4?'あと少し！もう一度やってみよう':'きまりを見ながら、もう一度チャレンジ！';
+  var miss='',i;for(i=0;i<qs.length;i++)if(qs[i].res==='x')miss+='<li>'+TY[qs[i].type]+'：'+qs[i].calc+'</li>';
+  $('sheet').innerHTML='<div class="paper end"><p class="qno">'+LV[st.lv][0]+'・10問の結果</p><div class="big">'+score+' / 10</div><p class="q" style="margin:12px 0 18px">'+msg+'</p>'+
+    (miss?'<div class="box" style="text-align:left;max-width:640px;margin:0 auto 18px"><b>まちがえた問題の式</b><ul style="margin:6px 0 0;padding-left:1.2em">'+miss+'</ul></div>':'')+
+    '<button type="button" id="again">もう一度（新しい10問）</button></div>';
+  $('again').onclick=start;
+}
+
+function btnOf(e){var t=e.target||e.srcElement;while(t&&t.nodeName!=='BUTTON'){if(t.nodeName==='DIV')return null;t=t.parentNode}return t}
+
+function bind(){
+  $('choices').onclick=function(e){e=e||window.event;var b=btnOf(e);if(b&&!b.disabled)check(+b.getAttribute('data-v'))};
+  $('next').onclick=next;
+  $('hintBtn').onclick=function(){var q=qs[cur];$('hint').className='box';$('hint').innerHTML='<b>ヒント</b>　'+q.formula+(q.type==='all'?'':'<br><span class="small">かどの碁石を2回数えないように、同じ数ずつ4つに分けて考えよう。</span>')};
+}
+
+function chips(){
+  var h='',i;
+  for(i=0;i<TYK.length;i++)h+='<button type="button" data-s="'+TYK[i]+'" class="'+(has(st.types,TYK[i])?'on':'')+'">'+TY[TYK[i]]+'</button>';
+  $('types').innerHTML=h;h='';
+  for(i=0;i<LVK.length;i++)h+='<button type="button" data-l="'+LVK[i]+'" class="'+(st.lv===LVK[i]?'on':'')+'">'+LV[LVK[i]][0]+'</button>';
+  $('levels').innerHTML=h;
+  $('lvdesc').innerHTML=LV[st.lv][1];
+}
+$('types').onclick=function(e){e=e||window.event;var b=btnOf(e);if(!b)return;var k=b.getAttribute('data-s'),n=[],i;
+  if(has(st.types,k)){if(st.types.length===1)return;for(i=0;i<st.types.length;i++)if(st.types[i]!==k)n.push(st.types[i]);st.types=n}
+  else st.types.push(k);
+  save();chips();start()};
+$('levels').onclick=function(e){e=e||window.event;var b=btnOf(e);if(!b)return;st.lv=b.getAttribute('data-l');save();chips();start()};
+
+document.onkeydown=function(e){e=e||window.event;if(done||!qs)return;var t=e.target||e.srcElement;if(t&&t.parentNode&&(t.parentNode.id==='types'||t.parentNode.id==='levels'))return;
+  var n=+(e.key||String.fromCharCode(e.keyCode));if(n>=1&&n<=4){var bs=$('choices')?$('choices').getElementsByTagName('button'):[];if(bs[n-1]&&!bs[n-1].disabled)check(+bs[n-1].getAttribute('data-v'))}};
+
+/* 夜の配色：ビューアの指定（data-theme）か端末のダークモードに合わせる */
+var root=document.documentElement;
+function theme(){var t=root.getAttribute('data-theme'),dk=t==='dark'||(t!=='light'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+  var c=(' '+root.className+' ').replace(' dk ',' ').replace(/^\s+|\s+$/g,'');root.className=dk?(c?c+' dk':'dk'):c}
+theme();
+if(window.MutationObserver)new MutationObserver(theme).observe(root,{attributes:true,attributeFilter:['data-theme']});
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');if(mq.addListener)mq.addListener(theme)}
+
+chips();start();
+})();
+</script>
+</body>
+</html>
