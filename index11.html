@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>植木算ドリル</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+/* VOICE: やさしい先生のノート。面積・角度ドリルと同じ仲間に見えること
+   IDEA: 方眼ノートに描いた道や池。答え合わせのあと、木が全部並んで番号が付く
+   PICTURE: 道（または池）と、はじめの数本の木・「…」・最後の木。間隔と全体の長さを寸法線で示す
+   COLOUR and TYPE: 白い方眼紙・墨色・赤ペン、木は緑、旗は赤、くいは茶。夜は黒板。Zen Maru Gothic
+   LAYOUT: 上に問題用紙（図＋問題文＋4択）、下に設定。720px未満で縦積み
+   互換性: CSS変数・grid・clamp を使わず、ES5 だけで書く（IE11 / 古いSafari 対応） */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#fff;color:#1f2328;font-size:16px;line-height:1.6;font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN",Meiryo,"Yu Gothic",sans-serif;overflow-x:hidden}
+.band{padding:40px 4%;max-width:1240px;margin:0 auto}
+header{margin-bottom:18px;overflow:hidden}
+h1{font-size:44px;line-height:1.1;margin:0 0 8px;font-weight:900;float:left;margin-right:24px}
+.score{float:right;font-weight:700;padding-top:8px}
+.score b{font-size:28px}
+.dots{display:inline-block;margin-left:14px;vertical-align:middle}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #5b6470;margin:0 3px;vertical-align:middle}
+.dot.o{background:#e0262b;border-color:#e0262b}
+.dot.x{background:#5b6470}
+.dot.now{border-color:#1f2328;width:18px;height:18px}
+.sheet{display:-ms-flexbox;display:-webkit-box;display:flex;-ms-flex-align:start;-webkit-box-align:start;align-items:flex-start}
+.left{width:57%;margin-right:4%}
+.right{width:39%}
+.paper{position:relative;border:2px solid #1f2328;border-radius:14px;overflow:hidden;background:#fff}
+.figbox{position:relative;width:100%;height:0;padding-bottom:70%}
+.figbox svg{position:absolute;left:0;top:0;width:100%;height:100%}
+.tag{position:absolute;top:12px;left:12px;background:#1f2328;color:#fff;font-weight:700;font-size:14px;padding:4px 12px;border-radius:99px}
+.qno{color:#5b6470;font-weight:700;margin:0 0 6px}
+.q{font-size:22px;line-height:1.55;font-weight:700;margin:0 0 16px}
+.choices{overflow:hidden;margin:0 -5px 6px}
+.choices button{float:left;width:46%;width:calc(50% - 10px);margin:0 5px 10px;min-height:64px;font-size:26px}
+.choices button small{font-size:13px;color:#5b6470;font-weight:500;margin-right:8px}
+.choices .ok{background:#e0262b;border-color:#e0262b;color:#fff}
+.choices .ok small{color:#fff}
+.choices .ng{background:#eceff2;color:#5b6470}
+button{font-family:inherit;font-weight:700;font-size:16px;min-height:48px;padding:0 20px;border-radius:12px;border:2px solid #1f2328;background:#fff;color:#1f2328;cursor:pointer}
+button:focus{outline:3px solid #ffd84d;outline-offset:2px}
+button[disabled]{cursor:default}
+.btns button{margin:0 8px 8px 0}
+.btns button.main,.end button{background:#1f2328;color:#fff}
+.box{border-radius:12px;padding:12px 16px;background:#f2f5f8;margin-top:8px}
+.hide{display:none}
+.res{font-size:22px;font-weight:900;color:#e0262b}
+.calc{font-size:20px;font-weight:700}
+.small{font-size:14px;color:#5b6470;margin:0}
+.set{overflow:hidden;margin-top:28px;padding-top:22px;border-top:2px dashed #b3d3ee}
+.set .col{float:left;width:48%;margin-right:4%}
+.set .col+.col{margin-right:0}
+.set h2{font-size:17px;margin:0 0 8px}
+.chips button{min-height:44px;padding:0 16px;background:#f2f5f8;border-color:#f2f5f8;margin:0 8px 8px 0}
+.chips button.on{background:#ffd84d;color:#1f2328;border-color:#1f2328}
+.end{text-align:center;padding:24px 8px}
+.end .big{font-size:64px;font-weight:900;line-height:1;color:#e0262b}
+/* SVG */
+.g1{stroke:#d6e8f7}.g2{stroke:#b3d3ee}.pbg{fill:#fff}
+.road{fill:#efe6cf;stroke:#1f2328}.pond{fill:#bfe0f5;stroke:#1f2328}
+.ln{stroke:#1f2328}.tx{fill:#1f2328}.tq{fill:#e0262b}.tn{fill:#5b6470}
+.leaf{fill:#3aa655;stroke:#1f2328}.trunk{fill:#8a5a2b;stroke:#1f2328}.flag{fill:#e0262b;stroke:#1f2328}.pole{stroke:#1f2328}
+.post{fill:#1f2328}.mk{stroke:#e0262b}.lbg{fill:#fff;stroke:#1f2328}
+/* 夜（黒板） */
+.dk body{background:#1e3329;color:#f1efe6}
+.dk .paper,.dk button,.dk .pbg,.dk .lbg{background:#22392f;border-color:#f1efe6;color:#f1efe6;fill:#22392f}
+.dk .lbg{stroke:#f1efe6}
+.dk .tag,.dk .btns button.main,.dk .end button{background:#f1efe6;color:#1e3329}
+.dk .qno,.dk .small,.dk .choices button small{color:#b9c4bb}
+.dk .box,.dk .chips button{background:#2a4437;border-color:#2a4437}
+.dk .chips button.on{background:#e9c94a;color:#1f2328;border-color:#f1efe6}
+.dk .choices .ok{background:#ff7b72;border-color:#ff7b72;color:#1e3329}
+.dk .choices .ng{background:#2a4437;color:#b9c4bb}
+.dk .res,.dk .end .big{color:#ff7b72}
+.dk .dot.now{border-color:#f1efe6}.dk .dot.o{background:#ff7b72;border-color:#ff7b72}
+.dk .g1{stroke:#2d4a3d}.dk .g2{stroke:#3b5d4d}
+.dk .road{fill:#5a5340;stroke:#f1efe6}.dk .pond{fill:#2f5f7a;stroke:#f1efe6}
+.dk .ln,.dk .pole,.dk .leaf,.dk .trunk,.dk .flag{stroke:#f1efe6}.dk .tx{fill:#f1efe6}.dk .tq{fill:#ff7b72}.dk .tn{fill:#b9c4bb}
+.dk .post{fill:#f1efe6}.dk .mk{stroke:#ff7b72}
+.dk .set{border-top-color:#3b5d4d}
+@media (max-width:900px){h1{font-size:36px}.q{font-size:19px}}
+@media (max-width:720px){
+  .sheet{display:block}
+  .left,.right,.set .col{width:100%;margin-right:0;float:none}
+  .left{margin-bottom:16px}
+  h1,.score{float:none}
+  .set .col{margin-bottom:12px}
+}
+@media (max-width:400px){.choices button{font-size:22px}.band{padding:20px 14px}}
+</style>
+</head>
+<body>
+<div class="band">
+  <header>
+    <h1>植木算ドリル</h1>
+    <div class="score">正解 <b id="sc">0</b> / 10<span class="dots" id="dots"></span></div>
+  </header>
+
+  <div id="sheet"></div>
+
+  <div class="set">
+    <div class="col">
+      <h2>出題する形</h2>
+      <div class="chips" id="types"></div>
+    </div>
+    <div class="col">
+      <h2>問題の種類</h2>
+      <div class="chips" id="levels"></div>
+      <p class="small" id="lvdesc"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+var TY={both:'両はしに植える',none:'両はしに植えない',one:'片方のはしだけ',ring:'池のまわり'};
+var TYK=['both','none','one','ring'];
+var LV={a:['本数を求める','長さと間かくから、本数を求めます'],c:['チャレンジ','本数から、長さや間かくを逆に求めます']};
+var LVK=['a','c'];
+var ITEMS=[{n:'木',v:'植え',b:'植えれば',k:'tree'},{n:'旗',v:'立て',b:'立てれば',k:'flag'},{n:'くい',v:'打ち',b:'打てば',k:'stake'}];
+var N=10;
+function has(a,v){for(var i=0;i<a.length;i++)if(a[i]===v)return true;return false}
+var st={types:['both','none','one','ring'],lv:'a'};
+try{var sv=JSON.parse(window.localStorage.getItem('uekizan')||'null');if(sv&&sv.types&&sv.types.length&&LV[sv.lv])st=sv}catch(e){}
+function save(){try{window.localStorage.setItem('uekizan',JSON.stringify(st))}catch(e){}}
+function $(id){return document.getElementById(id)}
+function r(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function isInt(v){return typeof v==='number'&&isFinite(v)&&Math.floor(v)===v}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+var qs,cur,score,done,last='';
+
+/* 間の数 n・間かく iv・長さ L・本数 t */
+function count(type,n){return type==='both'?n+1:type==='none'?n-1:n}
+
+function gen(){
+  var type=pick(st.types);
+  if(st.types.length>1)while(type===last)type=pick(st.types);
+  last=type;
+  var it=type==='ring'?ITEMS[0]:pick(ITEMS),rev=st.lv==='c';
+  var n=r(type==='none'?5:4,9),iv=pick([2,3,4,5,6,7,8,9,10]),L=n*iv,t=count(type,n);
+  var q={type:type,it:it,n:n,iv:iv,L:L,t:t,ask:'t',unit:'本',wr:[]};
+  var place=type==='ring'?'まわりの長さが '+L+'m の池':'長さ '+L+'m の道';
+  var rule=type==='both'?'道の両はしにも'+it.v+'ます。':type==='none'?'道の両はしには'+it.v+'ません。':type==='one'?'道の片方のはしにだけ'+it.v+'ます。':'';
+  var rel=type==='both'?'＋ 1':type==='none'?'− 1':'';
+  q.formula=type==='both'?'両はしに植えるとき：本数 ＝ 間の数 ＋ 1':type==='none'?'両はしに植えないとき：本数 ＝ 間の数 − 1':type==='one'?'片方のはしだけのとき：本数 ＝ 間の数':'池のまわり（輪）のとき：本数 ＝ 間の数';
+  var tToN=type==='both'?'間の数 '+t+' − 1 ＝ '+n:type==='none'?'間の数 '+t+' ＋ 1 ＝ '+n:'間の数は本数と同じ '+n;
+  if(type==='ring')rule='';
+  if(!rev){
+    q.text=place+'に、'+iv+'m おきに'+it.n+'を'+it.v+'ます。'+rule+it.n+'は全部で何本いりますか。';
+    q.calc='間の数 '+L+' ÷ '+iv+' ＝ '+n+(rel?'　→　'+n+' '+rel+' ＝ '+t:'　→　'+t+'本');
+    q.ans=t;q.wr=[n,n+1,n-1,n+2,t+1,t-1];
+  }else if(Math.random()<0.5){
+    q.ask='L';q.unit='m';q.ans=L;
+    q.text=(type==='ring'?'池のまわり':'まっすぐな道')+'に、'+iv+'m おきに'+it.n+'を '+t+'本 '+it.v+'ました。'+rule.replace('ます。','ました。').replace('ません。','ませんでした。')+(type==='ring'?'池のまわりの長さ':'道の長さ')+'は何mですか。';
+    q.calc=tToN+'　→　'+n+' × '+iv+' ＝ '+L;
+    q.wr=[t*iv,(t+1)*iv,(t-1)*iv,(t+2)*iv,(t-2)*iv,L+iv,L-iv];
+  }else{
+    q.ask='iv';q.unit='m';q.ans=iv;
+    q.text=place+'に、同じ間かくで'+it.n+'を '+t+'本 '+it.v+'ます。'+rule+'何m おきに'+it.b+'よいですか。';
+    q.calc=tToN+'　→　'+L+' ÷ '+n+' ＝ '+iv;
+    q.wr=[L/t,L/(t+1),L/(t-1),L/(t+2),iv+1,iv-1,iv*2];
+  }
+  var ch=[q.ans],i,v,g=1;
+  shuffle(q.wr);
+  for(i=0;i<q.wr.length;i++){v=q.wr[i];if(ch.length<4&&isInt(v)&&v>0&&!has(ch,v))ch.push(v)}
+  while(ch.length<4){v=q.ans+(g%2?1:-1)*Math.ceil(g/2)*(q.ask==='L'?iv:1);if(v>0&&!has(ch,v))ch.push(v);g++}
+  q.ch=shuffle(ch);
+  return q;
+}
+
+function f(v){return Math.round(v*10)/10}
+function lab(x,y,txt,cls,size,anc){return '<text x="'+f(x)+'" y="'+f(y)+'" text-anchor="'+(anc||'middle')+'" font-size="'+(size||22)+'" font-weight="700" class="'+(cls||'tx')+'">'+txt+'</text>'}
+function line(x1,y1,x2,y2,w,dash){return '<line x1="'+f(x1)+'" y1="'+f(y1)+'" x2="'+f(x2)+'" y2="'+f(y2)+'" class="ln" stroke-width="'+(w||2)+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>'}
+/* 木・旗・くい（足もとが x,y） */
+function thing(k,x,y,s){
+  s=s||1;
+  if(k==='tree')return '<rect x="'+f(x-4*s)+'" y="'+f(y-22*s)+'" width="'+f(8*s)+'" height="'+f(22*s)+'" class="trunk" stroke-width="1.5"/><circle cx="'+f(x)+'" cy="'+f(y-32*s)+'" r="'+f(15*s)+'" class="leaf" stroke-width="2"/>';
+  if(k==='flag')return '<line x1="'+f(x)+'" y1="'+f(y)+'" x2="'+f(x)+'" y2="'+f(y-50*s)+'" class="pole" stroke-width="3"/><path d="M'+f(x)+' '+f(y-50*s)+'l'+f(24*s)+' '+f(8*s)+'l'+f(-24*s)+' '+f(8*s)+'z" class="flag" stroke-width="1.5"/>';
+  return '<path d="M'+f(x-6*s)+' '+f(y-38*s)+'h'+f(12*s)+'v'+f(32*s)+'l'+f(-6*s)+' '+f(8*s)+'l'+f(-6*s)+' '+f(-8*s)+'z" class="trunk" stroke-width="1.5"/>';
+}
+function bracket(x1,x2,y,txt,cls){
+  return line(x1,y,x2,y,1.5)+line(x1,y-6,x1,y+6,1.5)+line(x2,y-6,x2,y+6,1.5)+
+    '<rect x="'+f((x1+x2)/2-30)+'" y="'+f(y-14)+'" width="60" height="28" rx="6" class="lbg" stroke-width="0"/>'+lab((x1+x2)/2,y+8,txt,cls,20);
+}
+
+function draw(q,mark){
+  var W=600,H=420,out='',i,full=!!mark||q.ask!=='t',k=q.it.k;
+  var Lt=q.ask==='L'?'?m':q.L+'m',It=q.ask==='iv'?'?m':q.iv+'m',Lc=q.ask==='L'?'tq':'tx',Ic=q.ask==='iv'?'tq':'tx';
+  if(q.type!=='ring'){
+    var x0=55,x1=545,gy=262,step=(x1-x0)/q.n,pos=[];
+    for(i=0;i<=q.n;i++){
+      if(q.type==='none'&&(i===0||i===q.n))continue;
+      if(q.type==='one'&&i===q.n)continue;
+      pos.push(x0+i*step);
+    }
+    out+='<rect x="'+(x0-15)+'" y="'+gy+'" width="'+(x1-x0+30)+'" height="26" rx="4" class="road" stroke-width="2"/>';
+    out+='<rect x="'+(x0-3)+'" y="'+(gy-14)+'" width="6" height="40" class="post"/><rect x="'+(x1-3)+'" y="'+(gy-14)+'" width="6" height="40" class="post"/>';
+    out+=lab(x0,gy+52,'はし','tn',14)+lab(x1,gy+52,'はし','tn',14);
+    var show=[];
+    if(full)show=pos;else{show=[pos[0],pos[1],pos[pos.length-1]]}
+    for(i=0;i<show.length;i++){out+=thing(k,show[i],gy+4,1.3);}
+    if(!full){
+      var mx=(pos[1]+pos[pos.length-1])/2;
+      out+=lab(mx,gy-30,'・・・','tx',32);
+    }
+    if(full&&mark)for(i=0;i<pos.length;i++)out+=lab(pos[i],gy-78,String(i+1),'tq',18);
+    out+=bracket(x0,x0+step,gy-120,It,Ic);
+    out+=bracket(x0,x1,gy+88,Lt,Lc);
+  }else{
+    var cx=300,cy=212,R=128,ang=[];
+    out+='<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" class="pond" stroke-width="2.5"/>';
+    for(i=0;i<q.n;i++)ang.push((-90+360*i/q.n)*Math.PI/180);
+    var idx=[];
+    if(full){for(i=0;i<q.n;i++)idx.push(i)}else idx=[0,1,q.n-1];
+    for(i=0;i<idx.length;i++){
+      var a=ang[idx[i]],tx=cx+(R+4)*Math.cos(a),ty=cy+(R+4)*Math.sin(a);
+      out+='<g transform="translate('+f(tx)+' '+f(ty)+') rotate('+f(a*180/Math.PI+90)+')">'+thing('tree',0,6,0.75)+'</g>';
+      if(full&&mark)out+=lab(cx+(R-26)*Math.cos(a),cy+(R-26)*Math.sin(a)+6,String(idx[i]+1),'tq',17);
+    }
+    if(!full){
+      var ma=Math.PI/2+0.3;
+      out+=lab(cx+(R+34)*Math.cos(ma),cy+(R+34)*Math.sin(ma)+10,'・・・','tx',28);
+    }
+    var m=(ang[0]+ang[1])/2;
+    out+='<rect x="'+f(cx+(R+60)*Math.cos(m)-30)+'" y="'+f(cy+(R+60)*Math.sin(m)-14)+'" width="60" height="28" rx="6" class="lbg" stroke-width="0"/>';
+    out+=lab(cx+(R+60)*Math.cos(m),cy+(R+60)*Math.sin(m)+8,It,Ic,20);
+    out+='<rect x="'+(cx-80)+'" y="'+(cy-22)+'" width="160" height="40" rx="8" class="lbg" stroke-width="2"/>'+lab(cx,cy+7,'まわり '+Lt,Lc,20);
+  }
+  var mk='';
+  if(mark==='o')mk='<ellipse cx="300" cy="215" rx="215" ry="175" fill="none" class="mk" stroke-width="10" transform="rotate(-8 300 215)"/>';
+  if(mark==='x')mk='<line x1="160" y1="370" x2="450" y2="60" class="mk" stroke-width="10" stroke-linecap="round"/>';
+  var grid='';
+  for(i=20;i<W;i+=20)grid+='<line x1="'+i+'" y1="0" x2="'+i+'" y2="'+H+'" class="'+(i%100?'g1':'g2')+'" stroke-width="'+(i%100?1:1.5)+'"/>';
+  for(i=20;i<H;i+=20)grid+='<line x1="0" y1="'+i+'" x2="'+W+'" y2="'+i+'" class="'+(i%100?'g1':'g2')+'" stroke-width="'+(i%100?1:1.5)+'"/>';
+  $('figbox').innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" preserveAspectRatio="xMidYMid meet" role="img" aria-label="'+q.text+'">'+
+    '<rect width="600" height="420" class="pbg"/>'+grid+out+mk+'</svg>';
+}
+
+function dots(){
+  var h='',i;for(i=0;i<qs.length;i++)h+='<span class="dot '+(qs[i].res||'')+(i===cur&&!done?' now':'')+'"></span>';
+  $('dots').innerHTML=h;$('sc').innerHTML=score;
+}
+
+var SHEET='<div class="sheet"><div class="left"><div class="paper"><div class="figbox" id="figbox"></div><span class="tag" id="tag"></span></div></div>'+
+  '<div class="right"><p class="qno" id="qno"></p><p class="q" id="q"></p><div class="choices" id="choices"></div>'+
+  '<div class="btns"><button type="button" id="hintBtn">ヒント</button><button type="button" class="main" id="next" disabled>次の問題 →</button></div>'+
+  '<div class="box hide" id="hint"></div><div class="box hide" id="result"></div></div></div>';
+
+function show(){
+  var q=qs[cur],h='',i;
+  $('tag').innerHTML=TY[q.type];$('qno').innerHTML='第'+(cur+1)+'問';$('q').innerHTML=q.text;
+  for(i=0;i<4;i++)h+='<button type="button" data-v="'+q.ch[i]+'"><small>'+(i+1)+'</small>'+q.ch[i]+q.unit+'</button>';
+  $('choices').innerHTML=h;
+  $('next').disabled=true;$('hintBtn').disabled=false;
+  $('hint').className='box hide';$('result').className='box hide';
+  draw(q);dots();
+}
+
+function start(){
+  qs=[];for(var i=0;i<N;i++)qs.push(gen());
+  cur=0;score=0;done=false;
+  $('sheet').innerHTML=SHEET;bind();show();
+}
+
+function check(v){
+  var q=qs[cur];if(q.res)return;
+  var ok=v===q.ans;q.res=ok?'o':'x';if(ok)score++;
+  var bs=$('choices').getElementsByTagName('button'),i,bv;
+  for(i=0;i<bs.length;i++){bv=+bs[i].getAttribute('data-v');bs[i].disabled=true;if(bv===q.ans)bs[i].className='ok';else if(bv===v)bs[i].className='ng'}
+  draw(q,q.res);
+  $('result').className='box';
+  $('result').innerHTML='<div class="res">'+(ok?'せいかい！':'ざんねん…')+'</div><p class="small" style="margin:4px 0 2px">'+q.formula+'</p><div class="calc">'+q.calc+'</div><div style="font-weight:700;margin-top:4px">答え　'+q.ans+q.unit+'</div>'+(q.ask==='t'?'<p class="small" style="margin-top:4px">図の赤い数字で、本数を数えて確かめよう。</p>':'');
+  $('hintBtn').disabled=true;$('next').disabled=false;
+  $('next').innerHTML=cur===N-1?'結果を見る →':'次の問題 →';
+  try{$('next').focus()}catch(e){}
+  dots();
+}
+
+function next(){
+  if(cur<N-1){cur++;show();return}
+  done=true;dots();
+  var msg=score===10?'満点！すばらしい！':score>=7?'よくできました！':score>=4?'あと少し！もう一度やってみよう':'きまりを見ながら、もう一度チャレンジ！';
+  var miss='',i;for(i=0;i<qs.length;i++)if(qs[i].res==='x')miss+='<li>'+TY[qs[i].type]+'：'+qs[i].calc+'</li>';
+  $('sheet').innerHTML='<div class="paper end"><p class="qno">'+LV[st.lv][0]+'・10問の結果</p><div class="big">'+score+' / 10</div><p class="q" style="margin:12px 0 18px">'+msg+'</p>'+
+    (miss?'<div class="box" style="text-align:left;max-width:600px;margin:0 auto 18px"><b>まちがえた問題の式</b><ul style="margin:6px 0 0;padding-left:1.2em">'+miss+'</ul></div>':'')+
+    '<button type="button" id="again">もう一度（新しい10問）</button></div>';
+  $('again').onclick=start;
+}
+
+function btnOf(e){var t=e.target||e.srcElement;while(t&&t.nodeName!=='BUTTON'){if(t.nodeName==='DIV')return null;t=t.parentNode}return t}
+
+function bind(){
+  $('choices').onclick=function(e){e=e||window.event;var b=btnOf(e);if(b&&!b.disabled)check(+b.getAttribute('data-v'))};
+  $('next').onclick=next;
+  $('hintBtn').onclick=function(){var q=qs[cur];$('hint').className='box';$('hint').innerHTML='<b>ヒント</b>　まず「間の数」を考えよう。<br>'+q.formula};
+}
+
+function chips(){
+  var h='',i;
+  for(i=0;i<TYK.length;i++)h+='<button type="button" data-s="'+TYK[i]+'" class="'+(has(st.types,TYK[i])?'on':'')+'">'+TY[TYK[i]]+'</button>';
+  $('types').innerHTML=h;h='';
+  for(i=0;i<LVK.length;i++)h+='<button type="button" data-l="'+LVK[i]+'" class="'+(st.lv===LVK[i]?'on':'')+'">'+LV[LVK[i]][0]+'</button>';
+  $('levels').innerHTML=h;
+  $('lvdesc').innerHTML=LV[st.lv][1];
+}
+$('types').onclick=function(e){e=e||window.event;var b=btnOf(e);if(!b)return;var k=b.getAttribute('data-s'),n=[],i;
+  if(has(st.types,k)){if(st.types.length===1)return;for(i=0;i<st.types.length;i++)if(st.types[i]!==k)n.push(st.types[i]);st.types=n}
+  else st.types.push(k);
+  save();chips();start()};
+$('levels').onclick=function(e){e=e||window.event;var b=btnOf(e);if(!b)return;st.lv=b.getAttribute('data-l');save();chips();start()};
+
+document.onkeydown=function(e){e=e||window.event;if(done||!qs)return;var t=e.target||e.srcElement;if(t&&t.parentNode&&(t.parentNode.id==='types'||t.parentNode.id==='levels'))return;
+  var n=+(e.key||String.fromCharCode(e.keyCode));if(n>=1&&n<=4){var bs=$('choices')?$('choices').getElementsByTagName('button'):[];if(bs[n-1]&&!bs[n-1].disabled)check(+bs[n-1].getAttribute('data-v'))}};
+
+/* 夜の配色：ビューアの指定（data-theme）か端末のダークモードに合わせる */
+var root=document.documentElement;
+function theme(){var t=root.getAttribute('data-theme'),dk=t==='dark'||(t!=='light'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+  var c=(' '+root.className+' ').replace(' dk ',' ').replace(/^\s+|\s+$/g,'');root.className=dk?(c?c+' dk':'dk'):c}
+theme();
+if(window.MutationObserver)new MutationObserver(theme).observe(root,{attributes:true,attributeFilter:['data-theme']});
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');if(mq.addListener)mq.addListener(theme)}
+
+chips();start();
+})();
+</script>
+</body>
+</html>
