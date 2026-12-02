@@ -3,281 +3,212 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>利根川クイズ</title>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<title>面積ドリル</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
 <style>
-/* VOICE: やさしく元気な、小学生向けの復習ドリル
-   IDEA: 利根川をくだる舟——1問答えるごとに源流から銚子へ進む
-   PICTURE: 越後山脈から太平洋までの川の断面図と、進む舟
-   COLOUR and TYPE: 川の藍 #0f4c81 を主に、水色の帯、キャベツの緑を合図色に。Zen Maru Gothic
-   LAYOUT: 古いタブレット対応のため grid・flex の gap・新しいCSS関数を使わない */
-body{margin:0;background:#fff;color:#13233a;font-size:17px;line-height:1.7;font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;overflow-x:hidden;-webkit-text-size-adjust:100%}
-*{-webkit-box-sizing:border-box;box-sizing:border-box}
-header{background:#0f4c81;color:#fff;padding:22px 5% 0}
-header h1{margin:0;font-size:30px;line-height:1.2;font-weight:900}
-header p{margin:4px 0 0;opacity:.85;font-size:15px}
-.riv{display:block;width:100%;height:auto;margin-top:10px}
-main{max-width:760px;margin:0 auto;padding:28px 16px 60px}
-h2{font-size:22px;margin:0 0 12px}
-button{font-family:inherit;-webkit-appearance:none;-webkit-tap-highlight-color:transparent;cursor:pointer;margin:0}
-.sec{display:block;width:100%;text-align:left;border:2px solid #d4dfeb;border-radius:16px;padding:14px 18px;background:#f4f8fc;color:inherit;margin-bottom:12px;font-size:17px}
-.sec b{display:block;font-size:19px}.sec span{font-size:14px;color:#4d5d72}
-.sec.on{border-color:#0f4c81;background:#d9ecfb}
-.sec .ck{float:right;font-weight:700;color:#0f4c81}
-.row{margin-top:14px}
-.btn{display:inline-block;min-height:48px;padding:10px 22px;border-radius:999px;border:2px solid #0f4c81;background:#0f4c81;color:#fff;font-weight:700;font-size:17px;margin:0 8px 10px 0}
-.btn.ghost{background:transparent;color:#13233a;border-color:#d4dfeb}
-.btn.off{opacity:.4}
-.meta{overflow:hidden;font-size:15px;color:#4d5d72;margin-bottom:8px}.meta .r{float:right}
-.q{font-size:21px;font-weight:700;line-height:1.55;margin:4px 0 16px}
-.tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:999px;background:#d9ecfb}
-.ch{display:block;width:100%;text-align:left;position:relative;padding:13px 16px 13px 54px;border:2px solid #d4dfeb;border-radius:14px;background:#fff;color:inherit;font-size:17px;line-height:1.5;margin-bottom:10px}
-.ch i{font-style:normal;position:absolute;left:14px;top:12px;width:28px;height:28px;line-height:28px;text-align:center;border-radius:50%;background:#d9ecfb;font-weight:700;font-size:15px}
-.ch.ok{border-color:#2e7d32;background:#e6f4e6}.ch.ng{border-color:#c62828;background:#fdeaea}
-.ch.ok i{background:#2e7d32;color:#fff}.ch.ng i{background:#c62828;color:#fff}
-.fb{margin-top:6px;padding:14px 18px;border-radius:14px;background:#f4f8fc;border-left:6px solid #2e7d32}
-.fb.ng{border-left-color:#c62828}.fb b{font-size:19px}
-.fig{margin:0 0 16px;padding:12px;border:1px solid #d4dfeb;border-radius:14px;background:#f4f8fc}
-.fig .cap{font-size:14px;font-weight:700;margin-bottom:6px}
-.fig small{display:block;color:#4d5d72;font-size:13px;margin-top:4px}
-.br{overflow:hidden;margin-bottom:8px;font-size:13px}
-.br .lb{float:left;width:64px;line-height:30px}
-.st{margin-left:70px;height:30px;border-radius:6px;overflow:hidden;border:1px solid #d4dfeb;white-space:nowrap;font-size:0;background:#fff}
-.st span{display:inline-block;height:28px;line-height:28px;text-align:center;overflow:hidden;font-size:12px;border-right:1px solid #d4dfeb;vertical-align:top}
-.st .a{background:#b9c3cc}.st .i{background:#4a5563;color:#fff;font-weight:700}
-table{border-collapse:collapse;width:100%;font-size:15px}td,th{border:1px solid #d4dfeb;padding:5px 8px;text-align:right}th{background:#d9ecfb}td:first-child,th:first-child{text-align:center}
-.score{font-size:64px;font-weight:900;line-height:1;color:#0f4c81}
-.wl{padding:0;list-style:none}.wl li{padding:12px 16px;border-radius:12px;background:#f4f8fc;font-size:15px;margin-bottom:10px}
-.wl b{color:#2e7d32}
-.hide{display:none}
-@media (min-width:640px){header h1{font-size:38px}.q{font-size:23px}.sec{display:inline-block;vertical-align:top;width:31.5%;margin-right:1.5%;min-height:120px}}
-@media (prefers-color-scheme:dark){
-body{background:#0b1622;color:#e7eef7}
-.sec,.fig,.fb,.wl li{background:#112539;border-color:#294560}.sec span,.meta,.fig small{color:#a9b8cb}
-.sec.on{background:#16344f;border-color:#5aa0e0}.sec .ck{color:#7cb8ef}
-.ch{background:#0b1622;border-color:#294560}.ch i,.tag,th{background:#16344f}
-.ch.ok{background:#173a1d}.ch.ng{background:#40191a}
-.btn{background:#2c74b8;border-color:#2c74b8}.btn.ghost{background:transparent;color:#e7eef7;border-color:#294560}
-td,th,.st,.st span{border-color:#294560}.st{background:#0b1622}.st .a{color:#13233a}
-.score{color:#7cb8ef}header{background:#0a2e4f}}
+/* VOICE: やさしい先生のノート。子どもが一人で解けるくらい明快で、少し楽しい
+   IDEA: 方眼ノートに図形を描き、赤ペンで丸付けしてもらう算数ドリル
+   PICTURE: 方眼紙の上に実際の比率で描いた図形と寸法。答え合わせで赤丸が描かれる
+   COLOUR and TYPE: 白い方眼紙・墨色・付箋の黄・赤ペン。夜は黒板とチョーク。Zen Maru Gothic
+   LAYOUT: 上に問題用紙（図＋問題文＋解答欄）、下に図形とレベルの設定。600px未満で縦積み */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#1e3329);--ink:light-dark(#1f2328,#f1efe6);--sub:light-dark(#5b6470,#b9c4bb);
+--grid:light-dark(#d6e8f7,#2d4a3d);--grid2:light-dark(#b3d3ee,#3b5d4d);--fill:light-dark(#ffd84d,#e9c94a);
+--fillink:#1f2328;--red:light-dark(#e0262b,#ff7b72);--card:light-dark(#ffffff,#22392f);--line:light-dark(#1f2328,#f1efe6);
+--chip:light-dark(#f2f5f8,#2a4437);--ok:light-dark(#e0262b,#ff7b72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(4vw,16px);max-width:1240px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:18px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;font-weight:900;text-wrap:balance}
+.score{display:flex;gap:18px;align-items:center;font-weight:700}
+.score b{font-size:28px;font-variant-numeric:tabular-nums}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--sub)}
+.dot.o{background:var(--red);border-color:var(--red)}.dot.x{background:var(--sub)}.dot.now{border-color:var(--ink);transform:scale(1.25)}
+.sheet{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:stretch}
+.paper{position:relative;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.paper svg{display:block;width:100%;height:auto}
+.tag{position:absolute;top:12px;left:12px;background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;padding:4px 12px;border-radius:99px}
+.panel{display:flex;flex-direction:column;gap:14px}
+.qno{color:var(--sub);font-weight:700;margin:0}
+.q{font-size:clamp(20px,2.4vw,24px);line-height:1.5;font-weight:700;margin:0}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.choices button{min-height:64px;font-size:26px;font-variant-numeric:tabular-nums;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:8px}
+.choices button small{font-size:13px;color:var(--sub);font-weight:500}
+.choices button:hover:not(:disabled){background:var(--chip)}
+.choices button.ok{background:var(--red);border-color:var(--red);color:#fff;opacity:1}
+.choices button.ng{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:3px;opacity:1}
+.unit{font-size:24px;font-weight:700;white-space:nowrap}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+button{font:inherit;font-weight:700;min-height:48px;padding:0 20px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.main{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--fill);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.box{border-radius:12px;padding:12px 16px;background:var(--chip)}
+.box[hidden]{display:none}
+.res{font-size:22px;font-weight:900;color:var(--red)}
+.calc{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.small{font-size:14px;color:var(--sub);margin:0}
+.set{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 36px;margin-top:28px;padding-top:22px;border-top:2px dashed var(--grid2)}
+.set h2{font-size:17px;margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:0 16px;background:var(--chip);border-color:transparent}
+.chips button[aria-pressed=true]{background:var(--fill);color:var(--fillink);border-color:var(--line)}
+.end{text-align:center;padding:24px 8px}
+.end .big{font-size:clamp(44px,8vw,72px);font-weight:900;line-height:1;color:var(--red)}
+.mark path{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .5s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.mark path{animation:none;stroke-dashoffset:0}}
+@media(max-width:720px){.sheet,.set{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
-<header>
-<h1>利根川クイズ 〜関東平野をうるおす川〜</h1>
-<p>第6回「特色ある地域の自然とくらし」の復習 ・ ぜんぶ選ぶだけの問題です</p>
-<svg class="riv" viewBox="0 0 800 120" preserveAspectRatio="xMidYMid meet" role="img" aria-label="進みぐあい">
-<path d="M0 120 L0 40 L40 10 L80 38 L110 18 L150 52 L190 70 L800 78 L800 120Z" fill="#0b3a63"/>
-<path d="M0 120 L0 60 L60 34 L120 62 L800 92 L800 120Z" fill="#6fb33f" opacity=".55"/>
-<path d="M720 120 L720 86 Q760 80 800 84 L800 120Z" fill="#5fa8e8"/>
-<path id="rp" d="M50 30 C100 60 150 80 230 90 S420 100 520 98 S680 96 740 92" fill="none" stroke="#9fd0ff" stroke-width="7" stroke-linecap="round"/>
-<text x="8" y="112" fill="#fff" font-size="13">越後山脈（源流）</text>
-<text x="700" y="114" fill="#fff" font-size="13" text-anchor="end">銚子 → 太平洋</text>
-<g id="boat"><path d="M-12 -4 L12 -4 L7 4 L-7 4Z" fill="#fff"/><path d="M0 -4 L0 -20 L10 -6Z" fill="#ffd34d"/></g>
-</svg>
-</header>
-<main>
-<div id="home">
-<h2>どこを復習する？</h2>
-<div id="secs"></div>
-<div class="row"><button class="btn" id="start" type="button">スタート</button><button class="btn ghost hide" id="retryWrong" type="button">前にまちがえた問題だけ</button></div>
-<p style="font-size:14px;color:#6b7b90">問題の順番と選択肢の順番は毎回入れかわります。</p>
-</div>
-<div id="quiz" class="hide">
-<div class="meta"><span id="pos"></span><span class="r" id="pt"></span></div>
-<span class="tag" id="qsec"></span>
-<p class="q" id="qt"></p>
-<div id="fig"></div>
-<div id="chs"></div>
-<div id="fb"></div>
-<div class="row"><button class="btn hide" id="next" type="button">つぎへ</button><button class="btn ghost" id="quit" type="button">やめる</button></div>
-</div>
-<div id="res" class="hide">
-<h2>けっか</h2>
-<div class="score" id="sc"></div>
-<p id="cm"></p>
-<div class="row"><button class="btn" id="again" type="button">もう一度</button><button class="btn ghost" id="wrongOnly" type="button">まちがえた問題をやり直す</button><button class="btn ghost" id="home2" type="button">はじめにもどる</button></div>
-<h2 style="margin-top:28px" id="wh">まちがえた問題</h2>
-<ul class="wl" id="wl"></ul>
-</div>
+<main class="band">
+  <header>
+    <h1>面積ドリル</h1>
+    <div class="score"><span>正解 <b id="sc">0</b> / 10</span><div class="dots" id="dots" aria-label="進み具合"></div></div>
+  </header>
+
+  <section class="sheet" id="sheet">
+    <div class="paper"><span class="tag" id="tag">長方形</span><svg id="fig" viewBox="0 0 600 420" role="img" aria-label="図形"></svg></div>
+    <div class="panel" id="panel">
+      <p class="qno" id="qno">第1問</p>
+      <p class="q" id="q"></p>
+      <div class="choices" id="choices" role="group" aria-label="答えを選ぶ"></div>
+      <div class="btns">
+        <button id="hintBtn" type="button">ヒント</button>
+        <button id="next" type="button" disabled>次の問題 →</button>
+      </div>
+      <div class="box" id="hint" hidden></div>
+      <div class="box" id="result" hidden></div>
+    </div>
+  </section>
+
+  <section class="set" aria-label="設定">
+    <div>
+      <h2>出題する図形</h2>
+      <div class="chips" id="shapes"></div>
+    </div>
+    <div>
+      <h2>問題の種類</h2>
+      <div class="chips" id="levels"></div>
+      <p class="small" style="margin-top:8px" id="lvdesc"></p>
+    </div>
+  </section>
 </main>
+
 <script>
-(function(){
-// 古いブラウザ対応：ES5 のみ（const/let・アロー関数・テンプレート文字列・Set などを使わない）
-var SECS=[
- {id:'a',name:'利根川の流れ',d:'源流・県境・流域面積・関東の都県'},
- {id:'b',name:'上流と下流の農業',d:'米づくり・嬬恋村のキャベツ・グラフ'},
- {id:'c',name:'東京の発展と川の工事',d:'人口・徳川家康・流れを変える工事・ダム'}];
-// c[0] が正解。表示のときにシャッフルする
-var RAW=[
-['a','利根川の源流部（川が流れ出すところ）がある山脈はどれ？',['越後山脈','奥羽山脈','飛驒山脈','赤石山脈'],'利根川の本流は、群馬県と新潟県の県境にある越後山脈から流れ出しています。'],
-['a','群馬県・埼玉県・長野県の県境にあり、支流の神流川が流れ出す山地はどれ？',['関東山地','中国山地','紀伊山地','九州山地'],'支流の中には、関東山地から流れ出すもの（神流川など）があります。'],
-['a','利根川が「日本で最大」であることで知られているのはどれ？',['流域面積','川の長さ','河口の幅','流れの速さ'],'利根川は流域面積が日本でいちばん広い川です。長さは日本で2番目です。'],
-['a','利根川の長さは、日本の川の中で何番目？',['2番目','1番目','3番目','5番目'],'いちばん長いのは信濃川（367km）。利根川（322km）は2番目です。'],
-['a','下の表で、利根川の長さと流域面積をしめしているのはどれ？',['イ（322km・16840km²）','ア（367km・11900km²）','ウ（268km・14330km²）','オ（249km・10150km²）'],'流域面積がいちばん大きい16840km²が利根川です。367kmでいちばん長いアは信濃川です。','rivers'],
-['a','利根川がほぼ東西に横断するように流れている、日本最大の平野はどれ？',['関東平野','濃尾平野','越後平野','石狩平野'],'東京もふくまれる関東平野は、日本でもっとも広い平野です。'],
-['a','利根川の中流が県境になっている2つの県はどれ？',['群馬県と埼玉県','茨城県と千葉県','栃木県と茨城県','埼玉県と東京都'],'中流は群馬県と埼玉県の県境を流れます。'],
-['a','利根川の下流が県境になっている2つの県はどれ？',['茨城県と千葉県','群馬県と埼玉県','千葉県と東京都','栃木県と群馬県'],'下流は茨城県と千葉県の県境を流れ、太平洋へ注ぎます。'],
-['a','いまの利根川は、最後にどこへ流れこんでいる？',['太平洋','日本海','東京湾','瀬戸内海'],'千葉県の銚子から太平洋に流れ出ています。（江戸時代より前は江戸湾＝東京湾に流れこんでいました）'],
-['a','関東地方の1都6県のうち、利根川の流域面積にふくまれていない県はどれ？',['神奈川県','栃木県','茨城県','埼玉県'],'神奈川県は利根川の流域から外れています（相模川などが流れる県です）。'],
-['a','関東地方の北西部にあり、利根川の源流部と上流部がある県はどれ？（演習の地図の「1」）',['群馬県','栃木県','長野県','新潟県'],'地図の1は群馬県。2栃木県、3茨城県、4埼玉県、5神奈川県、6千葉県です。'],
-['a','関東地方の北部で、群馬県と茨城県のあいだにある県はどれ？（地図の「2」）',['栃木県','埼玉県','山梨県','福島県'],'地図の2は栃木県です。'],
-['a','東京都の北にあり、荒川が流れている県はどれ？（地図の「4」）',['埼玉県','神奈川県','千葉県','茨城県'],'地図の4は埼玉県です。'],
-['a','関東地方の1都6県に「入らない」県はどれ？',['山梨県','栃木県','群馬県','茨城県'],'関東地方は東京都と、茨城・栃木・群馬・埼玉・千葉・神奈川の6県です。'],
-['b','利根川下流にある茨城県と千葉県は、関東地方の1都6県の中で何がさかん？',['稲作（米づくり）','果物づくり','酪農','茶づくり'],'利根川下流の水の豊かな土地をいかして、稲作がさかんです。'],
-['b','「米の収穫量の多い道県」のグラフで、5％をしめる関東地方の県「Ⅰ」はどれ？',['茨城県','栃木県','千葉県','群馬県'],'グラフでは千葉4％・栃木4％よりも多い5％。関東でいちばん米の収穫量が多いのは茨城県です。'],
-['b','千葉県と茨城県の県境付近に広がる、利根川下流部の水の豊かな地域のよび名はどれ？',['水郷','輪中','扇状地','台地'],'水路が多く水の豊かなこの地域は「水郷」とよばれます。輪中は岐阜県などの、堤防で囲まれた地域です。'],
-['b','利根川下流部で、秋の台風の被害をさけるために8月の終わりに収穫・出荷される米を何という？',['早場米','古米','もち米','酒米'],'台風が来る前に早く収穫する米を「早場米」といいます。'],
-['b','キャベツづくりで有名な嬬恋村がある県はどれ？',['群馬県','長野県','栃木県','埼玉県'],'嬬恋村は利根川上流部の群馬県にあります。'],
-['b','群馬県嬬恋村がさかんに作っている野菜はどれ？',['キャベツ','レタス','だいこん','ねぎ'],'嬬恋村は日本有数のキャベツの産地です。'],
-['b','嬬恋村は、長野県と群馬県の県境にあるどの山の山麓にある？',['浅間山','富士山','赤城山','筑波山'],'嬬恋村は浅間山の山麓（ふもと）に位置しています。'],
-['b','嬬恋村の夏の気候はどんな気候？',['夏でもすずしい','夏はとても暑い','一年中あたたかい','夏に雪がふる'],'嬬恋村は夏でもすずしい気候です。'],
-['b','嬬恋村が夏でもすずしいのはなぜ？',['標高が高いところにあるから','海のすぐそばにあるから','日本の南のほうにあるから','広い平野の真ん中にあるから'],'標高が高いところは気温が低くなるので、夏でもすずしくなります。'],
-['b','東京に入荷するキャベツで、群馬県産が76％をしめるのはどの時期？',['7〜9月','1〜3月','4〜6月','10〜12月'],'すずしい夏をいかして、ほかの産地でつくりにくい7〜9月に多く出荷しています。','cab'],
-['b','東京に入荷するキャベツで、愛知県（渥美半島）産がいちばん多い（57％）のはどの時期？',['1〜3月','4〜6月','7〜9月','10〜12月'],'愛知県産は冬の1〜3月に多くなります。','cab'],
-['b','渥美半島では、一年の中でも気温が（　）時期にキャベツを栽培している。（　）に入ることばは？',['低い','高い','いちばん高い','変わらない'],'愛知県産が多いのは冬の1〜3月。渥美半島では一年の中で気温が低い時期にキャベツを栽培しています。','atsumi'],
-['b','グラフ3で、群馬県をしめしているのはア・イのどちら？',['イ','ア'],'7〜9月に76％と圧倒的に多いのがイ。夏でもすずしい嬬恋村がある群馬県です。','cab3'],
-['b','グラフ3で、千葉県をしめしているのはア・イのどちら？',['ア','イ'],'アは4〜6月に32％と多く、7〜9月はわずか1％。夏に暑くなる銚子がある千葉県です。','cab3'],
-['b','千葉県の銚子は、米づくりのほかに何がさかん？',['キャベツをふくむ野菜づくり','茶づくり','みかんづくり','牛を育てる酪農'],'銚子は米づくりとともに、キャベツなどの野菜づくりもさかんです。'],
-['b','グラフ2を見て、冬（1・2月）の平均気温が0℃を下回っているのはどちら？',['嬬恋村','銚子','両方','どちらも下回らない'],'嬬恋村は冬はとても寒く、0℃より低くなります。銚子は海に近く冬も7℃ほどです。','choshi'],
-['b','嬬恋村のキャベツづくりの説明として正しいものはどれ？',['夏でもすずしい気候をいかして、ほかの産地でつくりにくい夏にキャベツを出荷している','冬でもあたたかい気候をいかして、冬にキャベツを出荷している','一年中暑い気候をいかして、一年中同じ量を出荷している','雨がほとんどふらない気候をいかして、春だけ出荷している'],'キャベツはすずしい気候でよく育ちます。嬬恋村は夏のすずしさをいかしています。'],
-['c','首都の東京と周辺の1都3県（東京圏）には、日本の人口のおよそ何％が集中している？',['30％','10％','15％'],'グラフでは東京圏が30％。半径50km圏に日本の人口のおよそ4分の1が集まっています。'],
-['c','東京圏のおよその人口はどれ？（日本の総人口は約1億2433万人）',['3700万人','1600万人','5800万人'],'1億2433万人の30％なので、およそ3700万人です。'],
-['c','日本の総人口にしめる大阪圏の人口の割合はどれ？',['14％','9％','30％','47％'],'東京圏30％、大阪圏14％、名古屋圏9％、その他47％です。'],
-['c','東京から半径50kmの圏内の大部分にふくまれる、東京都と県境を接する3県はどれ？',['埼玉県・千葉県・神奈川県','埼玉県・群馬県・神奈川県','千葉県・茨城県・埼玉県','神奈川県・山梨県・千葉県'],'東京圏＝東京都・埼玉県・千葉県・神奈川県です。'],
-['c','利根川は古くから何とよばれていた？',['坂東太郎','筑紫次郎','四国三郎','武蔵太郎'],'利根川は「坂東太郎」。筑後川は「筑紫次郎」、吉野川は「四国三郎」とよばれます。'],
-['c','1590年から江戸の都市開発を始めた人物はだれ？',['徳川家康','織田信長','豊臣秀吉','源頼朝'],'徳川家康が江戸に移り、都市の開発を始めました。'],
-['c','徳川家康が江戸の都市開発を始めたのは何年？',['1590年','1603年','1868年','1192年'],'1590年です。（1603年は家康が江戸幕府を開いた年）'],
-['c','江戸時代より前、利根川はどこに流れこんでいた？',['江戸湾（東京湾）','銚子から太平洋','相模湾','日本海'],'もともとは江戸湾（東京湾）に流れこんでいました。'],
-['c','徳川家康が利根川の流れを変える工事を始めた、いちばんの目的は？',['江戸の町を洪水からまもるため','田んぼの水を減らすため','海水浴場をつくるため','雪どけ水を集めるため'],'江戸を流れる川は大雨のたびに洪水を起こしていたため、江戸を洪水からまもろうとしました。'],
-['c','2つの地図（江戸時代以前／江戸時代の中ごろ）を見くらべて、利根川の流れを変える工事を正しく説明しているものはどれ？',['江戸湾に流れこんでいた利根川を渡良瀬川や鬼怒川とつなげて、銚子から太平洋に流れこむようにした','利根川に流れこむ支流の多くを、那珂川や相模川につなげ直した','利根川の上流域に新たな分流を多くつくることで、江戸に流れこむ水の量を少なくした'],'答えはウ。利根川を東へつなげ、銚子から太平洋へ流れ出るように変えました。'],
-['c','工事によって、利根川が太平洋に流れ出るようになった千葉県の地名は？',['銚子','那珂湊','佐原','野田'],'利根川は千葉県の銚子から太平洋に流れ出ます。'],
-['c','利根川の流れを変えたことで、洪水をふせぐほかに何がもたらされた？',['利根川を利用する水運と、周辺の都市の発達','鉄道と空港の建設','大きな工業地帯と港','山の森林がふえたこと'],'舟で物を運ぶ水運がさかんになり、川沿いの都市が発達しました。'],
-['c','洪水を防ぐために、いま利根川の上流に多く建設されているものは？',['ダム','灯台','運河','防波堤'],'上流に多くのダムがつくられ、川の水の流量を調節しています。'],
-['c','利根川のダムの役割として正しいものはどれ？',['洪水を防ぐだけでなく、首都圏に安定した水を供給している','船が通る道をつくるためだけにある','川の魚をふやすためだけにある','海水が川に入るのを防いでいる'],'ダムは洪水を防ぐほか、人々の生活が水不足でこまらないように、関東各地へ水を送る役目もあります。']
-];
-var Q=[];
-for(var n=0;n<RAW.length;n++){var r=RAW[n];Q.push({id:n,s:r[0],q:r[1],c:r[2],e:r[3],f:r[4]||''});}
+{
+const SH={sq:'正方形',re:'長方形',tr:'三角形',tz:'台形'};
+const LV={a:['面積を求める','辺や高さから面積を求めます（九九で暗算できる数）'],c:['チャレンジ','面積から、辺や高さを逆に求めます']};
+const N=10;
+let st={shapes:['sq','re','tr','tz'],lv:'a'};
+try{const s=JSON.parse(localStorage.getItem('menseki')||'null');if(s&&s.shapes&&s.shapes.length&&LV[s.lv])st=s}catch(e){}
+const save=()=>{try{localStorage.setItem('menseki',JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id);
+const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+let qs,cur,score,done,last='';
 
-function $(id){return document.getElementById(id);}
-function each(a,fn){for(var i=0;i<a.length;i++)fn(a[i],i);}
-function map(a,fn){var o=[];for(var i=0;i<a.length;i++)o.push(fn(a[i],i));return o;}
-function filter(a,fn){var o=[];for(var i=0;i<a.length;i++)if(fn(a[i],i))o.push(a[i]);return o;}
-function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
-function hasCls(el,c){return (' '+el.className+' ').indexOf(' '+c+' ')>-1;}
-function addCls(el,c){if(!hasCls(el,c))el.className=(el.className+' '+c).replace(/^\s+/,'');}
-function rmCls(el,c){el.className=(' '+el.className+' ').replace(' '+c+' ',' ').replace(/^\s+|\s+$/g,'');}
-function tog(el,c,on){if(on)addCls(el,c);else rmCls(el,c);}
-function on(el,ev,fn){el.addEventListener(ev,fn,false);}
-function closest(el,cls,stop){while(el&&el!==stop){if(el.className&&typeof el.className==='string'&&hasCls(el,cls))return el;el=el.parentNode;}return null;}
-function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function gen(){
+  const lv=st.lv;
+  let shape=pick(st.shapes);if(st.shapes.length>1)while(shape===last)shape=pick(st.shapes);last=shape;
+  const rev=lv==='c';let d={},show,unk,ans,text,formula,calc,unit='cm²',wr=[];
+  if(shape==='sq'){const s=r(2,10);d={w:s,h:s};ans=s*s;formula='正方形の面積 ＝ 一辺 × 一辺';
+    if(rev){unk='w';show={area:ans};unit='cm';text=`面積が ${ans}cm² の正方形があります。一辺の長さは何cmですか。`;calc=`□ × □ ＝ ${ans}　→　${s} × ${s} ＝ ${ans}`;wr=[ans/4,ans/2,s+1,s-1];ans=s}
+    else{show={w:1};text=`一辺が ${s}cm の正方形の面積は何cm²ですか。`;calc=`${s} × ${s} ＝ ${ans}`;wr=[s*4,s*2,s*s+s,(s+1)*(s+1)]}}
+  if(shape==='re'){let h=r(2,9),w=Math.random()<.15?10:r(2,9);while(w===h)w=r(2,9);d={w,h};ans=w*h;formula='長方形の面積 ＝ たて × よこ';
+    if(rev){unk='w';show={h:1,area:ans};unit='cm';text=`面積が ${ans}cm²、たてが ${h}cm の長方形があります。よこの長さは何cmですか。`;calc=`${ans} ÷ ${h} ＝ ${w}`;wr=[ans-h,w*2,w+1,w-1,ans/2];ans=w}
+    else{show={w:1,h:1};text=`たて ${h}cm、よこ ${w}cm の長方形の面積は何cm²ですか。`;calc=`${h} × ${w} ＝ ${ans}`;wr=[2*(h+w),h+w,ans+h,ans-w,ans/2]}}
+  if(shape==='tr'){let m=r(2,6),k=r(2,9),b,h;if(Math.random()<.5){b=2*m;h=k}else{b=k;h=2*m}d={b,h,t:b*(r(20,80)/100)};ans=b*h/2;formula='三角形の面積 ＝ 底辺 × 高さ ÷ 2';
+    if(rev){unk='h';show={b:1,area:ans};unit='cm';text=`面積が ${ans}cm²、底辺が ${b}cm の三角形があります。高さは何cmですか。`;calc=`${ans} × 2 ÷ ${b} ＝ ${h}`;wr=[ans/b,h*2,h+1,h-1,ans-b];ans=h}
+    else{show={b:1,h:1};text=`底辺 ${b}cm、高さ ${h}cm の三角形の面積は何cm²ですか。`;calc=`${b} × ${h} ÷ 2 ＝ ${ans}`;wr=[b*h,b+h,ans+b,ans-h]}}
+  if(shape==='tz'){let S,h;if(Math.random()<.5){S=2*r(3,9);h=r(2,9)}else{S=r(4,10);h=2*r(2,5)}const a=r(1,Math.floor((S-2)/2)),b=S-a;d={a,b,h,x:(b-a)*(r(15,85)/100)};ans=(a+b)*h/2;formula='台形の面積 ＝ (上底 ＋ 下底) × 高さ ÷ 2';
+    if(rev){unk='h';show={a:1,b:1,area:ans};unit='cm';text=`面積が ${ans}cm²、上底 ${a}cm、下底 ${b}cm の台形があります。高さは何cmですか。`;calc=`${ans} × 2 ÷ (${a} ＋ ${b}) ＝ ${h}`;wr=[ans/(a+b),h*2,ans*2/b,h+1,h-1];ans=h}
+    else{show={a:1,b:1,h:1};text=`上底 ${a}cm、下底 ${b}cm、高さ ${h}cm の台形の面積は何cm²ですか。`;calc=`(${a} ＋ ${b}) × ${h} ÷ 2 ＝ ${ans}`;wr=[(a+b)*h,a+b*h,b*h/2,a*h,ans+h]}}
+  const ch=[ans];for(const v of wr.sort(()=>Math.random()-.5))if(ch.length<4&&Number.isInteger(v)&&v>0&&!ch.includes(v))ch.push(v);
+  let g=1;while(ch.length<4){const v=ans+(Math.random()<.5?-g:g)*(rev?1:r(1,3));if(v>0&&!ch.includes(v))ch.push(v);g++}
+  ch.sort(()=>Math.random()-.5);
+  return {shape,d,show,unk,ans,text,formula,calc,unit,rev,ch};
+}
 
-var T={ // 月別平均気温（教材グラフからの読みとり目安）
- tsu:[-5,-4.5,-0.5,5.5,11,15.5,19.5,20,16,10,4.5,-1],
- cho:[6.5,7,9.5,14,17.5,20.5,23.5,25.5,23,18.5,14,10],
- atu:[6,6.5,9.5,14.5,19,22.5,26,27.5,24.5,19.5,14.5,9.5]};
-function climate(a,an,cap){
- function x(m){return 40+m*30;} function y(t){return 170-(t+10)*4.2;}
- function line(d,col){
-  var pts=map(d,function(t,m){return x(m)+','+y(t);}).join(' ');
-  return '<polyline fill="none" stroke="'+col+'" stroke-width="2.5" points="'+pts+'"/>'+map(d,function(t,m){return '<circle cx="'+x(m)+'" cy="'+y(t)+'" r="3" fill="'+col+'"/>';}).join('');
- }
- var grid=map([-10,0,10,20,30],function(t){return '<line x1="34" x2="376" y1="'+y(t)+'" y2="'+y(t)+'" stroke="#8a9bb0" stroke-opacity=".4"/><text x="28" y="'+(y(t)+4)+'" font-size="11" text-anchor="end" fill="#6b7b90">'+t+'</text>';}).join('');
- var mon=map(T.tsu,function(_,m){return '<text x="'+x(m)+'" y="186" font-size="11" text-anchor="middle" fill="#6b7b90">'+(m+1)+'</text>';}).join('');
- return '<div class="fig"><div class="cap">'+cap+'</div><svg viewBox="0 0 390 196" width="100%" style="max-width:520px;display:block">'+grid+mon+line(T[a],'#e07b1a')+line(T.tsu,'#1f6fb2')+
- '<text x="'+x(5)+'" y="'+(y(T[a][5])-10)+'" font-size="12" fill="#e07b1a" font-weight="700">'+an+'</text><text x="'+(x(4)+6)+'" y="'+(y(T.tsu[4])+18)+'" font-size="12" fill="#1f6fb2" font-weight="700">嬬恋村</text></svg><small>（℃・月）教材のグラフから読みとった目安</small></div>';
+function draw(q,mark){
+  const W=600,H=420,P=70,{d}=q;
+  let uw,uh,pts,lab=[],extra='';
+  if(q.shape==='sq'||q.shape==='re'){uw=d.w;uh=d.h;pts=[[0,0],[uw,0],[uw,uh],[0,uh]]}
+  if(q.shape==='tr'){uw=d.b;uh=d.h;pts=[[d.t,0],[uw,uh],[0,uh]]}
+  if(q.shape==='tz'){uw=d.b;uh=d.h;pts=[[d.x,0],[d.x+d.a,0],[uw,uh],[0,uh]]}
+  const k=Math.min((W-2*P)/uw,(H-2*P)/uh),ox=(W-uw*k)/2,oy=(H-uh*k)/2+6;
+  const X=v=>ox+v*k,Y=v=>oy+v*k;
+  const L=(key,val,x,y,anc='middle')=>{const u=q.unk===key;lab.push(`<text x="${x}" y="${y}" text-anchor="${anc}" fill="${u?'var(--red)':'currentColor'}" font-size="24" font-weight="700">${u?'?':val}cm</text>`)};
+  const vis=key=>q.show[key]||q.unk===key;
+  const poly=pts.map(p=>X(p[0])+','+Y(p[1])).join(' ');
+  if(q.shape==='sq'){L('w',d.w,X(uw/2),Y(uh)+34);
+    const tk=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-width="3"/>`;
+    extra+=tk(X(uw/2),Y(0)-8,X(uw/2),Y(0)+8)+tk(X(uw/2),Y(uh)-8,X(uw/2),Y(uh)+8)+tk(X(0)-8,Y(uh/2),X(0)+8,Y(uh/2))+tk(X(uw)-8,Y(uh/2),X(uw)+8,Y(uh/2))}
+  if(q.shape==='re'){if(vis('w'))L('w',d.w,X(uw/2),Y(uh)+34);if(vis('h'))L('h',d.h,X(0)-12,Y(uh/2)+8,'end')}
+  const hl=x=>{extra+=`<line x1="${X(x)}" y1="${Y(0)}" x2="${X(x)}" y2="${Y(uh)}" stroke="currentColor" stroke-width="2.5" stroke-dasharray="8 6"/><path d="M${X(x)} ${Y(uh)-16}h16v16" fill="none" stroke="currentColor" stroke-width="2"/>`;
+    if(vis('h'))L('h',d.h,X(x)+(x>uw*0.6?-14:14),Y(uh*0.36)+8,x>uw*0.6?'end':'start')};
+  if(q.shape==='tr'){hl(d.t);L('b',d.b,X(uw/2),Y(uh)+34)}
+  if(q.shape==='tz'){hl(d.x+d.a*0.5);L('a',d.a,X(d.x+d.a/2),Y(0)-14);L('b',d.b,X(uw/2),Y(uh)+34)}
+  if(q.show.area){const cx=q.shape==='tr'?X(uw/2):X(uw/2),cy=q.shape==='re'||q.shape==='sq'?Y(uh/2):Y(uh*0.74);
+    lab.push(`<rect x="${cx-86}" y="${cy-22}" width="172" height="40" rx="8" fill="var(--card)" stroke="currentColor" stroke-width="2"/><text x="${cx}" y="${cy+7}" text-anchor="middle" font-size="20" font-weight="700" fill="currentColor">面積 ${q.show.area}cm²</text>`)}
+  let m='';
+  if(mark==='o')m=`<g class="mark" fill="none" stroke="var(--red)" stroke-width="10" stroke-linecap="round"><path pathLength="1" d="M300 70 C 450 60, 530 170, 470 290 C 410 390, 200 400, 130 300 C 70 210, 140 80, 320 66"/></g>`;
+  if(mark==='x')m=`<g class="mark" fill="none" stroke="var(--red)" stroke-width="10" stroke-linecap="round"><path pathLength="1" d="M160 360 L 450 70"/></g>`;
+  $('fig').innerHTML=`<defs><pattern id="g" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="var(--grid)" stroke-width="1"/></pattern><pattern id="G" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#g)"/><path d="M100 0H0V100" fill="none" stroke="var(--grid2)" stroke-width="1.5"/></pattern></defs>
+  <rect width="600" height="420" fill="url(#G)"/><g style="color:var(--ink)"><polygon points="${poly}" fill="var(--fill)" fill-opacity=".9" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>${extra}${lab.join('')}</g>${m}`;
+  $('fig').setAttribute('aria-label',q.text);
 }
-var CAB=[['1〜3月',[['愛知',57],['千葉',22,'a'],['神奈川',15],['他',6]]],['4〜6月',[['千葉',32,'a'],['神奈川',23],['愛知',20],['茨城',13],['群馬',7,'i'],['他',5]]],['7〜9月',[['群馬',76,'i'],['岩手',14],['長野',6],['茨城',2],['千葉',1,'a'],['他',1]]],['10〜12月',[['群馬',32,'i'],['千葉',20,'a'],['愛知',17],['茨城',15],['他',16]]]];
-function cab(hide){
- var rows=map(CAB,function(p){
-  var parts=map(p[1],function(r){
-   var n=r[0],v=r[1],k=r[2]||'';
-   var txt=v>=6?(hide&&k?(k==='a'?'ア':'イ')+' '+v+'%':n+v):'';
-   return '<span class="'+(hide?k:'')+'" style="width:'+v+'%">'+txt+'</span>';
-  }).join('');
-  return '<div class="br"><span class="lb">'+p[0]+'</span><div class="st">'+parts+'</div></div>';
- }).join('');
- return '<div class="fig"><div class="cap">'+(hide?'グラフ3':'グラフ')+'　東京に入荷されるキャベツの3か月ごとの内訳（2024年）</div>'+rows+'<small>帯の長さは割合（％）。東京都中央卸売市場の資料による'+(hide?'。ア＝うすい灰色、イ＝こい灰色':'')+'</small></div>';
-}
-var FIG={
- rivers:function(){return '<div class="fig"><div class="cap">日本の主な川の長さと流域面積（『理科年表2026』による）</div><table><tr><th></th><th>長さ（km）</th><th>流域面積（km²）</th></tr>'+map([['ア',367,'11,900'],['イ',322,'16,840'],['ウ',268,'14,330'],['エ',256,'5,590'],['オ',249,'10,150']],function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>';}).join('')+'</table></div>';},
- cab:function(){return cab(false);},cab3:function(){return cab(true);},
- atsumi:function(){return climate('atu','渥美半島','グラフ　渥美半島と嬬恋村の月別平均気温');},
- choshi:function(){return climate('cho','銚子','グラフ2　銚子と嬬恋村の気温');}};
 
-var store={
- get:function(){try{var v=JSON.parse(window.localStorage.getItem('tone-wrong')||'[]');return v instanceof Array?v:[];}catch(e){return [];}},
- set:function(v){try{window.localStorage.setItem('tone-wrong',JSON.stringify(v));}catch(e){}}};
-function inArr(a,v){for(var i=0;i<a.length;i++)if(a[i]===v)return true;return false;}
+function dots(){$('dots').innerHTML=qs.map((q,i)=>`<span class="dot ${q.res||''} ${i===cur&&!done?'now':''}"></span>`).join('');$('sc').textContent=score}
 
-var sel={a:true,b:true,c:true},list=[],cur=0,pts=0,wrong=[],timer=null,left=0,locked=false;
-var LET='アイウエ';
+function show(){
+  const q=qs[cur];
+  $('tag').textContent=SH[q.shape];$('qno').textContent=`第${cur+1}問`;$('q').textContent=q.text;$('choices').innerHTML=q.ch.map((v,i)=>`<button type="button" data-v="${v}"><small>${i+1}</small>${v}${q.unit}</button>`).join('');$('next').disabled=true;$('hintBtn').disabled=false;
+  $('hint').hidden=true;$('result').hidden=true;draw(q);dots();
 
-function drawSecs(){
- $('secs').innerHTML=map(SECS,function(s){
-  var cnt=filter(Q,function(q){return q.s===s.id;}).length;
-  return '<button type="button" class="sec'+(sel[s.id]?' on':'')+'" data-s="'+s.id+'"><span class="ck">'+(sel[s.id]?'✓':'')+'</span><b>'+s.name+'</b><span>'+s.d+'（'+cnt+'問）</span></button>';
- }).join('');
- tog($('start'),'off',!(sel.a||sel.b||sel.c));
 }
-on($('secs'),'click',function(e){var b=closest(e.target,'sec',this);if(!b)return;var s=b.getAttribute('data-s');sel[s]=!sel[s];drawSecs();});
 
-function boat(f){
- var b=$('boat');
- try{var p=$('rp'),L=p.getTotalLength(),pt=p.getPointAtLength(L*f);b.setAttribute('transform','translate('+pt.x+' '+(pt.y-2)+')');}
- catch(e){b.setAttribute('transform','translate('+(50+690*f)+' '+(30+62*Math.sqrt(f))+')');}
+function start(){qs=Array.from({length:N},gen);cur=0;score=0;done=false;
+  $('sheet').innerHTML!==sheetHTML&&($('sheet').innerHTML=sheetHTML,bind());show()}
+
+function check(v){const q=qs[cur];if(q.res)return;
+  const ok=v===q.ans;q.res=ok?'o':'x';if(ok)score++;
+  for(const b of $('choices').children){const bv=+b.dataset.v;b.disabled=true;if(bv===q.ans)b.classList.add('ok');else if(bv===v)b.classList.add('ng')}
+  draw(q,q.res);
+  $('result').hidden=false;
+  $('result').innerHTML=`<div class="res">${ok?'せいかい！':'ざんねん…'}</div><p class="small" style="margin:4px 0 2px">${q.formula}</p><div class="calc">${q.calc}</div><div style="font-weight:700;margin-top:4px">答え　${q.ans}${q.unit}</div>`;
+  $('hintBtn').disabled=true;$('next').disabled=false;
+  $('next').textContent=cur===N-1?'結果を見る →':'次の問題 →';$('next').focus();dots();
 }
-function show(id){each(['home','quiz','res'],function(s){tog($(s),'hide',s!==id);});window.scrollTo(0,0);}
-function refreshHome(){var w=store.get();tog($('retryWrong'),'hide',!w.length);$('retryWrong').innerHTML='前にまちがえた問題だけ（'+w.length+'問）';boat(0);}
-function begin(qs){
- stop();
- list=map(shuf(qs),function(q){return {id:q.id,s:q.s,q:q.q,c:q.c,e:q.e,f:q.f,o:shuf(q.c)};});
- cur=0;pts=0;wrong=[];show('quiz');render();
+
+function next(){if(cur<N-1){cur++;show();return}
+  done=true;dots();const msg=score===10?'満点！すばらしい！':score>=7?'よくできました！':score>=4?'あと少し！もう一度やってみよう':'公式を見ながら、もう一度チャレンジ！';
+  const miss=qs.filter(q=>q.res==='x').map(q=>`<li>${SH[q.shape]}：${q.calc}</li>`).join('');
+  $('sheet').innerHTML=`<div class="paper end" style="grid-column:1/-1"><p class="qno">${LV[st.lv][0]}・10問の結果</p><div class="big">${score} / 10</div><p class="q" style="margin:12px 0 18px">${msg}</p>${miss?`<div class="box" style="text-align:left;max-width:560px;margin:0 auto 18px"><b>まちがえた問題の式</b><ul style="margin:6px 0 0;padding-left:1.2em">${miss}</ul></div>`:''}<button class="main" id="again">もう一度（新しい10問）</button></div>`;
+  $('again').onclick=start;$('again').focus();
 }
-function secName(id){for(var i=0;i<SECS.length;i++)if(SECS[i].id===id)return SECS[i].name;return '';}
-function render(){
- var q=list[cur];locked=false;
- $('pos').innerHTML=(cur+1)+' / '+list.length+' 問';$('pt').innerHTML='正解 '+pts;
- $('qsec').innerHTML=secName(q.s);$('qt').innerHTML=esc(q.q);
- $('fig').innerHTML=q.f?FIG[q.f]():'';
- $('chs').innerHTML=map(q.o,function(c,i){return '<button type="button" class="ch" data-i="'+i+'"><i>'+LET.charAt(i)+'</i>'+esc(c)+'</button>';}).join('');
- $('fb').innerHTML='';addCls($('next'),'hide');boat(cur/list.length);
+
+function bind(){$('choices').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)check(+b.dataset.v)};$('next').onclick=next;
+  $('hintBtn').onclick=()=>{const q=qs[cur];$('hint').hidden=false;$('hint').innerHTML=`<b>ヒント</b>　${q.formula}${q.rev?'<br><span class="small">面積の式に分かっている数を入れて、□を逆算しよう。</span>':''}`}}
+
+function chips(){
+  $('shapes').innerHTML=Object.entries(SH).map(([k,v])=>`<button type="button" data-s="${k}" aria-pressed="${st.shapes.includes(k)}">${v}</button>`).join('');
+  $('levels').innerHTML=Object.entries(LV).map(([k,v])=>`<button type="button" data-l="${k}" aria-pressed="${st.lv===k}">${v[0]}</button>`).join('');
+  $('lvdesc').textContent=LV[st.lv][1];
 }
-function nextLabel(){$('next').innerHTML=(cur+1<list.length?'つぎへ':'けっかを見る')+'（'+left+'）';}
-on($('chs'),'click',function(e){
- var b=closest(e.target,'ch',this);if(!b||locked)return;locked=true;
- var q=list[cur],pick=q.o[+b.getAttribute('data-i')],ok=pick===q.c[0];
- var kids=$('chs').getElementsByTagName('button');
- each(kids,function(el,i){if(q.o[i]===q.c[0])addCls(el,'ok');else if(el===b)addCls(el,'ng');});
- if(ok)pts++;else wrong.push(q);
- $('fb').innerHTML='<div class="fb'+(ok?'':' ng')+'"><b>'+(ok?'正解！':'ざんねん…')+'</b>'+(ok?'':'　正しい答えは「'+esc(q.c[0])+'」')+'<br>'+esc(q.e)+'</div>';
- $('pt').innerHTML='正解 '+pts;rmCls($('next'),'hide');
- left=3;nextLabel();
- timer=setInterval(function(){left--;if(left<=0)advance();else nextLabel();},1000);
-});
-function stop(){if(timer){clearInterval(timer);timer=null;}}
-function advance(){stop();cur++;if(cur<list.length)render();else finish();}
-on($('next'),'click',advance);
-function finish(){
- boat(1);show('res');
- var r=pts/list.length;
- $('sc').innerHTML=pts+' / '+list.length;
- $('cm').innerHTML=r===1?'全問正解！ 銚子まで無事にたどりついたね。':r>=0.8?'よくできました！ あと少しで全問正解。':r>=0.5?'半分以上できたよ。まちがえた問題をもう一度やってみよう。':'まちがえた問題の説明を読んで、もう一度チャレンジ！';
- // 今回出した問題は記録をいったん外し、まちがえたものだけ足す
- var done=map(list,function(q){return q.id;});
- var keep=filter(store.get(),function(id){return !inArr(done,id);});
- store.set(keep.concat(map(wrong,function(q){return q.id;})));
- tog($('wh'),'hide',!wrong.length);tog($('wrongOnly'),'hide',!wrong.length);
- $('wl').innerHTML=map(wrong,function(q){return '<li>'+esc(q.q)+'<br>答え：<b>'+esc(q.c[0])+'</b></li>';}).join('');
+$('shapes').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.s;
+  if(st.shapes.includes(k)){if(st.shapes.length===1)return;st.shapes=st.shapes.filter(x=>x!==k)}else st.shapes.push(k);save();chips();start()};
+$('levels').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.lv=b.dataset.l;save();chips();start()};
+
+const sheetHTML=$('sheet').innerHTML;
+document.addEventListener('keydown',e=>{if(done||e.target.closest('.set'))return;const n=+e.key;if(n>=1&&n<=4){const b=$('choices').children[n-1];if(b&&!b.disabled)check(+b.dataset.v)}});
+bind();chips();start();
 }
-on($('start'),'click',function(){if(!(sel.a||sel.b||sel.c))return;begin(filter(Q,function(q){return sel[q.s];}));});
-on($('retryWrong'),'click',function(){var w=store.get();var qs=filter(Q,function(q){return inArr(w,q.id);});if(qs.length)begin(qs);});
-on($('again'),'click',function(){begin(list);});
-on($('wrongOnly'),'click',function(){begin(wrong);});
-on($('home2'),'click',function(){refreshHome();show('home');});
-on($('quit'),'click',function(){stop();refreshHome();show('home');});
-drawSecs();refreshHome();
-})();
 </script>
 </body>
 </html>
