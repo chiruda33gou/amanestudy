@@ -114,18 +114,18 @@ button[disabled]{cursor:default}
 
 <script>
 (function(){
-var SH={sq:'正方形',re:'長方形',tr:'三角形',tz:'台形'};
-var SHK=['sq','re','tr','tz'];
+var SH={sq:'正方形',re:'長方形',tr:'三角形',tz:'台形',rh:'ひし形'};
+var SHK=['sq','re','tr','tz','rh'];
 var LV={a:['面積を求める','辺や高さから面積を求めます（九九で暗算できる数）'],c:['チャレンジ','面積から、辺や高さを逆に求めます']};
 var LVK=['a','c'];
+function has(a,v){for(var i=0;i<a.length;i++)if(a[i]===v)return true;return false}
 var N=10;
-var st={shapes:['sq','re','tr','tz'],lv:'a'};
-try{var sv=JSON.parse(window.localStorage.getItem('menseki')||'null');if(sv&&sv.shapes&&sv.shapes.length&&LV[sv.lv])st=sv}catch(e){}
+var st={shapes:['sq','re','tr','tz','rh'],lv:'a',v:2};
+try{var sv=JSON.parse(window.localStorage.getItem('menseki')||'null');if(sv&&sv.shapes&&sv.shapes.length&&LV[sv.lv]){st=sv;if(!sv.v){st.v=2;if(!has(st.shapes,'rh'))st.shapes.push('rh')}}}catch(e){}
 function save(){try{window.localStorage.setItem('menseki',JSON.stringify(st))}catch(e){}}
 function $(id){return document.getElementById(id)}
 function r(a,b){return a+Math.floor(Math.random()*(b-a+1))}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
-function has(a,v){for(var i=0;i<a.length;i++)if(a[i]===v)return true;return false}
 function isInt(v){return typeof v==='number'&&isFinite(v)&&Math.floor(v)===v}
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 var qs,cur,score,done,last='';
@@ -152,6 +152,13 @@ function gen(){
     if(rev){unk='h';show={b:1,area:ans};unit='cm';text='面積が '+ans+'cm²、底辺が '+b+'cm の三角形があります。高さは何cmですか。';calc=ans+' × 2 ÷ '+b+' ＝ '+h;wr=[ans/b,h*2,h+1,h-1,ans-b];ans=h}
     else{show={b:1,h:1};text='底辺 '+b+'cm、高さ '+h+'cm の三角形の面積は何cm²ですか。';calc=b+' × '+h+' ÷ 2 ＝ '+ans;wr=[b*h,b+h,ans+b,ans-h]}
   }
+  if(shape==='rh'){
+    m=r(2,6);k=r(2,9);if(Math.random()<0.5){a=2*m;b=k}else{a=k;b=2*m}
+    if(a===b)b=b<9?b+1:b-1;if(a*b%2)b+=b<9?1:-1;
+    d={p:a,q:b};ans=a*b/2;formula='ひし形の面積 ＝ 対角線 × 対角線 ÷ 2';
+    if(rev){unk='q';show={p:1,area:ans};unit='cm';text='面積が '+ans+'cm²、一方の対角線が '+a+'cm のひし形があります。もう一方の対角線は何cmですか。';calc=ans+' × 2 ÷ '+a+' ＝ '+b;wr=[ans/a,b*2,b+1,b-1,ans-a];ans=b}
+    else{show={p:1,q:1};text='対角線が '+a+'cm と '+b+'cm のひし形の面積は何cm²ですか。';calc=a+' × '+b+' ÷ 2 ＝ '+ans;wr=[a*b,a+b,ans+a,ans-b,a*b*2]}
+  }
   if(shape==='tz'){
     if(Math.random()<0.5){S=2*r(3,9);h=r(2,9)}else{S=r(4,10);h=2*r(2,5)}
     a=r(1,Math.floor((S-2)/2));b=S-a;
@@ -171,8 +178,9 @@ function draw(q,mark){
   var W=600,H=420,P=70,d=q.d,uw,uh,pts,lab=[],extra='',i;
   if(q.shape==='sq'||q.shape==='re'){uw=d.w;uh=d.h;pts=[[0,0],[uw,0],[uw,uh],[0,uh]]}
   if(q.shape==='tr'){uw=d.b;uh=d.h;pts=[[d.t,0],[uw,uh],[0,uh]]}
+  if(q.shape==='rh'){uw=d.p;uh=d.q;pts=[[uw/2,0],[uw,uh/2],[uw/2,uh],[0,uh/2]]}
   if(q.shape==='tz'){uw=d.b;uh=d.h;pts=[[d.x,0],[d.x+d.a,0],[uw,uh],[0,uh]]}
-  var k=Math.min((W-2*P)/uw,(H-2*P)/uh),ox=(W-uw*k)/2,oy=(H-uh*k)/2+6;
+  var ER=q.shape==='rh'?60:0,k=Math.min((W-2*P-ER)/uw,(H-2*P)/uh),ox=(W-ER-uw*k)/2,oy=(H-uh*k)/2+6;
   function X(v){return Math.round((ox+v*k)*10)/10}
   function Y(v){return Math.round((oy+v*k)*10)/10}
   function L(key,val,x,y,anc){var u=q.unk===key;lab.push('<text x="'+x+'" y="'+y+'" text-anchor="'+(anc||'middle')+'" class="'+(u?'tq':'tx')+'" font-size="24" font-weight="700">'+(u?'?':val)+'cm</text>')}
@@ -190,6 +198,13 @@ function draw(q,mark){
     if(vis('h'))L('h',d.h,X(x)+(right?-14:14),Y(uh*0.36)+8,right?'end':'start');
   }
   if(q.shape==='tr'){hl(d.t);L('b',d.b,X(uw/2),Y(uh)+34)}
+  if(q.shape==='rh'){
+    extra+=line(X(0),Y(uh/2),X(uw),Y(uh/2),2.5,true)+line(X(uw/2),Y(0),X(uw/2),Y(uh),2.5,true)+'<path d="M'+(X(uw/2)+14)+' '+Y(uh/2)+'v-14h-14" fill="none" class="ln" stroke-width="2"/>';
+    var by=Y(uh)+16,rx=X(uw)+16;
+    extra+=line(X(0),by,X(uw),by,1.5)+line(X(0),by-6,X(0),by+6,1.5)+line(X(uw),by-6,X(uw),by+6,1.5);
+    L('p',d.p,X(uw/2),by+28);
+    if(vis('q')){extra+=line(rx,Y(0),rx,Y(uh),1.5)+line(rx-6,Y(0),rx+6,Y(0),1.5)+line(rx-6,Y(uh),rx+6,Y(uh),1.5);L('q',d.q,rx+10,Y(uh/2)+8,'start')}
+  }
   if(q.shape==='tz'){hl(d.x+d.a*0.5);L('a',d.a,X(d.x+d.a/2),Y(0)-14);L('b',d.b,X(uw/2),Y(uh)+34)}
   if(q.show.area){
     var cx=X(uw/2),cy=(q.shape==='re'||q.shape==='sq')?Y(uh/2):Y(uh*0.74);
