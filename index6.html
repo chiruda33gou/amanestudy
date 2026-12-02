@@ -2,213 +2,296 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>面積ドリル</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
 <style>
 /* VOICE: やさしい先生のノート。子どもが一人で解けるくらい明快で、少し楽しい
    IDEA: 方眼ノートに図形を描き、赤ペンで丸付けしてもらう算数ドリル
-   PICTURE: 方眼紙の上に実際の比率で描いた図形と寸法。答え合わせで赤丸が描かれる
+   PICTURE: 方眼紙の上に実際の比率で描いた図形と寸法。答え合わせで赤丸が付く
    COLOUR and TYPE: 白い方眼紙・墨色・付箋の黄・赤ペン。夜は黒板とチョーク。Zen Maru Gothic
-   LAYOUT: 上に問題用紙（図＋問題文＋解答欄）、下に図形とレベルの設定。600px未満で縦積み */
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#1e3329);--ink:light-dark(#1f2328,#f1efe6);--sub:light-dark(#5b6470,#b9c4bb);
---grid:light-dark(#d6e8f7,#2d4a3d);--grid2:light-dark(#b3d3ee,#3b5d4d);--fill:light-dark(#ffd84d,#e9c94a);
---fillink:#1f2328;--red:light-dark(#e0262b,#ff7b72);--card:light-dark(#ffffff,#22392f);--line:light-dark(#1f2328,#f1efe6);
---chip:light-dark(#f2f5f8,#2a4437);--ok:light-dark(#e0262b,#ff7b72)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;overflow-x:clip}
-.band{padding:clamp(20px,3.5vw,48px) max(4vw,16px);max-width:1240px;margin:0 auto}
-header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:18px}
-h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;font-weight:900;text-wrap:balance}
-.score{display:flex;gap:18px;align-items:center;font-weight:700}
-.score b{font-size:28px;font-variant-numeric:tabular-nums}
-.dots{display:flex;gap:6px;flex-wrap:wrap}
-.dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--sub)}
-.dot.o{background:var(--red);border-color:var(--red)}.dot.x{background:var(--sub)}.dot.now{border-color:var(--ink);transform:scale(1.25)}
-.sheet{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:stretch}
-.paper{position:relative;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
-.paper svg{display:block;width:100%;height:auto}
-.tag{position:absolute;top:12px;left:12px;background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;padding:4px 12px;border-radius:99px}
-.panel{display:flex;flex-direction:column;gap:14px}
-.qno{color:var(--sub);font-weight:700;margin:0}
-.q{font-size:clamp(20px,2.4vw,24px);line-height:1.5;font-weight:700;margin:0}
-.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.choices button{min-height:64px;font-size:26px;font-variant-numeric:tabular-nums;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:8px}
-.choices button small{font-size:13px;color:var(--sub);font-weight:500}
-.choices button:hover:not(:disabled){background:var(--chip)}
-.choices button.ok{background:var(--red);border-color:var(--red);color:#fff;opacity:1}
-.choices button.ng{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:3px;opacity:1}
-.unit{font-size:24px;font-weight:700;white-space:nowrap}
-.btns{display:flex;gap:10px;flex-wrap:wrap}
-button{font:inherit;font-weight:700;min-height:48px;padding:0 20px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-button.main{background:var(--ink);color:var(--bg)}
-button:focus-visible{outline:3px solid var(--fill);outline-offset:2px}
-button:disabled{opacity:.4;cursor:default}
-.box{border-radius:12px;padding:12px 16px;background:var(--chip)}
-.box[hidden]{display:none}
-.res{font-size:22px;font-weight:900;color:var(--red)}
-.calc{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
-.small{font-size:14px;color:var(--sub);margin:0}
-.set{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 36px;margin-top:28px;padding-top:22px;border-top:2px dashed var(--grid2)}
+   LAYOUT: 上に問題用紙（図＋問題文＋4択）、下に設定。720px未満で縦積み
+   互換性: CSS変数・grid・clamp・light-dark を使わず、IE11 / 古いSafari でも崩れない書き方 */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#fff;color:#1f2328;font-size:16px;line-height:1.6;font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN",Meiryo,"Yu Gothic",sans-serif;overflow-x:hidden}
+.band{padding:40px 4%;max-width:1240px;margin:0 auto}
+header{margin-bottom:18px;overflow:hidden}
+h1{font-size:44px;line-height:1.1;margin:0 0 8px;font-weight:900;float:left;margin-right:24px}
+.score{float:right;font-weight:700;padding-top:8px}
+.score b{font-size:28px}
+.dots{display:inline-block;margin-left:14px;vertical-align:middle}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #5b6470;margin:0 3px;vertical-align:middle}
+.dot.o{background:#e0262b;border-color:#e0262b}
+.dot.x{background:#5b6470}
+.dot.now{border-color:#1f2328;width:18px;height:18px}
+.sheet{display:-ms-flexbox;display:-webkit-box;display:flex;-ms-flex-align:start;-webkit-box-align:start;align-items:flex-start}
+.left{width:57%;margin-right:4%}
+.right{width:39%}
+.paper{position:relative;border:2px solid #1f2328;border-radius:14px;overflow:hidden;background:#fff}
+.figbox{position:relative;width:100%;height:0;padding-bottom:70%}
+.figbox svg{position:absolute;left:0;top:0;width:100%;height:100%}
+.tag{position:absolute;top:12px;left:12px;background:#1f2328;color:#fff;font-weight:700;font-size:14px;padding:4px 12px;border-radius:99px}
+.qno{color:#5b6470;font-weight:700;margin:0 0 6px}
+.q{font-size:23px;line-height:1.5;font-weight:700;margin:0 0 16px}
+.choices{overflow:hidden;margin:0 -5px 6px}
+.choices button{float:left;width:46%;width:calc(50% - 10px);margin:0 5px 10px;min-height:64px;font-size:26px}
+.choices button small{font-size:13px;color:#5b6470;font-weight:500;margin-right:8px}
+.choices .ok{background:#e0262b;border-color:#e0262b;color:#fff}
+.choices .ok small{color:#fff}
+.choices .ng{background:#eceff2;color:#5b6470}
+button{font-family:inherit;font-weight:700;font-size:16px;min-height:48px;padding:0 20px;border-radius:12px;border:2px solid #1f2328;background:#fff;color:#1f2328;cursor:pointer}
+button:focus{outline:3px solid #ffd84d;outline-offset:2px}
+button[disabled]{cursor:default}
+.btns button{margin:0 8px 8px 0}
+.btns button.main{background:#1f2328;color:#fff}
+.box{border-radius:12px;padding:12px 16px;background:#f2f5f8;margin-top:8px}
+.hide{display:none}
+.res{font-size:22px;font-weight:900;color:#e0262b}
+.calc{font-size:20px;font-weight:700}
+.small{font-size:14px;color:#5b6470;margin:0}
+.set{overflow:hidden;margin-top:28px;padding-top:22px;border-top:2px dashed #b3d3ee}
+.set .col{float:left;width:48%;margin-right:4%}
+.set .col+.col{margin-right:0}
 .set h2{font-size:17px;margin:0 0 8px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips button{min-height:44px;padding:0 16px;background:var(--chip);border-color:transparent}
-.chips button[aria-pressed=true]{background:var(--fill);color:var(--fillink);border-color:var(--line)}
+.chips button{min-height:44px;padding:0 16px;background:#f2f5f8;border-color:#f2f5f8;margin:0 8px 8px 0}
+.chips button.on{background:#ffd84d;color:#1f2328;border-color:#1f2328}
 .end{text-align:center;padding:24px 8px}
-.end .big{font-size:clamp(44px,8vw,72px);font-weight:900;line-height:1;color:var(--red)}
-.mark path{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .5s ease-out forwards}
-@keyframes draw{to{stroke-dashoffset:0}}
-@media (prefers-reduced-motion:reduce){.mark path{animation:none;stroke-dashoffset:0}}
-@media(max-width:720px){.sheet,.set{grid-template-columns:minmax(0,1fr)}}
+.end .big{font-size:64px;font-weight:900;line-height:1;color:#e0262b}
+.end ul{text-align:left}
+/* SVG */
+.g1{stroke:#d6e8f7}.g2{stroke:#b3d3ee}.pbg{fill:#fff}
+.shape{fill:#ffd84d;stroke:#1f2328}.ln{stroke:#1f2328}.tx{fill:#1f2328}.tq{fill:#e0262b}
+.lbg{fill:#fff;stroke:#1f2328}.mk{stroke:#e0262b}
+/* 夜（黒板） */
+.dk body{background:#1e3329;color:#f1efe6}
+.dk .paper,.dk button,.dk .pbg,.dk .lbg{background:#22392f;border-color:#f1efe6;color:#f1efe6;fill:#22392f}
+.dk .lbg{stroke:#f1efe6}
+.dk .tag,.dk .btns button.main{background:#f1efe6;color:#1e3329}
+.dk .qno,.dk .small,.dk .choices button small{color:#b9c4bb}
+.dk .box,.dk .chips button{background:#2a4437;border-color:#2a4437}
+.dk .chips button.on{background:#e9c94a;color:#1f2328;border-color:#f1efe6}
+.dk .choices .ok{background:#ff7b72;border-color:#ff7b72;color:#1e3329}
+.dk .choices .ng{background:#2a4437;color:#b9c4bb}
+.dk .res,.dk .end .big{color:#ff7b72}
+.dk .dot.now{border-color:#f1efe6}.dk .dot.o{background:#ff7b72;border-color:#ff7b72}
+.dk .g1{stroke:#2d4a3d}.dk .g2{stroke:#3b5d4d}.dk .shape{fill:#e9c94a;stroke:#f1efe6}
+.dk .ln{stroke:#f1efe6}.dk .tx{fill:#f1efe6}.dk .tq{fill:#ff7b72}.dk .mk{stroke:#ff7b72}
+.dk .set{border-top-color:#3b5d4d}
+@media (max-width:900px){h1{font-size:36px}.q{font-size:20px}}
+@media (max-width:720px){
+  .sheet{display:block}
+  .left,.right,.set .col{width:100%;margin-right:0;float:none}
+  .left{margin-bottom:16px}
+  h1,.score{float:none}
+  .set .col{margin-bottom:12px}
+}
+@media (max-width:400px){.choices button{font-size:22px}.band{padding:20px 14px}}
 </style>
 </head>
 <body>
-<main class="band">
+<div class="band">
   <header>
     <h1>面積ドリル</h1>
-    <div class="score"><span>正解 <b id="sc">0</b> / 10</span><div class="dots" id="dots" aria-label="進み具合"></div></div>
+    <div class="score">正解 <b id="sc">0</b> / 10<span class="dots" id="dots"></span></div>
   </header>
 
-  <section class="sheet" id="sheet">
-    <div class="paper"><span class="tag" id="tag">長方形</span><svg id="fig" viewBox="0 0 600 420" role="img" aria-label="図形"></svg></div>
-    <div class="panel" id="panel">
-      <p class="qno" id="qno">第1問</p>
-      <p class="q" id="q"></p>
-      <div class="choices" id="choices" role="group" aria-label="答えを選ぶ"></div>
-      <div class="btns">
-        <button id="hintBtn" type="button">ヒント</button>
-        <button id="next" type="button" disabled>次の問題 →</button>
-      </div>
-      <div class="box" id="hint" hidden></div>
-      <div class="box" id="result" hidden></div>
-    </div>
-  </section>
+  <div id="sheet"></div>
 
-  <section class="set" aria-label="設定">
-    <div>
+  <div class="set">
+    <div class="col">
       <h2>出題する図形</h2>
       <div class="chips" id="shapes"></div>
     </div>
-    <div>
+    <div class="col">
       <h2>問題の種類</h2>
       <div class="chips" id="levels"></div>
-      <p class="small" style="margin-top:8px" id="lvdesc"></p>
+      <p class="small" id="lvdesc"></p>
     </div>
-  </section>
-</main>
+  </div>
+</div>
 
 <script>
-{
-const SH={sq:'正方形',re:'長方形',tr:'三角形',tz:'台形'};
-const LV={a:['面積を求める','辺や高さから面積を求めます（九九で暗算できる数）'],c:['チャレンジ','面積から、辺や高さを逆に求めます']};
-const N=10;
-let st={shapes:['sq','re','tr','tz'],lv:'a'};
-try{const s=JSON.parse(localStorage.getItem('menseki')||'null');if(s&&s.shapes&&s.shapes.length&&LV[s.lv])st=s}catch(e){}
-const save=()=>{try{localStorage.setItem('menseki',JSON.stringify(st))}catch(e){}};
-const $=id=>document.getElementById(id);
-const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-const pick=a=>a[Math.floor(Math.random()*a.length)];
-let qs,cur,score,done,last='';
+(function(){
+var SH={sq:'正方形',re:'長方形',tr:'三角形',tz:'台形'};
+var SHK=['sq','re','tr','tz'];
+var LV={a:['面積を求める','辺や高さから面積を求めます（九九で暗算できる数）'],c:['チャレンジ','面積から、辺や高さを逆に求めます']};
+var LVK=['a','c'];
+var N=10;
+var st={shapes:['sq','re','tr','tz'],lv:'a'};
+try{var sv=JSON.parse(window.localStorage.getItem('menseki')||'null');if(sv&&sv.shapes&&sv.shapes.length&&LV[sv.lv])st=sv}catch(e){}
+function save(){try{window.localStorage.setItem('menseki',JSON.stringify(st))}catch(e){}}
+function $(id){return document.getElementById(id)}
+function r(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function has(a,v){for(var i=0;i<a.length;i++)if(a[i]===v)return true;return false}
+function isInt(v){return typeof v==='number'&&isFinite(v)&&Math.floor(v)===v}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+var qs,cur,score,done,last='';
 
 function gen(){
-  const lv=st.lv;
-  let shape=pick(st.shapes);if(st.shapes.length>1)while(shape===last)shape=pick(st.shapes);last=shape;
-  const rev=lv==='c';let d={},show,unk,ans,text,formula,calc,unit='cm²',wr=[];
-  if(shape==='sq'){const s=r(2,10);d={w:s,h:s};ans=s*s;formula='正方形の面積 ＝ 一辺 × 一辺';
-    if(rev){unk='w';show={area:ans};unit='cm';text=`面積が ${ans}cm² の正方形があります。一辺の長さは何cmですか。`;calc=`□ × □ ＝ ${ans}　→　${s} × ${s} ＝ ${ans}`;wr=[ans/4,ans/2,s+1,s-1];ans=s}
-    else{show={w:1};text=`一辺が ${s}cm の正方形の面積は何cm²ですか。`;calc=`${s} × ${s} ＝ ${ans}`;wr=[s*4,s*2,s*s+s,(s+1)*(s+1)]}}
-  if(shape==='re'){let h=r(2,9),w=Math.random()<.15?10:r(2,9);while(w===h)w=r(2,9);d={w,h};ans=w*h;formula='長方形の面積 ＝ たて × よこ';
-    if(rev){unk='w';show={h:1,area:ans};unit='cm';text=`面積が ${ans}cm²、たてが ${h}cm の長方形があります。よこの長さは何cmですか。`;calc=`${ans} ÷ ${h} ＝ ${w}`;wr=[ans-h,w*2,w+1,w-1,ans/2];ans=w}
-    else{show={w:1,h:1};text=`たて ${h}cm、よこ ${w}cm の長方形の面積は何cm²ですか。`;calc=`${h} × ${w} ＝ ${ans}`;wr=[2*(h+w),h+w,ans+h,ans-w,ans/2]}}
-  if(shape==='tr'){let m=r(2,6),k=r(2,9),b,h;if(Math.random()<.5){b=2*m;h=k}else{b=k;h=2*m}d={b,h,t:b*(r(20,80)/100)};ans=b*h/2;formula='三角形の面積 ＝ 底辺 × 高さ ÷ 2';
-    if(rev){unk='h';show={b:1,area:ans};unit='cm';text=`面積が ${ans}cm²、底辺が ${b}cm の三角形があります。高さは何cmですか。`;calc=`${ans} × 2 ÷ ${b} ＝ ${h}`;wr=[ans/b,h*2,h+1,h-1,ans-b];ans=h}
-    else{show={b:1,h:1};text=`底辺 ${b}cm、高さ ${h}cm の三角形の面積は何cm²ですか。`;calc=`${b} × ${h} ÷ 2 ＝ ${ans}`;wr=[b*h,b+h,ans+b,ans-h]}}
-  if(shape==='tz'){let S,h;if(Math.random()<.5){S=2*r(3,9);h=r(2,9)}else{S=r(4,10);h=2*r(2,5)}const a=r(1,Math.floor((S-2)/2)),b=S-a;d={a,b,h,x:(b-a)*(r(15,85)/100)};ans=(a+b)*h/2;formula='台形の面積 ＝ (上底 ＋ 下底) × 高さ ÷ 2';
-    if(rev){unk='h';show={a:1,b:1,area:ans};unit='cm';text=`面積が ${ans}cm²、上底 ${a}cm、下底 ${b}cm の台形があります。高さは何cmですか。`;calc=`${ans} × 2 ÷ (${a} ＋ ${b}) ＝ ${h}`;wr=[ans/(a+b),h*2,ans*2/b,h+1,h-1];ans=h}
-    else{show={a:1,b:1,h:1};text=`上底 ${a}cm、下底 ${b}cm、高さ ${h}cm の台形の面積は何cm²ですか。`;calc=`(${a} ＋ ${b}) × ${h} ÷ 2 ＝ ${ans}`;wr=[(a+b)*h,a+b*h,b*h/2,a*h,ans+h]}}
-  const ch=[ans];for(const v of wr.sort(()=>Math.random()-.5))if(ch.length<4&&Number.isInteger(v)&&v>0&&!ch.includes(v))ch.push(v);
-  let g=1;while(ch.length<4){const v=ans+(Math.random()<.5?-g:g)*(rev?1:r(1,3));if(v>0&&!ch.includes(v))ch.push(v);g++}
-  ch.sort(()=>Math.random()-.5);
-  return {shape,d,show,unk,ans,text,formula,calc,unit,rev,ch};
+  var rev=st.lv==='c',shape=pick(st.shapes);
+  if(st.shapes.length>1)while(shape===last)shape=pick(st.shapes);
+  last=shape;
+  var d,show,unk,ans,text,formula,calc,unit='cm²',wr=[],s,h,w,b,m,k,S,a;
+  if(shape==='sq'){
+    s=r(2,10);d={w:s,h:s};ans=s*s;formula='正方形の面積 ＝ 一辺 × 一辺';
+    if(rev){unk='w';show={area:ans};unit='cm';text='面積が '+ans+'cm² の正方形があります。一辺の長さは何cmですか。';calc='□ × □ ＝ '+ans+'　→　'+s+' × '+s+' ＝ '+ans;wr=[ans/4,ans/2,s+1,s-1];ans=s}
+    else{show={w:1};text='一辺が '+s+'cm の正方形の面積は何cm²ですか。';calc=s+' × '+s+' ＝ '+ans;wr=[s*4,s*2,s*s+s,(s+1)*(s+1)]}
+  }
+  if(shape==='re'){
+    h=r(2,9);w=Math.random()<0.15?10:r(2,9);while(w===h)w=r(2,9);
+    d={w:w,h:h};ans=w*h;formula='長方形の面積 ＝ たて × よこ';
+    if(rev){unk='w';show={h:1,area:ans};unit='cm';text='面積が '+ans+'cm²、たてが '+h+'cm の長方形があります。よこの長さは何cmですか。';calc=ans+' ÷ '+h+' ＝ '+w;wr=[ans-h,w*2,w+1,w-1,ans/2];ans=w}
+    else{show={w:1,h:1};text='たて '+h+'cm、よこ '+w+'cm の長方形の面積は何cm²ですか。';calc=h+' × '+w+' ＝ '+ans;wr=[2*(h+w),h+w,ans+h,ans-w,ans/2]}
+  }
+  if(shape==='tr'){
+    m=r(2,6);k=r(2,9);if(Math.random()<0.5){b=2*m;h=k}else{b=k;h=2*m}
+    d={b:b,h:h,t:b*r(20,80)/100};ans=b*h/2;formula='三角形の面積 ＝ 底辺 × 高さ ÷ 2';
+    if(rev){unk='h';show={b:1,area:ans};unit='cm';text='面積が '+ans+'cm²、底辺が '+b+'cm の三角形があります。高さは何cmですか。';calc=ans+' × 2 ÷ '+b+' ＝ '+h;wr=[ans/b,h*2,h+1,h-1,ans-b];ans=h}
+    else{show={b:1,h:1};text='底辺 '+b+'cm、高さ '+h+'cm の三角形の面積は何cm²ですか。';calc=b+' × '+h+' ÷ 2 ＝ '+ans;wr=[b*h,b+h,ans+b,ans-h]}
+  }
+  if(shape==='tz'){
+    if(Math.random()<0.5){S=2*r(3,9);h=r(2,9)}else{S=r(4,10);h=2*r(2,5)}
+    a=r(1,Math.floor((S-2)/2));b=S-a;
+    d={a:a,b:b,h:h,x:(b-a)*r(15,85)/100};ans=(a+b)*h/2;formula='台形の面積 ＝ (上底 ＋ 下底) × 高さ ÷ 2';
+    if(rev){unk='h';show={a:1,b:1,area:ans};unit='cm';text='面積が '+ans+'cm²、上底 '+a+'cm、下底 '+b+'cm の台形があります。高さは何cmですか。';calc=ans+' × 2 ÷ ('+a+' ＋ '+b+') ＝ '+h;wr=[ans/(a+b),h*2,ans*2/b,h+1,h-1];ans=h}
+    else{show={a:1,b:1,h:1};text='上底 '+a+'cm、下底 '+b+'cm、高さ '+h+'cm の台形の面積は何cm²ですか。';calc='('+a+' ＋ '+b+') × '+h+' ÷ 2 ＝ '+ans;wr=[(a+b)*h,a+b*h,b*h/2,a*h,ans+h]}
+  }
+  var ch=[ans],i,v,g=1;
+  shuffle(wr);
+  for(i=0;i<wr.length;i++){v=wr[i];if(ch.length<4&&isInt(v)&&v>0&&!has(ch,v))ch.push(v)}
+  while(ch.length<4){v=ans+(Math.random()<0.5?-g:g)*(rev?1:r(1,3));if(v>0&&!has(ch,v))ch.push(v);g++}
+  shuffle(ch);
+  return {shape:shape,d:d,show:show,unk:unk,ans:ans,text:text,formula:formula,calc:calc,unit:unit,rev:rev,ch:ch};
 }
 
 function draw(q,mark){
-  const W=600,H=420,P=70,{d}=q;
-  let uw,uh,pts,lab=[],extra='';
+  var W=600,H=420,P=70,d=q.d,uw,uh,pts,lab=[],extra='',i;
   if(q.shape==='sq'||q.shape==='re'){uw=d.w;uh=d.h;pts=[[0,0],[uw,0],[uw,uh],[0,uh]]}
   if(q.shape==='tr'){uw=d.b;uh=d.h;pts=[[d.t,0],[uw,uh],[0,uh]]}
   if(q.shape==='tz'){uw=d.b;uh=d.h;pts=[[d.x,0],[d.x+d.a,0],[uw,uh],[0,uh]]}
-  const k=Math.min((W-2*P)/uw,(H-2*P)/uh),ox=(W-uw*k)/2,oy=(H-uh*k)/2+6;
-  const X=v=>ox+v*k,Y=v=>oy+v*k;
-  const L=(key,val,x,y,anc='middle')=>{const u=q.unk===key;lab.push(`<text x="${x}" y="${y}" text-anchor="${anc}" fill="${u?'var(--red)':'currentColor'}" font-size="24" font-weight="700">${u?'?':val}cm</text>`)};
-  const vis=key=>q.show[key]||q.unk===key;
-  const poly=pts.map(p=>X(p[0])+','+Y(p[1])).join(' ');
-  if(q.shape==='sq'){L('w',d.w,X(uw/2),Y(uh)+34);
-    const tk=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-width="3"/>`;
-    extra+=tk(X(uw/2),Y(0)-8,X(uw/2),Y(0)+8)+tk(X(uw/2),Y(uh)-8,X(uw/2),Y(uh)+8)+tk(X(0)-8,Y(uh/2),X(0)+8,Y(uh/2))+tk(X(uw)-8,Y(uh/2),X(uw)+8,Y(uh/2))}
+  var k=Math.min((W-2*P)/uw,(H-2*P)/uh),ox=(W-uw*k)/2,oy=(H-uh*k)/2+6;
+  function X(v){return Math.round((ox+v*k)*10)/10}
+  function Y(v){return Math.round((oy+v*k)*10)/10}
+  function L(key,val,x,y,anc){var u=q.unk===key;lab.push('<text x="'+x+'" y="'+y+'" text-anchor="'+(anc||'middle')+'" class="'+(u?'tq':'tx')+'" font-size="24" font-weight="700">'+(u?'?':val)+'cm</text>')}
+  function vis(key){return q.show[key]||q.unk===key}
+  function line(x1,y1,x2,y2,wd,dash){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" class="ln" stroke-width="'+wd+'"'+(dash?' stroke-dasharray="8 6"':'')+'/>'}
+  var poly=[];for(i=0;i<pts.length;i++)poly.push(X(pts[i][0])+','+Y(pts[i][1]));
+  if(q.shape==='sq'){
+    L('w',d.w,X(uw/2),Y(uh)+34);
+    extra+=line(X(uw/2),Y(0)-8,X(uw/2),Y(0)+8,3)+line(X(uw/2),Y(uh)-8,X(uw/2),Y(uh)+8,3)+line(X(0)-8,Y(uh/2),X(0)+8,Y(uh/2),3)+line(X(uw)-8,Y(uh/2),X(uw)+8,Y(uh/2),3);
+  }
   if(q.shape==='re'){if(vis('w'))L('w',d.w,X(uw/2),Y(uh)+34);if(vis('h'))L('h',d.h,X(0)-12,Y(uh/2)+8,'end')}
-  const hl=x=>{extra+=`<line x1="${X(x)}" y1="${Y(0)}" x2="${X(x)}" y2="${Y(uh)}" stroke="currentColor" stroke-width="2.5" stroke-dasharray="8 6"/><path d="M${X(x)} ${Y(uh)-16}h16v16" fill="none" stroke="currentColor" stroke-width="2"/>`;
-    if(vis('h'))L('h',d.h,X(x)+(x>uw*0.6?-14:14),Y(uh*0.36)+8,x>uw*0.6?'end':'start')};
+  function hl(x){
+    extra+=line(X(x),Y(0),X(x),Y(uh),2.5,true)+'<path d="M'+X(x)+' '+(Y(uh)-16)+'h16v16" fill="none" class="ln" stroke-width="2"/>';
+    var right=x>uw*0.6;
+    if(vis('h'))L('h',d.h,X(x)+(right?-14:14),Y(uh*0.36)+8,right?'end':'start');
+  }
   if(q.shape==='tr'){hl(d.t);L('b',d.b,X(uw/2),Y(uh)+34)}
   if(q.shape==='tz'){hl(d.x+d.a*0.5);L('a',d.a,X(d.x+d.a/2),Y(0)-14);L('b',d.b,X(uw/2),Y(uh)+34)}
-  if(q.show.area){const cx=q.shape==='tr'?X(uw/2):X(uw/2),cy=q.shape==='re'||q.shape==='sq'?Y(uh/2):Y(uh*0.74);
-    lab.push(`<rect x="${cx-86}" y="${cy-22}" width="172" height="40" rx="8" fill="var(--card)" stroke="currentColor" stroke-width="2"/><text x="${cx}" y="${cy+7}" text-anchor="middle" font-size="20" font-weight="700" fill="currentColor">面積 ${q.show.area}cm²</text>`)}
-  let m='';
-  if(mark==='o')m=`<g class="mark" fill="none" stroke="var(--red)" stroke-width="10" stroke-linecap="round"><path pathLength="1" d="M300 70 C 450 60, 530 170, 470 290 C 410 390, 200 400, 130 300 C 70 210, 140 80, 320 66"/></g>`;
-  if(mark==='x')m=`<g class="mark" fill="none" stroke="var(--red)" stroke-width="10" stroke-linecap="round"><path pathLength="1" d="M160 360 L 450 70"/></g>`;
-  $('fig').innerHTML=`<defs><pattern id="g" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="var(--grid)" stroke-width="1"/></pattern><pattern id="G" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#g)"/><path d="M100 0H0V100" fill="none" stroke="var(--grid2)" stroke-width="1.5"/></pattern></defs>
-  <rect width="600" height="420" fill="url(#G)"/><g style="color:var(--ink)"><polygon points="${poly}" fill="var(--fill)" fill-opacity=".9" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>${extra}${lab.join('')}</g>${m}`;
-  $('fig').setAttribute('aria-label',q.text);
+  if(q.show.area){
+    var cx=X(uw/2),cy=(q.shape==='re'||q.shape==='sq')?Y(uh/2):Y(uh*0.74);
+    lab.push('<rect x="'+(cx-86)+'" y="'+(cy-22)+'" width="172" height="40" rx="8" class="lbg" stroke-width="2"/><text x="'+cx+'" y="'+(cy+7)+'" text-anchor="middle" font-size="20" font-weight="700" class="tx">面積 '+q.show.area+'cm²</text>');
+  }
+  var mk='';
+  if(mark==='o')mk='<ellipse cx="300" cy="225" rx="190" ry="165" fill="none" class="mk" stroke-width="10" transform="rotate(-8 300 225)"/>';
+  if(mark==='x')mk='<line x1="160" y1="360" x2="450" y2="70" class="mk" stroke-width="10" stroke-linecap="round"/>';
+  var grid='';
+  for(i=20;i<W;i+=20)grid+='<line x1="'+i+'" y1="0" x2="'+i+'" y2="'+H+'" class="'+(i%100?'g1':'g2')+'" stroke-width="'+(i%100?1:1.5)+'"/>';
+  for(i=20;i<H;i+=20)grid+='<line x1="0" y1="'+i+'" x2="'+W+'" y2="'+i+'" class="'+(i%100?'g1':'g2')+'" stroke-width="'+(i%100?1:1.5)+'"/>';
+  $('figbox').innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" preserveAspectRatio="xMidYMid meet" role="img" aria-label="'+q.text+'">'+
+    '<rect width="600" height="420" class="pbg"/>'+grid+
+    '<polygon points="'+poly.join(' ')+'" class="shape" stroke-width="3.5" stroke-linejoin="round"/>'+extra+lab.join('')+mk+'</svg>';
 }
 
-function dots(){$('dots').innerHTML=qs.map((q,i)=>`<span class="dot ${q.res||''} ${i===cur&&!done?'now':''}"></span>`).join('');$('sc').textContent=score}
+function dots(){
+  var h='',i;for(i=0;i<qs.length;i++)h+='<span class="dot '+(qs[i].res||'')+(i===cur&&!done?' now':'')+'"></span>';
+  $('dots').innerHTML=h;$('sc').innerHTML=score;
+}
+
+var SHEET='<div class="sheet"><div class="left"><div class="paper"><div class="figbox" id="figbox"></div><span class="tag" id="tag"></span></div></div>'+
+  '<div class="right"><p class="qno" id="qno"></p><p class="q" id="q"></p><div class="choices" id="choices"></div>'+
+  '<div class="btns"><button type="button" id="hintBtn">ヒント</button><button type="button" class="main" id="next" disabled>次の問題 →</button></div>'+
+  '<div class="box hide" id="hint"></div><div class="box hide" id="result"></div></div></div>';
 
 function show(){
-  const q=qs[cur];
-  $('tag').textContent=SH[q.shape];$('qno').textContent=`第${cur+1}問`;$('q').textContent=q.text;$('choices').innerHTML=q.ch.map((v,i)=>`<button type="button" data-v="${v}"><small>${i+1}</small>${v}${q.unit}</button>`).join('');$('next').disabled=true;$('hintBtn').disabled=false;
-  $('hint').hidden=true;$('result').hidden=true;draw(q);dots();
-
+  var q=qs[cur],h='',i;
+  $('tag').innerHTML=SH[q.shape];$('qno').innerHTML='第'+(cur+1)+'問';$('q').innerHTML=q.text;
+  for(i=0;i<4;i++)h+='<button type="button" data-v="'+q.ch[i]+'"><small>'+(i+1)+'</small>'+q.ch[i]+q.unit+'</button>';
+  $('choices').innerHTML=h;
+  $('next').disabled=true;$('hintBtn').disabled=false;
+  $('hint').className='box hide';$('result').className='box hide';
+  draw(q);dots();
 }
 
-function start(){qs=Array.from({length:N},gen);cur=0;score=0;done=false;
-  $('sheet').innerHTML!==sheetHTML&&($('sheet').innerHTML=sheetHTML,bind());show()}
+function start(){
+  qs=[];for(var i=0;i<N;i++)qs.push(gen());
+  cur=0;score=0;done=false;
+  $('sheet').innerHTML=SHEET;bind();show();
+}
 
-function check(v){const q=qs[cur];if(q.res)return;
-  const ok=v===q.ans;q.res=ok?'o':'x';if(ok)score++;
-  for(const b of $('choices').children){const bv=+b.dataset.v;b.disabled=true;if(bv===q.ans)b.classList.add('ok');else if(bv===v)b.classList.add('ng')}
+function check(v){
+  var q=qs[cur];if(q.res)return;
+  var ok=v===q.ans;q.res=ok?'o':'x';if(ok)score++;
+  var bs=$('choices').getElementsByTagName('button'),i,bv;
+  for(i=0;i<bs.length;i++){bv=+bs[i].getAttribute('data-v');bs[i].disabled=true;if(bv===q.ans)bs[i].className='ok';else if(bv===v)bs[i].className='ng'}
   draw(q,q.res);
-  $('result').hidden=false;
-  $('result').innerHTML=`<div class="res">${ok?'せいかい！':'ざんねん…'}</div><p class="small" style="margin:4px 0 2px">${q.formula}</p><div class="calc">${q.calc}</div><div style="font-weight:700;margin-top:4px">答え　${q.ans}${q.unit}</div>`;
+  $('result').className='box';
+  $('result').innerHTML='<div class="res">'+(ok?'せいかい！':'ざんねん…')+'</div><p class="small" style="margin:4px 0 2px">'+q.formula+'</p><div class="calc">'+q.calc+'</div><div style="font-weight:700;margin-top:4px">答え　'+q.ans+q.unit+'</div>';
   $('hintBtn').disabled=true;$('next').disabled=false;
-  $('next').textContent=cur===N-1?'結果を見る →':'次の問題 →';$('next').focus();dots();
+  $('next').innerHTML=cur===N-1?'結果を見る →':'次の問題 →';
+  try{$('next').focus()}catch(e){}
+  dots();
 }
 
-function next(){if(cur<N-1){cur++;show();return}
-  done=true;dots();const msg=score===10?'満点！すばらしい！':score>=7?'よくできました！':score>=4?'あと少し！もう一度やってみよう':'公式を見ながら、もう一度チャレンジ！';
-  const miss=qs.filter(q=>q.res==='x').map(q=>`<li>${SH[q.shape]}：${q.calc}</li>`).join('');
-  $('sheet').innerHTML=`<div class="paper end" style="grid-column:1/-1"><p class="qno">${LV[st.lv][0]}・10問の結果</p><div class="big">${score} / 10</div><p class="q" style="margin:12px 0 18px">${msg}</p>${miss?`<div class="box" style="text-align:left;max-width:560px;margin:0 auto 18px"><b>まちがえた問題の式</b><ul style="margin:6px 0 0;padding-left:1.2em">${miss}</ul></div>`:''}<button class="main" id="again">もう一度（新しい10問）</button></div>`;
-  $('again').onclick=start;$('again').focus();
+function next(){
+  if(cur<N-1){cur++;show();return}
+  done=true;dots();
+  var msg=score===10?'満点！すばらしい！':score>=7?'よくできました！':score>=4?'あと少し！もう一度やってみよう':'公式を見ながら、もう一度チャレンジ！';
+  var miss='',i;for(i=0;i<qs.length;i++)if(qs[i].res==='x')miss+='<li>'+SH[qs[i].shape]+'：'+qs[i].calc+'</li>';
+  $('sheet').innerHTML='<div class="paper end"><p class="qno">'+LV[st.lv][0]+'・10問の結果</p><div class="big">'+score+' / 10</div><p class="q" style="margin:12px 0 18px">'+msg+'</p>'+
+    (miss?'<div class="box" style="text-align:left;max-width:560px;margin:0 auto 18px"><b>まちがえた問題の式</b><ul style="margin:6px 0 0;padding-left:1.2em">'+miss+'</ul></div>':'')+
+    '<button type="button" class="main" id="again" style="background:#1f2328;color:#fff">もう一度（新しい10問）</button></div>';
+  $('again').onclick=start;
 }
 
-function bind(){$('choices').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)check(+b.dataset.v)};$('next').onclick=next;
-  $('hintBtn').onclick=()=>{const q=qs[cur];$('hint').hidden=false;$('hint').innerHTML=`<b>ヒント</b>　${q.formula}${q.rev?'<br><span class="small">面積の式に分かっている数を入れて、□を逆算しよう。</span>':''}`}}
+function btnOf(e){var t=e.target||e.srcElement;while(t&&t.nodeName!=='BUTTON'){if(t.nodeName==='DIV')return null;t=t.parentNode}return t}
+
+function bind(){
+  $('choices').onclick=function(e){e=e||window.event;var b=btnOf(e);if(b&&!b.disabled)check(+b.getAttribute('data-v'))};
+  $('next').onclick=next;
+  $('hintBtn').onclick=function(){var q=qs[cur];$('hint').className='box';$('hint').innerHTML='<b>ヒント</b>　'+q.formula+(q.rev?'<br><span class="small">面積の式に分かっている数を入れて、□を逆算しよう。</span>':'')};
+}
 
 function chips(){
-  $('shapes').innerHTML=Object.entries(SH).map(([k,v])=>`<button type="button" data-s="${k}" aria-pressed="${st.shapes.includes(k)}">${v}</button>`).join('');
-  $('levels').innerHTML=Object.entries(LV).map(([k,v])=>`<button type="button" data-l="${k}" aria-pressed="${st.lv===k}">${v[0]}</button>`).join('');
-  $('lvdesc').textContent=LV[st.lv][1];
+  var h='',i;
+  for(i=0;i<SHK.length;i++)h+='<button type="button" data-s="'+SHK[i]+'" class="'+(has(st.shapes,SHK[i])?'on':'')+'">'+SH[SHK[i]]+'</button>';
+  $('shapes').innerHTML=h;h='';
+  for(i=0;i<LVK.length;i++)h+='<button type="button" data-l="'+LVK[i]+'" class="'+(st.lv===LVK[i]?'on':'')+'">'+LV[LVK[i]][0]+'</button>';
+  $('levels').innerHTML=h;
+  $('lvdesc').innerHTML=LV[st.lv][1];
 }
-$('shapes').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.s;
-  if(st.shapes.includes(k)){if(st.shapes.length===1)return;st.shapes=st.shapes.filter(x=>x!==k)}else st.shapes.push(k);save();chips();start()};
-$('levels').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.lv=b.dataset.l;save();chips();start()};
+$('shapes').onclick=function(e){e=e||window.event;var b=btnOf(e);if(!b)return;var k=b.getAttribute('data-s'),n=[],i;
+  if(has(st.shapes,k)){if(st.shapes.length===1)return;for(i=0;i<st.shapes.length;i++)if(st.shapes[i]!==k)n.push(st.shapes[i]);st.shapes=n}
+  else st.shapes.push(k);
+  save();chips();start()};
+$('levels').onclick=function(e){e=e||window.event;var b=btnOf(e);if(!b)return;st.lv=b.getAttribute('data-l');save();chips();start()};
 
-const sheetHTML=$('sheet').innerHTML;
-document.addEventListener('keydown',e=>{if(done||e.target.closest('.set'))return;const n=+e.key;if(n>=1&&n<=4){const b=$('choices').children[n-1];if(b&&!b.disabled)check(+b.dataset.v)}});
-bind();chips();start();
-}
+document.onkeydown=function(e){e=e||window.event;if(done||!qs)return;var t=e.target||e.srcElement;if(t&&t.parentNode&&(t.parentNode.id==='shapes'||t.parentNode.id==='levels'))return;
+  var n=+(e.key||String.fromCharCode(e.keyCode));if(n>=1&&n<=4){var bs=$('choices')?$('choices').getElementsByTagName('button'):[];if(bs[n-1]&&!bs[n-1].disabled)check(+bs[n-1].getAttribute('data-v'))}};
+
+/* 夜の配色：ビューアの指定（data-theme）か端末のダークモードに合わせる */
+var root=document.documentElement;
+function theme(){var t=root.getAttribute('data-theme'),dk=t==='dark'||(t!=='light'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+  var c=(' '+root.className+' ').replace(' dk ',' ').replace(/^\s+|\s+$/g,'');root.className=dk?(c?c+' dk':'dk'):c}
+theme();
+if(window.MutationObserver)new MutationObserver(theme).observe(root,{attributes:true,attributeFilter:['data-theme']});
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');if(mq.addListener)mq.addListener(theme)}
+
+chips();start();
+})();
 </script>
 </body>
 </html>
