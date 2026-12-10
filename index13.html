@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三陸地方 選択問題</title>
+<meta name="claude:search" content="小学生向けの社会科ドリルアプリ。東北地方・三陸地方の地形、漁業、交通、気候、地震と津波について、4択の選択問題に答えて解説を読む。分野ごとに出題でき、まちがえた問題だけを解き直せる。海の色の画面にリアス海岸のイラストがある、クイズ形式の学習ページ。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: やさしく明るい、子どもが自分で進められる練習帳
+   IDEA: 三陸の海と港。問題カードは港に浮かぶブイの札
+   PICTURE: 上部にリアス海岸の入り組んだ湾と波のイラスト
+   COLOUR and TYPE: 深い海の青緑を主、白い札、正解は若布の緑、印はブイの朱色 / Zen Maru Gothic
+   LAYOUT: 一列。タイトル→イラスト→分野選び→問題カード */
+:root{color-scheme:light dark;--bg:light-dark(#0d5c75,#062a36);--sea2:light-dark(#0a4a5f,#04202a);--card:light-dark(#ffffff,#0f3442);--ink:light-dark(#14303a,#e8f4f6);--sub:light-dark(#4d6a73,#9fc0c8);--line:light-dark(#d6e6ea,#24505e);--buoy:#ff6a3d;--ok:light-dark(#1f8a5b,#4fd295);--okbg:light-dark(#e3f6ec,#123b2b);--ng:light-dark(#c8362b,#ff8a7d);--ngbg:light-dark(#fde8e5,#40201c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--buoy);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{color:#fff;padding:28px max(5vw,16px) 0;max-width:820px;margin:0 auto}
+.top h1{font-size:clamp(30px,6vw,46px);line-height:1.1;margin:0 0 6px;font-weight:900;text-wrap:balance}
+.top p{margin:0;color:#cfe9ef;font-size:16px}
+.scene{display:block;width:100%;height:auto;max-height:200px;margin-top:10px}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.bob{animation:bob 3s ease-in-out infinite}
+</style>
+<header class="top">
+  <h1>三陸地方の選択問題</h1>
+  <p>海とともに生きる三陸地方 ― 地形・漁業・交通・気候・津波をたしかめよう</p>
+  <svg class="scene" viewBox="0 0 800 200" aria-hidden="true">
+    <defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#7fc4a0"/><stop offset="1" stop-color="#3f8a64"/></linearGradient></defs>
+    <path d="M0 40 L800 40 L800 120 Q770 125 760 100 Q745 70 720 110 Q700 140 690 95 Q680 60 650 105 Q630 140 610 90 Q600 60 575 100 Q555 135 540 95 Q525 55 500 100 Q480 140 460 92 Q450 65 425 105 Q405 140 390 95 Q375 60 350 100 Q330 135 310 92 Q295 65 270 100 Q250 130 230 95 Q215 70 190 105 Q170 130 150 98 Q135 75 110 100 Q90 125 70 100 Q50 80 0 95 Z" fill="url(#g)"/>
+    <path d="M0 40 L800 40 L800 70 Q700 55 600 72 Q500 52 400 70 Q300 50 200 68 Q100 52 0 66 Z" fill="#2f6e4f" opacity=".55"/>
+    <g fill="none" stroke="#bfe6ef" stroke-width="3" stroke-linecap="round" opacity=".7">
+      <path d="M40 160 q20 -10 40 0 t40 0"/><path d="M300 175 q20 -10 40 0 t40 0"/><path d="M560 160 q20 -10 40 0 t40 0"/><path d="M680 185 q20 -10 40 0 t40 0"/>
+    </g>
+    <g class="bob"><path d="M430 150 L500 150 L490 166 L440 166 Z" fill="#fff"/><rect x="455" y="132" width="20" height="18" rx="2" fill="#fff"/><rect x="459" y="137" width="12" height="7" fill="#0d5c75"/></g>
+    <g class="bob" style="animation-delay:-1.5s"><circle cx="210" cy="150" r="11" fill="#ff6a3d"/><rect x="199" y="148" width="22" height="4" fill="#fff"/></g>
+  </svg>
+</header>
+
+<style>
+main{background:var(--sea2);padding:22px max(4vw,12px) 48px}
+.wrap{max-width:780px;margin:0 auto}
+.cats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.cat{min-height:44px;padding:6px 16px;border-radius:999px;border:2px solid #8cc6d4;background:transparent;color:#fff;font-weight:700;font-size:16px}
+.cat[aria-pressed=true]{background:#fff;color:#0d5c75;border-color:#fff}
+.card{background:var(--card);border-radius:18px;padding:clamp(18px,4vw,32px);box-shadow:0 10px 0 rgba(0,0,0,.18)}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--sub);font-weight:700}
+.tag{background:var(--buoy);color:#fff;border-radius:6px;padding:0 8px}
+.bar{height:8px;background:var(--line);border-radius:9px;margin:10px 0 18px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--buoy);transition:width .3s}
+.q{font-size:clamp(19px,3.4vw,23px);font-weight:700;line-height:1.55;margin:0 0 6px}
+.src{font-size:13px;color:var(--sub);margin:0 0 14px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:start;width:100%;min-height:52px;padding:11px 14px;border:2px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font-size:17px;line-height:1.5;transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--buoy)}
+.opt b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--line);font-size:15px}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok b{background:var(--ok);color:#fff}
+.opt.ng{border-color:var(--ng);background:var(--ngbg)}.opt.ng b{background:var(--ng);color:#fff}
+.opt:disabled{cursor:default}
+.fb{margin-top:16px;padding:14px 16px;border-radius:12px;display:none}
+.fb.show{display:block}.fb.ok{background:var(--okbg)}.fb.ng{background:var(--ngbg)}
+.fb strong{display:block;font-size:19px}.fb.ok strong{color:var(--ok)}.fb.ng strong{color:var(--ng)}
+.fb p{margin:4px 0 0;font-size:16px}
+.act{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn{min-height:48px;padding:8px 22px;border-radius:12px;border:0;background:var(--buoy);color:#fff;font-weight:900;font-size:17px}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn[hidden]{display:none}
+.score{font-size:clamp(48px,12vw,84px);font-weight:900;line-height:1;color:var(--buoy);margin:6px 0}
+.res h2{margin:0;font-size:26px}
+.miss{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:10px}
+.miss li{border:2px solid var(--line);border-radius:12px;padding:10px 14px;font-size:15px}
+.miss li span{display:block;color:var(--ok);font-weight:700}
+.note{color:#bfe0e8;font-size:13px;margin-top:18px}
+</style>
+<main>
+  <div class="wrap">
+    <div class="cats" id="cats" role="group" aria-label="分野をえらぶ"></div>
+    <section class="card" id="card" aria-live="polite"></section>
+    <p class="note">問題はワークブック「第7回 海とともに生きる三陸地方」（p.62〜69）の内容から作っています。選択肢の順番は毎回入れかわります。</p>
+  </div>
+</main>
+
+<script>
+{
+const Q=[
+// 地形
+{c:"地形",q:"三陸海岸の「三陸」とは、どの3県のことですか。",a:"青森・岩手・宮城",w:["岩手・宮城・福島","青森・秋田・岩手","秋田・山形・宮城"],e:"三陸地方は、東北地方北部で太平洋に面した青森・岩手・宮城の3県をさします。"},
+{c:"地形",q:"三陸地方にあたる3県を、北から順にならべたものはどれですか。",a:"青森 → 岩手 → 宮城",w:["岩手 → 青森 → 宮城","宮城 → 岩手 → 青森","青森 → 宮城 → 岩手"],e:"いちばん北が青森県、まん中が岩手県、南が宮城県です。"},
+{c:"地形",q:"三陸海岸は、どこからどこまで続く海岸ですか。",a:"青森県の八戸市から宮城県の石巻市まで",w:["秋田県の秋田市から宮城県の仙台市まで","岩手県の宮古市から福島県のいわき市まで","青森県の青森市から岩手県の宮古市まで"],e:"三陸海岸は、青森県の八戸市から太平洋側をへて、宮城県の石巻市まで続く海岸です。"},
+{c:"地形",q:"三陸海岸の、とくに南半分に見られる海岸の種類はどれですか。",a:"リアス海岸",w:["砂浜海岸","三角州","さんご礁の海岸"],e:"三陸海岸の南半分は、海岸線が複雑で出入りの多いリアス海岸になっています。"},
+{c:"地形",q:"土地の高さの地図からわかる三陸海岸の特色として、正しい組み合わせはどれですか。",a:"海岸線が入り組んでいて、山地から海岸線までのきょりが近い",w:["海岸線がまっすぐで、山地から海岸線までのきょりが遠い","海岸線がまっすぐで、山地から海岸線までのきょりが近い","海岸線が入り組んでいて、山地から海岸線までのきょりが遠い"],e:"演習①問2の答えはイとウ。山地がすぐ海までせまり、海岸線が入り組んでいます。"},
+{c:"地形",q:"リアス海岸ができた理由として正しいものはどれですか。",a:"山地が海にしずみこむことによってできた",w:["火山の噴火で流れ出た溶岩が固まってできた","川が上流からたくさんの土砂を運びこんでできた","波が砂を運んで細長くつみ上げてできた"],e:"山地や谷が海にしずみこみ、谷だったところが湾になったのがリアス海岸です。"},
+// 漁業
+{c:"漁業",q:"リアス海岸の湾が漁港をつくりやすい理由として正しいものはどれですか。",a:"湾内の波が静かで、海底の水深が深いから",w:["湾内の波があらく、海底の水深が浅いから","湾の入り口が広く、砂浜が長いから","川の水が流れこみ、水がにごっているから"],e:"湾の中は波が静かで、海底が深いため、大きな船が入れる漁港がつくりやすいのです。"},
+{c:"漁業",q:"三陸海岸の沖を流れる暖流はどれですか。",a:"日本海流（黒潮）",w:["千島海流（親潮）","対馬海流","リマン海流"],e:"太平洋側を北へ流れる暖流は日本海流（黒潮）です。対馬海流は日本海側の暖流です。"},
+{c:"漁業",q:"三陸海岸の沖を流れる寒流はどれですか。",a:"千島海流（親潮）",w:["日本海流（黒潮）","対馬海流","リマン海流"],e:"北から南へ流れてくる寒流は千島海流（親潮）です。リマン海流は日本海側の寒流です。"},
+{c:"漁業",q:"暖流と寒流がぶつかる場所は、何とよばれますか。",a:"潮目（潮境）",w:["海溝","湾","大陸だな"],e:"潮目にはプランクトンが多く、たくさんの魚が集まるよい漁場になります。"},
+{c:"漁業",q:"三陸地方で魚の水あげ高がとくに多い漁港（2024年）を、多い順にならべたものはどれですか。",a:"石巻 → 気仙沼 → 八戸",w:["気仙沼 → 石巻 → 八戸","八戸 → 石巻 → 気仙沼","石巻 → 八戸 → 大船渡"],e:"石巻 8.6万トン、気仙沼 6.8万トン、八戸 6.4万トン。大船渡は2.9万トン、女川は2.2万トンです。"},
+{c:"漁業",q:"地図にある漁港のうち、岩手県にある漁港はどれですか。",a:"大船渡港",w:["八戸港","気仙沼港","石巻港"],e:"八戸は青森県、気仙沼・女川・石巻は宮城県、大船渡は岩手県の漁港です。"},
+{c:"漁業",q:"かきやわかめなどの養殖業が三陸海岸でさかんな理由はどれですか。",a:"リアス海岸の湾内は波が静かで、養殖に適しているから",w:["湾内の水温がいつも高く、魚がよく育つから","海岸線がまっすぐで、いけすを並べやすいから","川から土砂が多く流れこみ、えさになるから"],e:"波が静かな湾の中は、いかだやいけすを使う養殖に向いています。"},
+{c:"漁業",q:"表から考えると、三陸地方でさかんに養殖されている水産物の組み合わせはどれですか。",a:"かき類・わかめ類・こんぶ類",w:["ぶり類・かき類・わかめ類","ぶり類・わかめ類・こんぶ類","ぶり類・かき類・こんぶ類"],e:"かき類は宮城（14%）、わかめ類は宮城（51%）と岩手（27%）、こんぶ類は岩手（18%）が上位。ぶり類は鹿児島・愛媛・大分です。"},
+{c:"漁業",q:"わかめ類の養殖のとれ高で、全国1位の都道府県はどれですか（2023年）。",a:"宮城県（51%）",w:["岩手県（27%）","徳島県（7%）","北海道"],e:"わかめ類は宮城51%、岩手27%、徳島7%。三陸の2県で全国の約8割をしめます。"},
+{c:"漁業",q:"かき類の養殖のとれ高で、全国1位の都道府県はどれですか（2023年）。",a:"広島県（60%）",w:["宮城県（14%）","岡山県（8%）","岩手県"],e:"かき類の1位は広島県。宮城県は2位（14%）で、三陸でもさかんに養殖されています。"},
+// 交通
+{c:"交通",q:"江戸時代、三陸海岸の町や村の人々は、どのように内陸の町と行き来していましたか。",a:"徒歩で北上高地をこえて",w:["汽船で仙台湾を通って","鉄道で北上川ぞいに","自動車道路を使って"],e:"江戸時代は、北上高地を歩いてこえて内陸の町と行き来していました。"},
+{c:"交通",q:"明治時代になると、三陸海岸の主要な町と仙台湾に面した港を結んで、何が行き来するようになりましたか。",a:"汽船",w:["鉄道","自動車","飛行機"],e:"明治時代には汽船が、昭和時代にかけては鉄道が、戦後は自動車道路が整備されました。"},
+{c:"交通",q:"三陸海岸の交通の移り変わりとして、正しい順番はどれですか。",a:"徒歩 → 汽船 → 鉄道 → 自動車道路",w:["汽船 → 徒歩 → 鉄道 → 自動車道路","徒歩 → 鉄道 → 汽船 → 自動車道路","鉄道 → 汽船 → 徒歩 → 自動車道路"],e:"江戸（徒歩）→ 明治（汽船）→ 昭和（鉄道）→ 第二次世界大戦後（自動車道路）の順です。"},
+{c:"交通",q:"今の三陸海岸を通っている鉄道と道路の組み合わせはどれですか。",a:"三陸鉄道リアス線と三陸沿岸道路",w:["東北新幹線と東北自動車道","奥羽本線と秋田自動車道","三陸鉄道リアス線と東北自動車道"],e:"海岸ぞいに三陸鉄道リアス線と三陸沿岸道路が通っています。"},
+// 気候
+{c:"気候",q:"宮古（三陸）と秋田（日本海側）の月ごとの平均気温をくらべると、宮古はどんな特色がありますか。",a:"5月から9月にかけての気温が秋田より低い",w:["12月から2月にかけての気温が秋田より低い","1年中、秋田より気温が高い","5月から9月にかけての気温が秋田より高い"],e:"冬はほぼ同じですが、夏は宮古のほうが低く、8月で秋田より3℃ほど低くなります。"},
+{c:"気候",q:"宮古（三陸）と秋田の降水量をくらべると、宮古はどんな特色がありますか。",a:"11月から2月にかけての降水量が秋田より少ない",w:["11月から2月にかけての降水量が秋田より多い","6月から7月にかけての降水量が秋田より多い","1年中、秋田より降水量が多い"],e:"冬の宮古は月50〜60mmほど、秋田は100〜180mmほど。冬の日本海側は雪が多いからです。"},
+{c:"気候",q:"6・7月に宮古でもっとも多い風向きはどれですか。",a:"北北東",w:["西南西","南東","北西"],e:"宮古はふだん西南西の風が多いですが、6・7月だけは北北東の風がもっとも多くなります。"},
+{c:"気候",q:"6・7月に秋田でもっとも多い風向きはどれですか。",a:"南東",w:["北北東","北西","西南西"],e:"秋田では3月から12月まで南東の風がもっとも多く、冬（1・2月）は北西・西北西の風です。"},
+{c:"気候",q:"三陸地方に夏にふく、北東からの冷たくしめった風は何とよばれますか。",a:"やませ",w:["からっ風","季節風の北西風","フェーン"],e:"夏に北東（オホーツク海の方角）からふく冷たくしめった風を「やませ」といいます。"},
+{c:"気候",q:"三陸海岸の夏の平均気温があまり高くならないのはなぜですか。",a:"北東の方向から冷たくしめった風がふくことが多いから",w:["南西の方向から冷たくかわいた風がふくから","暖流が海岸のすぐ近くを流れているから","1年中雪におおわれた山が近くにあるから"],e:"夏に「やませ」がふくことが多いため、気温が上がりにくいのです。"},
+{c:"気候",q:"夏にやませがふく日が多くなると、どんな被害が起こりやすくなりますか。",a:"冷害",w:["干害（水不足）","雪害","塩害"],e:"気温が上がらず日照も少なくなるため、イネの成長が悪くなり米のとれ高が減る冷害が起こります。"},
+{c:"気候",q:"やませが三陸地方にあたえるえいきょうとして、ふさわしいものはどれですか。",a:"イネの成長がさまたげられ、実のつきぐあいが悪くなったり病気にかかりやすくなったりして、米のとれ高が減る",w:["イネの種まきがおくれたり、刈り取りまぎわのイネが枯れたりして、米のとれ高が減る","米の裏作の小麦の生長がさまたげられ、小麦のとれ高が減る","気温が上がりすぎて、野菜がかれてしまう"],e:"演習③問3の答えはア。冷たくしめった風で、夏にイネが十分に育たなくなります。"},
+// 地震・津波
+{c:"津波",q:"三陸海岸の沖で接している2つのプレートはどれですか。",a:"北アメリカプレートと太平洋プレート",w:["ユーラシアプレートとフィリピン海プレート","北アメリカプレートとフィリピン海プレート","ユーラシアプレートと太平洋プレート"],e:"三陸沖では、太平洋プレートが北アメリカプレート（陸のプレート）の下にしずみこんでいます。"},
+{c:"津波",q:"三陸海岸の沖にある、プレートの境目の海溝はどれですか。",a:"日本海溝",w:["南海トラフ","相模トラフ","南西諸島海溝"],e:"図1で、太平洋プレートと北アメリカプレートの境目にあるのが日本海溝です。"},
+{c:"津波",q:"図1では、太平洋プレートは1年に何cmぐらい動いていますか。",a:"約8cm",w:["約3〜5cm","約1mm","約1m"],e:"太平洋プレートは年に約8cm、フィリピン海プレートは年に約3〜5cm動いています。"},
+{c:"津波",q:"日本列島のまわりでは、いくつのプレートが接していますか。",a:"4つ",w:["2つ","3つ","6つ"],e:"ユーラシア・北アメリカ・太平洋・フィリピン海の4つのプレートが接しています。"},
+{c:"津波",q:"プレートの境目で地震が起こるしくみとして正しいものはどれですか。",a:"海側のプレートが陸のプレートの下にしずみこみ、たまったひずみがもとにもどろうとするとき",w:["陸のプレートが海側のプレートの下にしずみこみ、すきまができるとき","2つのプレートがはなれて、間から溶岩がふき出すとき","海の水がプレートをおして、プレートがわれるとき"],e:"陸のプレートが引きずりこまれてひずみ、限界に達してはね返るときに地震が発生します。"},
+{c:"津波",q:"津波は陸地に近づき、海底がしだいに（　）なると高さが増していきます。（　）に入る言葉はどれですか。",a:"浅く",w:["深く","かたく","平らに"],e:"海が浅くなると波の進む速さがおそくなり、後ろの波が追いついて高くなります。"},
+{c:"津波",q:"V字型の湾の奥で津波が高くなるのはなぜですか。",a:"せまい湾の奥に津波のエネルギーが集まるから",w:["湾の奥ほど海底が深くなるから","湾の中では波の速さが速くなるから","湾の入り口で津波が2つに分かれるから"],e:"リアス海岸のV字型の湾に押し寄せた津波は、奥へ行くほどエネルギーが集まり、より高くなります。"}
+];
+const CATS=[["全部","すべて"],["地形","地形"],["漁業","漁業・養殖"],["交通","交通"],["気候","気候・やませ"],["津波","地震・津波"]];
+const L=["ア","イ","ウ","エ"];
+const card=document.getElementById('card'),cats=document.getElementById('cats');
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let cat="全部",set=[],idx=0,right=0,missed=[],answered=false;
+
+function drawCats(){
+  cats.innerHTML=CATS.map(([k,n])=>{const cnt=k==="全部"?Q.length:Q.filter(x=>x.c===k).length;return `<button class="cat" data-k="${k}" aria-pressed="${k===cat}">${n}（${cnt}）</button>`}).join('');
+}
+function start(list){
+  set=shuf(list).map(x=>({...x,opts:shuf([x.a,...x.w])}));
+  idx=0;right=0;missed=[];show();
+}
+function show(){
+  answered=false;
+  const x=set[idx],n=set.length;
+  card.innerHTML=`<div class="meta"><span class="tag">${esc(CATS.find(c=>c[0]===x.c)[1])}</span><span>${idx+1} / ${n} 問 ・ 正解 ${right}</span></div>
+  <div class="bar"><i style="width:${idx/n*100}%"></i></div>
+  <p class="q">${esc(x.q)}</p><p class="src">ア〜エから1つえらぼう</p>
+  <div class="opts">${x.opts.map((o,i)=>`<button class="opt" data-i="${i}"><b>${L[i]}</b><span>${esc(o)}</span></button>`).join('')}</div>
+  <div class="fb" id="fb"></div>
+  <div class="act"><button class="btn" id="next" hidden>${idx+1<n?"次の問題へ":"結果を見る"}</button></div>`;
+  card.querySelector('.opt').focus({preventScroll:true});
+}
+function pick(i){
+  if(answered)return;answered=true;
+  const x=set[idx],ok=x.opts[i]===x.a;
+  card.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;if(x.opts[j]===x.a)b.classList.add('ok');else if(j===i)b.classList.add('ng')});
+  if(ok)right++;else missed.push(x);
+  const fb=document.getElementById('fb');
+  const ci=x.opts.indexOf(x.a);
+  fb.className='fb show '+(ok?'ok':'ng');
+  fb.innerHTML=`<strong>${ok?"正解！":"ざんねん… 正解は "+L[ci]}</strong><p>${esc(x.e)}</p>`;
+  const nx=document.getElementById('next');nx.hidden=false;nx.focus({preventScroll:true});
+}
+function result(){
+  const n=set.length,p=Math.round(right/n*100);
+  const msg=p===100?"全問正解！三陸地方マスターだね。":p>=80?"よくできました！あと少しで満点。":p>=50?"いい調子。まちがえた問題を見直そう。":"解説を読んで、もう一度ちょうせんしよう。";
+  card.innerHTML=`<div class="res"><h2>結果</h2><div class="score">${right} / ${n}</div><p>${msg}</p>
+  <div class="act">${missed.length?'<button class="btn" id="retryMiss">まちがえた問題だけ解き直す</button>':''}<button class="btn ${missed.length?'alt':''}" id="again">もう一度はじめから</button></div>
+  ${missed.length?`<ul class="miss">${missed.map(x=>`<li>${esc(x.q)}<span>正解：${esc(x.a)}</span></li>`).join('')}</ul>`:''}</div>`;
+}
+cats.addEventListener('click',e=>{const b=e.target.closest('.cat');if(!b)return;cat=b.dataset.k;drawCats();start(cat==="全部"?Q:Q.filter(x=>x.c===cat))});
+card.addEventListener('click',e=>{
+  const o=e.target.closest('.opt');if(o){pick(+o.dataset.i);return}
+  const t=e.target.closest('button');if(!t)return;
+  if(t.id==='next'){idx++;idx<set.length?show():result()}
+  else if(t.id==='retryMiss'){start(missed)}
+  else if(t.id==='again'){start(cat==="全部"?Q:Q.filter(x=>x.c===cat))}
+});
+document.addEventListener('keydown',e=>{
+  const k={"1":0,"2":1,"3":2,"4":3}[e.key];
+  if(k!==undefined&&!answered&&card.querySelector('.opt'))pick(k);
+});
+drawCats();start(Q);
+}
+</script>
+</body>
+</html>
