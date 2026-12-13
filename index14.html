@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>虫食い算ドリル</title>
+<meta name="claude:search" content="暗算で解ける一桁の数字の虫食い算を、選択式で次々に解いていく練習アプリ。たし算・ひき算・かけ算・わり算とカッコの有無、数の個数、問題数を選ぶと、□に入る数を4択から選ぶ問題が出題される。黄色い大きな出題エリアに式が大きく表示され、最後に正答数とタイム、まちがえた問題の見直しが出る。古いブラウザでも動く。計算ドリル、穴埋め算、算数クイズのようなもの。">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#fff;color:#1c1a16;font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;font-size:16px;line-height:1.55;overflow-x:hidden}
+button{font-family:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
+button:focus{outline:3px solid #e8401c;outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{-webkit-transition:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:18px 0 10px}
+h1{font-size:36px;line-height:1.1;margin:0 16px 4px 0;font-weight:900;display:inline-block}
+header p{margin:0;color:#5e584c;font-size:15px;display:inline-block}
+.opts{padding:6px 16px 14px}
+.grp{display:inline-block;vertical-align:top;margin:0 22px 10px 0}
+.grp .lb{display:block;font-size:13px;color:#5e584c;font-weight:700;margin-bottom:4px}
+.seg button{min-height:44px;min-width:44px;padding:0 14px;margin:0 6px 6px 0;border-radius:12px;border:2px solid #e6e0d0;background:#fff;font-weight:700;font-size:16px}
+.seg button.on{background:#1c1a16;color:#fff;border-color:#1c1a16}
+.ops button{font-size:22px;min-width:52px}
+@media (max-width:600px){h1{font-size:30px}}
+</style>
+<header><div class="wrap">
+  <h1>虫食い算ドリル</h1>
+  <p>□に入る数字を4つの中から選ぼう。ぜんぶ暗算でとけます。</p>
+</div></header>
+<div class="wrap opts">
+  <div class="grp"><span class="lb">計算</span><div class="seg ops" id="ops"></div></div>
+  <div class="grp"><span class="lb">数の個数</span><div class="seg" id="terms"></div></div>
+  <div class="grp"><span class="lb">カッコ</span><div class="seg" id="paren"></div></div>
+  <div class="grp"><span class="lb">問題数</span><div class="seg" id="count"></div></div>
+</div>
+
+<style>
+.stage{background:#ffd23a;color:#1c1a16;padding:22px 0 36px}
+.bar{display:table;width:100%;font-weight:700;font-size:16px}
+.bar>*{display:table-cell;vertical-align:middle}
+.bar .nm{width:80px}
+.bar .tm{width:60px;text-align:right}
+.prog{height:10px;border-radius:5px;background:rgba(0,0,0,.15);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:#e8401c;-webkit-transition:width .3s;transition:width .3s}
+.eq{text-align:center;font-size:56px;font-weight:900;line-height:1.2;padding:40px 0 30px}
+.eq span{display:inline-block;margin:0 .08em;vertical-align:middle}
+.eq .op{font-weight:700}
+.eq .pa{font-weight:500;color:#5e4d10}
+.box{width:1.05em;height:1.15em;line-height:1.05em;border:.07em solid #1c1a16;border-radius:.16em;background:#fff;color:#1c1a16;text-align:center}
+.box.ok{color:#1f7a4d;border-color:#1f7a4d}
+.box.ng{color:#c62f12;border-color:#c62f12}
+.ch{max-width:640px;margin:0 auto;text-align:center;font-size:0}
+.ch button{display:inline-block;width:23%;margin:0 1% 10px;min-height:84px;border:3px solid #1c1a16;border-radius:20px;background:#fff;color:#1c1a16;font-size:42px;font-weight:900;position:relative;vertical-align:top}
+.ch button small{position:absolute;top:6px;left:10px;font-size:12px;font-weight:700;color:#5e584c}
+.ch button.ok{background:#1f7a4d;border-color:#1f7a4d;color:#fff}
+.ch button.ng{background:#c62f12;border-color:#c62f12;color:#fff}
+.ch button.ok small,.ch button.ng small{color:#fff}
+.ch button[disabled]{cursor:default}
+.fb{min-height:60px;text-align:center;margin-top:12px;font-size:20px;font-weight:900}
+.fb>*{display:inline-block;vertical-align:middle;margin:6px 8px}
+.btn{min-height:48px;padding:0 26px;border-radius:14px;border:0;background:#e8401c;color:#fff;font-weight:900;font-size:18px}
+.btn.alt{background:#fff;color:#1c1a16;border:2px solid #1c1a16}
+.okt{color:#1f7a4d}.acc{color:#c62f12}
+@media (min-width:700px){.eq{font-size:88px;padding:56px 0 40px}}
+@media (max-width:480px){.eq{font-size:44px}.ch button{width:46%;margin:0 2% 12px;min-height:72px}}
+</style>
+<div class="stage" role="region" aria-live="polite">
+  <div class="wrap" id="play">
+    <div class="bar"><span class="nm" id="num">1 / 10</span><span><div class="prog"><i id="pbar"></i></div></span><span class="tm" id="time">0:00</span></div>
+    <div class="eq" id="eq"></div>
+    <div class="ch" id="ch"></div>
+    <div class="fb" id="fb"></div>
+  </div>
+  <div class="wrap" id="done" hidden></div>
+</div>
+
+<style>
+#done h2{font-size:40px;line-height:1.1;margin:20px 0 6px;text-align:center}
+#done .sum{text-align:center;font-size:18px;font-weight:700;margin:0}
+#done .acts{text-align:center;margin:20px 0}
+#done .acts button{margin:0 6px 10px}
+.miss{max-width:640px;margin:10px auto 0;background:#fff;color:#1c1a16;border-radius:18px;padding:14px 18px}
+.miss h3{margin:0 0 6px;font-size:17px}
+.miss ul{list-style:none;margin:0;padding:0}
+.miss li{font-size:24px;font-weight:900;padding:4px 0;border-top:1px solid #e6e0d0}
+.miss li.f{border:0}
+.miss b{color:#e8401c;text-decoration:underline}
+.miss em{font-style:normal;font-size:14px;color:#5e584c;font-weight:700;margin-left:10px}
+.help{color:#5e584c;font-size:14px;padding:16px 16px 28px}
+</style>
+<div class="wrap help">キーボード：1〜4で選ぶ、Enterで次へ。設定を変えると新しいセットが始まります。</div>
+
+<style>
+/* 夜の配色：html に dk クラスが付いたとき */
+.dk body{background:#16140f;color:#f3efe4}
+.dk header p,.dk .grp .lb,.dk .help{color:#b9b2a2}
+.dk .seg button{background:#211e17;border-color:#3a3426;color:#f3efe4}
+.dk .seg button.on{background:#f3efe4;color:#16140f;border-color:#f3efe4}
+.dk .stage{background:#2c2614;color:#fbe9a8}
+.dk .prog{background:rgba(255,255,255,.15)}
+.dk .eq .pa{color:#d8c680}
+.dk .box{background:#211e17;color:#f3efe4;border-color:#fbe9a8}
+.dk .box.ok{color:#5fd39a;border-color:#5fd39a}
+.dk .box.ng{color:#ff7a5c;border-color:#ff7a5c}
+.dk .ch button{background:#211e17;color:#f3efe4;border-color:#fbe9a8}
+.dk .ch button small{color:#b9b2a2}
+.dk .ch button.ok{background:#1f7a4d;border-color:#5fd39a;color:#fff}
+.dk .ch button.ng{background:#c62f12;border-color:#ff7a5c;color:#fff}
+.dk .btn.alt,.dk .miss{background:#211e17;color:#f3efe4;border-color:#fbe9a8}
+.dk .miss li{border-color:#3a3426}
+.dk .miss em{color:#b9b2a2}
+.dk .okt{color:#5fd39a}.dk .acc{color:#ff7a5c}
+</style>
+
+<script>
+(function(){
+var OPS=[['+','＋'],['-','−'],['*','×'],['/','÷']];
+var SYM={'+':'＋','-':'−','*':'×','/':'÷'};
+var MAXV=99;
+var cfg={ops:['+','-','*','/'],terms:'3',paren:'mix',count:10};
+
+function has(a,x){for(var i=0;i<a.length;i++)if(a[i]===x)return true;return false}
+function $(id){return document.getElementById(id)}
+function rnd(n){return Math.floor(Math.random()*n)}
+function pick(a){return a[rnd(a.length)]}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t}return a}
+function up(el,tag){while(el&&el.nodeType===1){if(el.tagName===tag)return el;el=el.parentNode}return null}
+function addCls(el,c){if((' '+el.className+' ').indexOf(' '+c+' ')<0)el.className+=(el.className?' ':'')+c}
+function rmCls(el,c){el.className=(' '+el.className+' ').replace(' '+c+' ',' ').replace(/^\s+|\s+$/g,'')}
+function now(){return new Date().getTime()}
+
+try{
+  var saved=JSON.parse(window.localStorage.getItem('mushikui-cfg'));
+  if(saved&&saved.ops&&saved.ops.length){for(var k in saved)if(saved.hasOwnProperty(k))cfg[k]=saved[k]}
+}catch(e){}
+
+/* 夜の配色 */
+function theme(){
+  var r=document.documentElement,t=r.getAttribute('data-theme'),dk=false;
+  if(t==='dark')dk=true;
+  else if(t!=='light'){try{dk=!!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)}catch(e){}}
+  if(dk)addCls(r,'dk');else rmCls(r,'dk');
+}
+theme();
+try{
+  if(window.MutationObserver)new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  var mq=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)');
+  if(mq&&mq.addListener)mq.addListener(theme);
+}catch(e){}
+
+function evalT(tk){
+  var pr={'+':1,'-':1,'*':2,'/':2},out=[],st=[],i,x;
+  for(i=0;i<tk.length;i++){
+    x=tk[i];
+    if(typeof x==='number')out.push(x);
+    else if(x==='(')st.push(x);
+    else if(x===')'){while(st[st.length-1]!=='(')out.push(st.pop());st.pop()}
+    else{while(st.length&&st[st.length-1]!=='('&&pr[st[st.length-1]]>=pr[x])out.push(st.pop());st.push(x)}
+  }
+  while(st.length)out.push(st.pop());
+  var s=[];
+  for(i=0;i<out.length;i++){
+    x=out[i];
+    if(typeof x==='number'){s.push(x);continue}
+    var b=s.pop(),a=s.pop(),r;
+    if(x==='+')r=a+b;
+    else if(x==='-'){r=a-b;if(r<0)return null}
+    else if(x==='*')r=a*b;
+    else{if(b===0||a%b)return null;r=a/b}
+    if(r>MAXV)return null;
+    s.push(r);
+  }
+  return s[0];
+}
+
+function build(nums,ops,spans){
+  var tk=[],i,j;
+  for(i=0;i<nums.length;i++){
+    for(j=0;j<spans.length;j++)if(spans[j][0]===i)tk.push('(');
+    tk.push(nums[i]);
+    for(j=0;j<spans.length;j++)if(spans[j][1]===i)tk.push(')');
+    if(i<ops.length)tk.push(ops[i]);
+  }
+  return tk;
+}
+
+function randSpans(n){
+  var all=[],a,b,i;
+  for(a=0;a<n;a++)for(b=a+1;b<n;b++)if(!(a===0&&b===n-1))all.push([a,b]);
+  var s=[pick(all)];
+  if(n===4&&Math.random()<0.35){
+    var o=[];
+    for(i=0;i<all.length;i++)if(all[i][1]<s[0][0]||all[i][0]>s[0][1])o.push(all[i]);
+    if(o.length)s.push(pick(o));
+  }
+  return s;
+}
+
+function stripParen(tk){var r=[];for(var i=0;i<tk.length;i++)if(tk[i]!=='('&&tk[i]!==')')r.push(tk[i]);return r}
+
+function makeOne(c,seen){
+  for(var t=0;t<4000;t++){
+    var n=c.terms==='mix'?2+rnd(3):parseInt(c.terms,10);
+    var usePar=c.paren==='always'||(c.paren==='mix'&&Math.random()<0.5);
+    if(usePar&&n<3){if(c.paren==='always')n=3;else usePar=false}
+    var nums=[],ops=[],i;
+    for(i=0;i<n;i++)nums.push(1+rnd(9));
+    for(i=0;i<n-1;i++)ops.push(pick(c.ops));
+    var tk=build(nums,ops,usePar?randSpans(n):[]);
+    var val=evalT(tk);
+    if(val===null||val===undefined)continue;
+    if(usePar&&evalT(stripParen(tk))===val)continue;
+    var idx=[];
+    for(i=0;i<tk.length;i++)if(typeof tk[i]==='number')idx.push(i);
+    var bi=pick(idx),ans=tk[bi],hits=0;
+    for(var d=0;d<=9;d++){var s=tk.slice();s[bi]=d;if(evalT(s)===val)hits++}
+    if(hits!==1)continue;
+    var key=tk.join('')+'#'+bi;
+    if(seen[key]&&t<3000)continue;
+    seen[key]=true;
+    return{tk:tk,bi:bi,ans:ans,val:val,ch:choices(ans)};
+  }
+  return null;
+}
+
+function choices(ans){
+  var near=shuffle([ans-1,ans+1,ans-2,ans+2]),res=[ans],i;
+  for(i=0;i<near.length&&res.length<3;i++)if(near[i]>=0&&near[i]<=9)res.push(near[i]);
+  var rest=shuffle([1,2,3,4,5,6,7,8,9,0]);
+  for(i=0;i<rest.length&&res.length<4;i++)if(!has(res,rest[i]))res.push(rest[i]);
+  return res.sort(function(a,b){return a-b});
+}
+
+function makeSet(){
+  var seen={},list=[];
+  for(var i=0;i<cfg.count;i++){
+    var p=makeOne(cfg,seen);
+    if(!p)p=makeOne({ops:cfg.ops,terms:'2',paren:'none'},seen);
+    if(p)list.push(p);
+  }
+  return list;
+}
+
+var set=[],cur=0,score=0,locked=false,t0=0,timer=null,misses=[];
+
+function eqHTML(p,show,cls){
+  var h='';
+  for(var i=0;i<p.tk.length;i++){
+    var x=p.tk[i];
+    if(i===p.bi)h+='<span class="box '+(cls||'')+'">'+(show?p.ans:'&nbsp;')+'</span>';
+    else if(typeof x==='number')h+='<span>'+x+'</span>';
+    else if(x==='('||x===')')h+='<span class="pa">'+x+'</span>';
+    else h+='<span class="op">'+SYM[x]+'</span>';
+  }
+  return h+'<span class="op">＝</span><span>'+p.val+'</span>';
+}
+
+function show(){
+  var p=set[cur],h='';locked=false;
+  $('num').innerHTML=(cur+1)+' / '+set.length;
+  $('pbar').style.width=(cur/set.length*100)+'%';
+  $('eq').innerHTML=eqHTML(p,false);
+  for(var i=0;i<p.ch.length;i++)h+='<button type="button" data-d="'+p.ch[i]+'" aria-label="'+p.ch[i]+'"><small>'+(i+1)+'</small>'+p.ch[i]+'</button>';
+  $('ch').innerHTML=h;
+  $('fb').innerHTML='';
+}
+
+function answer(d){
+  if(locked)return;locked=true;
+  var p=set[cur],ok=d===p.ans,bs=$('ch').getElementsByTagName('button');
+  if(ok)score++;else misses.push({p:p,d:d});
+  for(var i=0;i<bs.length;i++){
+    bs[i].disabled=true;
+    var v=parseInt(bs[i].getAttribute('data-d'),10);
+    if(v===p.ans)addCls(bs[i],'ok');else if(v===d)addCls(bs[i],'ng');
+  }
+  $('eq').innerHTML=eqHTML(p,true,ok?'ok':'ng');
+  $('pbar').style.width=((cur+1)/set.length*100)+'%';
+  if(ok){
+    $('fb').innerHTML='<span class="okt">せいかい！</span>';
+    setTimeout(function(){if(set[cur]===p)next()},750);
+  }else{
+    $('fb').innerHTML='<span>答えは <span class="acc">'+p.ans+'</span></span><button type="button" class="btn" id="nx">次へ</button>';
+    try{$('nx').focus()}catch(e){}
+  }
+}
+
+function next(){if(cur+1<set.length){cur++;show()}else finish()}
+
+function fmt(ms){var s=Math.floor(ms/1000),r=s%60;return Math.floor(s/60)+':'+(r<10?'0':'')+r}
+
+function missLine(m,first){
+  var p=m.p,h='';
+  for(var i=0;i<p.tk.length;i++){
+    var x=p.tk[i];
+    if(i===p.bi)h+='<b>'+p.ans+'</b>';
+    else if(typeof x==='number'||x==='('||x===')')h+=x;
+    else h+=' '+SYM[x]+' ';
+  }
+  return '<li'+(first?' class="f"':'')+'>'+h+' ＝ '+p.val+'<em>えらんだ数：'+m.d+'</em></li>';
+}
+
+function finish(){
+  clearInterval(timer);
+  var el=fmt(now()-t0),rate=Math.round(score/set.length*100);
+  var msg=rate===100?'ぜんもん正解！':rate>=80?'よくできました':rate>=50?'あと少し！':'もう一回やってみよう';
+  $('play').hidden=true;$('play').style.display='none';
+  var d=$('done'),h,i;
+  d.hidden=false;d.style.display='block';
+  h='<h2>'+score+' / '+set.length+' 問 正解</h2>'+
+    '<p class="sum">'+msg+'　タイム '+el+'（正答率 '+rate+'%）</p>'+
+    '<div class="acts"><button type="button" class="btn" id="again">新しい問題でもう一度</button>'+
+    (misses.length?'<button type="button" class="btn alt" id="retry">まちがえた問題をとき直す</button>':'')+'</div>';
+  if(misses.length){
+    h+='<div class="miss"><h3>まちがえた問題</h3><ul>';
+    for(i=0;i<misses.length;i++)h+=missLine(misses[i],i===0);
+    h+='</ul></div>';
+  }
+  d.innerHTML=h;
+  $('again').onclick=function(){start()};
+  if(misses.length){
+    var ms=misses;
+    $('retry').onclick=function(){
+      var l=[];
+      for(var j=0;j<ms.length;j++){var q=ms[j].p;l.push({tk:q.tk,bi:q.bi,ans:q.ans,val:q.val,ch:choices(q.ans)})}
+      start(l);
+    };
+  }
+  try{$('again').focus()}catch(e){}
+}
+
+function start(list){
+  set=list?shuffle(list):makeSet();
+  cur=0;score=0;misses=[];
+  $('done').hidden=true;$('done').style.display='none';
+  $('play').hidden=false;$('play').style.display='block';
+  t0=now();clearInterval(timer);
+  $('time').innerHTML='0:00';
+  timer=setInterval(function(){$('time').innerHTML=fmt(now()-t0)},1000);
+  show();
+}
+
+/* 設定 */
+var segs={
+  terms:[['2','2つ'],['3','3つ'],['4','4つ'],['mix','まぜる']],
+  paren:[['none','なし'],['mix','まぜる'],['always','いつも']],
+  count:[[5,'5問'],[10,'10問'],[20,'20問'],[30,'30問']]
+};
+function renderOpts(){
+  var h='',i,g,on;
+  for(i=0;i<OPS.length;i++){on=has(cfg.ops,OPS[i][0]);h+='<button type="button" data-k="'+OPS[i][0]+'" aria-label="'+OPS[i][1]+'" aria-pressed="'+on+'"'+(on?' class="on"':'')+'>'+OPS[i][1]+'</button>'}
+  $('ops').innerHTML=h;
+  for(g in segs){
+    if(!segs.hasOwnProperty(g))continue;
+    h='';
+    for(i=0;i<segs[g].length;i++){on=String(cfg[g])===String(segs[g][i][0]);h+='<button type="button" data-v="'+segs[g][i][0]+'" aria-pressed="'+on+'"'+(on?' class="on"':'')+'>'+segs[g][i][1]+'</button>'}
+    $(g).innerHTML=h;
+  }
+}
+function save(){try{window.localStorage.setItem('mushikui-cfg',JSON.stringify(cfg))}catch(e){}}
+function target(e){e=e||window.event;return up(e.target||e.srcElement,'BUTTON')}
+
+$('ops').onclick=function(e){
+  var b=target(e);if(!b)return;
+  var k=b.getAttribute('data-k'),on=has(cfg.ops,k),n=[],i;
+  if(on&&cfg.ops.length===1)return;
+  for(i=0;i<cfg.ops.length;i++)if(cfg.ops[i]!==k)n.push(cfg.ops[i]);
+  if(!on)n.push(k);
+  cfg.ops=n;renderOpts();save();start();
+};
+function segHandler(g){
+  return function(e){
+    var b=target(e);if(!b)return;
+    var v=b.getAttribute('data-v');
+    cfg[g]=g==='count'?parseInt(v,10):v;
+    renderOpts();save();start();
+  };
+}
+for(var g in segs)if(segs.hasOwnProperty(g))$(g).onclick=segHandler(g);
+$('ch').onclick=function(e){var b=target(e);if(b&&!b.disabled)answer(parseInt(b.getAttribute('data-d'),10))};
+$('fb').onclick=function(e){var b=target(e);if(b&&b.id==='nx')next()};
+document.onkeydown=function(e){
+  e=e||window.event;
+  if($('play').style.display==='none')return;
+  var k=e.key,c=e.keyCode||e.which,n=0;
+  if(k>='1'&&k<='4'&&k.length===1)n=parseInt(k,10);
+  else if(c>=49&&c<=52)n=c-48;
+  else if(c>=97&&c<=100)n=c-96;
+  if(n&&!locked){var bs=$('ch').getElementsByTagName('button');if(bs[n-1])answer(parseInt(bs[n-1].getAttribute('data-d'),10));return}
+  if((c===13||c===32)&&locked&&$('nx')){if(e.preventDefault)e.preventDefault();else e.returnValue=false;next()}
+};
+
+renderOpts();start();
+})();
+</script>
+</body>
+</html>
