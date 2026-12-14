@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三角形の角度ドリル</title>
+<meta name="claude:search" content="三角形の角度を求める計算ドリル。図に示された角度から、印のついた角の大きさを4つの選択肢から選んで答える。3つの角の和、直角三角形、二等辺三角形、外角の問題を10の倍数のやさしい数字で出題し、10問・20問・30問のセットで解き、終わったらまちがえた問題だけを復習できる。算数の練習問題、角度クイズ、小学校の図形学習アプリ。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#1f45c8;--card:#ffffff;--ink:#14183a;--sub:#5a6088;--line:#14183a;--acc:#ffd23f;--hot:#e2304b;--ok:#1b9e5a;--key:#eef1fb;--tri:#fff6d1;--rule:#fff3c4}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d1f5e;--card:#16244f;--ink:#eef1ff;--sub:#aab3e0;--line:#dfe5ff;--hot:#ff6b80;--ok:#4fd48c;--key:#22336e;--tri:#1f3270;--rule:#26386f}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d1f5e;--card:#16244f;--ink:#eef1ff;--sub:#aab3e0;--line:#dfe5ff;--hot:#ff6b80;--ok:#4fd48c;--key:#22336e;--tri:#1f3270;--rule:#26386f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{max-width:1100px;margin:0 auto;padding:20px 16px 8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;color:#fff}
+header>*{margin:6px 0}
+h1{font-size:32px;font-size:clamp(26px,5vw,40px);line-height:1.05;margin:0;font-weight:800}
+h1 span{color:var(--acc)}
+.stats{display:flex}
+.stat+.stat{margin-left:8px}
+.stat{background:rgba(255,255,255,.14);border-radius:14px;padding:6px 14px;text-align:center}
+.stat b{display:block;font-size:22px;line-height:1.1}
+.stat small{font-size:13px;opacity:.85}
+nav{max-width:1100px;margin:0 auto;padding:8px 16px;display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch}
+nav button{flex:none;margin-right:8px;min-height:44px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-weight:800}
+nav button[aria-pressed=true]{background:var(--acc);color:#14183a}
+nav#counts button:first-of-type{margin-left:10px}
+nav#counts{padding-top:0;align-items:center;color:#fff;font-weight:800}
+[hidden]{display:none!important}
+</style>
+<header>
+  <h1>三角形の<span>角度</span>ドリル</h1>
+  <div class="stats">
+    <div class="stat"><b id="sc">0</b><small>正解</small></div>
+    <div class="stat"><b id="st">0</b><small>連続</small></div>
+    <div class="stat"><b id="bs">0</b><small>最高連続</small></div>
+  </div>
+</header>
+<nav id="modes" aria-label="問題の種類"></nav>
+<nav id="counts" aria-label="問題数"></nav>
+
+<style>
+main{max-width:1100px;margin:0 auto;padding:8px 16px 32px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-gap:16px;gap:16px}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:22px;padding:18px}
+.fig{display:flex;flex-direction:column}
+.prog{display:flex;align-items:center;margin-bottom:10px;font-weight:800;font-size:15px;color:var(--sub);white-space:nowrap}
+.prog i{flex:1;margin-left:12px;height:10px;border-radius:9px;background:var(--key);overflow:hidden}
+.prog b{display:block;height:100%;background:var(--acc);border-radius:9px;transition:width .3s}
+.tag{display:inline-block;align-self:flex-start;background:var(--acc);color:#14183a;font-weight:800;font-size:14px;border-radius:8px;padding:2px 10px}
+.qt{font-size:22px;font-size:clamp(20px,3.2vw,26px);font-weight:800;margin:8px 0 0;line-height:1.3}
+.rule{margin:8px 0 0;padding:6px 12px;border-radius:10px;background:var(--rule);font-size:16px;align-self:flex-start}
+.rule b{color:var(--hot);font-size:18px}
+.qs{color:var(--sub);margin:4px 0 0;font-size:15px}
+svg{width:100%;height:auto;display:block;margin-top:6px}
+svg .tri{fill:var(--tri);stroke:var(--line);stroke-width:2.5;stroke-linejoin:round}
+svg .ext{stroke:var(--line);stroke-width:2.5;stroke-dasharray:7 6}
+svg .arc{fill:none;stroke:var(--sub);stroke-width:2}
+svg .arc.u{stroke:var(--hot);stroke-width:3}
+svg .tk{stroke:var(--line);stroke-width:2.5}
+svg text{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:17px;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+svg .uc{fill:var(--hot)}
+svg .ut{fill:#fff;font-size:16px}
+</style>
+<main>
+<section class="card fig" aria-live="polite">
+  <div class="prog"><span id="pn"></span><i><b id="pb"></b></i></div>
+  <span class="tag" id="tag"></span>
+  <p class="qt">角<span style="color:var(--hot)">ア</span>は何度？</p>
+  <p class="rule">三角形の3つの角の和は <b>180°</b> です。</p>
+  <p class="qs" id="qs"></p>
+  <svg id="svg" viewBox="0 0 400 290" role="img" aria-label="三角形の図"></svg>
+</section>
+
+<style>
+.pad{display:flex;flex-direction:column}
+.pad>*+*{margin-top:12px}
+.ch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:10px;gap:10px}
+.ch button{min-height:76px;border-radius:16px;background:var(--key);font-size:30px;font-weight:800;border:3px solid transparent;position:relative}
+.ch button small{position:absolute;top:6px;left:10px;font-size:13px;color:var(--sub)}
+.ch button:not(:disabled):hover{border-color:var(--line)}
+.ch button:active{transform:scale(.97)}
+.ch button:disabled{cursor:default;opacity:.45}
+.ch button.ok{background:var(--ok);color:#fff;opacity:1}
+.ch button.ng{background:var(--hot);color:#fff;opacity:1}
+.go{min-height:56px;border-radius:14px;background:var(--hot);color:#fff;font-size:20px;font-weight:800}
+.go.next{background:var(--ok)}
+.fb{border-radius:14px;padding:12px 14px;background:var(--key);font-size:16px}
+.fb b{font-size:20px}
+.fb .f{display:block;margin-top:4px;font-size:18px;font-weight:800}
+.hint{background:none;color:var(--sub);text-decoration:underline;min-height:44px;align-self:flex-start;padding:0}
+.hb{color:var(--sub);font-size:15px;margin:0}
+</style>
+<section class="card pad">
+  <div class="ch" id="ch" role="group" aria-label="答えの選択肢"></div>
+  <button class="go next" id="go" hidden>次の問題 →</button>
+  <div class="fb" id="fb" hidden></div>
+  <button class="hint" id="hintBtn">ヒントを見る</button>
+  <p class="hb" id="hint" hidden></p>
+</section>
+</main>
+
+<style>
+#res{max-width:760px;margin:0 auto;padding:8px 16px 40px}
+#res .card{text-align:center}
+.big{font-size:56px;font-size:clamp(44px,9vw,72px);font-weight:800;line-height:1.05;margin:4px 0}
+.big small{font-size:.4em;color:var(--sub)}
+.msg{font-size:18px;margin:6px 0 16px}
+.acts{display:flex;flex-wrap:wrap;justify-content:center}
+.acts button{margin:5px;min-height:56px;padding:0 22px;border-radius:14px;font-size:18px;font-weight:800;background:var(--key)}
+.acts .pri{background:var(--hot);color:#fff}
+.wl{list-style:none;padding:0;margin:20px 0 0;text-align:left;display:grid;grid-gap:8px;gap:8px}
+.wl li{background:var(--key);border-radius:12px;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:baseline}
+.wl li>span{margin:2px 14px 2px 0}
+.wl .t{font-size:13px;font-weight:800;color:var(--sub)}
+.wl .a{font-weight:800}
+.wl .y{color:var(--hot);font-size:14px}
+</style>
+<section id="res" hidden aria-live="polite">
+  <div class="card">
+    <p class="tag" id="rt" style="margin:0 auto"></p>
+    <p class="big" id="rs"></p>
+    <p class="msg" id="rm"></p>
+    <div class="acts">
+      <button class="pri" id="retry">まちがえた問題を練習する</button>
+      <button id="again">新しい問題でもう一度</button>
+    </div>
+    <ul class="wl" id="wl"></ul>
+  </div>
+</section>
+
+<script>
+{
+  var gen = function gen(m) {
+    if (m === "mix") m = pick(["sum", "sum", "right", "iso", "iso", "ext", "ext"]);
+    if (m === "sum") {
+      var _a = p5(20, 110),
+        b = p5(20, 160 - _a),
+        _ang = [_a, b, 180 - _a - b],
+        _u = ri(0, 2);
+      return {
+        k: "sum",
+        tag: "3つの角の和",
+        qs: "",
+        ang: _ang,
+        lab: _ang.map(function (v, i) {
+          return i === _u ? "U" : v + "°";
+        }),
+        ans: _ang[_u],
+        w: _ang.filter(function (_, i) {
+          return i !== _u;
+        }).map(function (x) {
+          return 180 - x;
+        }).concat([180 - _ang[_u] === _ang[_u] ? 0 : _ang.filter(function (_, i) {
+          return i !== _u;
+        }).reduce(function (x, y) {
+          return x + y;
+        })]),
+        f: "180 \u2212 (" + _ang.filter(function (_, i) {
+          return i !== _u;
+        }).join(" + ") + ") = " + _ang[_u]
+      };
+    }
+    if (m === "right") {
+      var r = ri(0, 2),
+        k = p5(20, 70),
+        o = [0, 1, 2].filter(function (i) {
+          return i !== r;
+        }),
+        _ang2 = [];
+      _ang2[r] = 90;
+      var s = Math.random() < .5;
+      _ang2[o[0]] = s ? k : 90 - k;
+      _ang2[o[1]] = s ? 90 - k : k;
+      var _u2 = pick(o),
+        g = o.find(function (i) {
+          return i !== _u2;
+        });
+      return {
+        k: "right",
+        tag: "直角三角形",
+        qs: "□ の印は直角（90°）です。",
+        ang: _ang2,
+        right: r,
+        lab: _ang2.map(function (v, i) {
+          return i === _u2 ? "U" : i === r ? "" : v + "°";
+        }),
+        ans: _ang2[_u2],
+        w: [180 - _ang2[g], _ang2[g]],
+        f: "90 \u2212 " + _ang2[g] + " = " + _ang2[_u2]
+      };
+    }
+    if (m === "iso") {
+      if (Math.random() < .5) {
+        var _v = 20 * ri(1, 7),
+          _b = (180 - _v) / 2,
+          _u3 = ri(0, 1);
+        return {
+          k: "iso",
+          tag: "二等辺三角形",
+          qs: "同じ印のついた2つの辺の長さが等しい三角形です。",
+          ang: [_b, _b, _v],
+          iso: 1,
+          lab: [_u3 === 0 ? "U" : "", _u3 === 1 ? "U" : "", _v + "°"],
+          ans: _b,
+          w: [180 - _v, _v],
+          f: "(180 \u2212 " + _v + ") \xF7 2 = " + _b
+        };
+      }
+      var _b2 = p5(30, 80),
+        v = 180 - 2 * _b2,
+        _s = ri(0, 1);
+      return {
+        k: "iso",
+        tag: "二等辺三角形",
+        qs: "同じ印のついた2つの辺の長さが等しい三角形です。",
+        ang: [_b2, _b2, v],
+        iso: 1,
+        lab: [_s === 0 ? _b2 + "°" : "", _s === 1 ? _b2 + "°" : "", "U"],
+        ans: v,
+        w: [180 - _b2, 2 * _b2],
+        f: "180 \u2212 " + _b2 + " \xD7 2 = " + v
+      };
+    }
+    var a = p5(20, 100),
+      c = p5(20, 160 - a),
+      ang = [a, 180 - a - c, c],
+      e = a + c;
+    if (Math.random() < .5) return {
+      k: "ext",
+      tag: "外角",
+      qs: "辺をのばしてできた外側の角（外角）です。",
+      ang: ang,
+      ext: "U",
+      lab: [a + "°", "", c + "°"],
+      ans: e,
+      w: [180 - e, Math.abs(a - c)],
+      f: a + " + " + c + " = " + e
+    };
+    var u = pick([0, 2]);
+    return {
+      k: "ext",
+      tag: "外角",
+      qs: "辺をのばしてできた外側の角（外角）がわかっています。",
+      ang: ang,
+      ext: e + "°",
+      lab: [u === 0 ? "U" : a + "°", "", u === 2 ? "U" : c + "°"],
+      ans: ang[u],
+      w: [180 - e, e + ang[2 - u], 180 - e - ang[2 - u]],
+      f: e + " \u2212 " + ang[2 - u] + " = " + ang[u]
+    };
+  };
+  var draw = function draw(q) {
+    var _q$ang = q.ang,
+      a = _q$ang[0],
+      b = _q$ang[1],
+      c = _q$ang[2],
+      ac = Math.sin(b * R) / Math.sin(c * R);
+    var P = [[0, 0], [1, 0], [ac * Math.cos(a * R), ac * Math.sin(a * R)]];
+    var mir = Math.random() < .5;
+    if (mir) P = P.map(function (_ref) {
+      var x = _ref[0],
+        y = _ref[1];
+      return [-x, y];
+    });
+    var E = null;
+    if (q.ext) E = [P[1][0] + (P[1][0] - P[0][0]) * .5, 0];
+    var all = E ? P.concat([E]) : P,
+      W = 400,
+      H = 290,
+      pad = 46;
+    var xs = all.map(function (p) {
+        return p[0];
+      }),
+      ys = all.map(function (p) {
+        return p[1];
+      });
+    var x0 = Math.min.apply(null, xs),
+      x1 = Math.max.apply(null, xs),
+      y0 = Math.min.apply(null, ys),
+      y1 = Math.max.apply(null, ys);
+    var s = Math.min((W - 2 * pad) / (x1 - x0 || 1), (H - 2 * pad) / (y1 - y0 || 1));
+    var ox = (W - (x1 - x0) * s) / 2,
+      oy = (H - (y1 - y0) * s) / 2;
+    var T = function T(_ref2) {
+      var x = _ref2[0],
+        y = _ref2[1];
+      return [ox + (x - x0) * s, H - oy - (y - y0) * s];
+    };
+    var S = P.map(T),
+      Se = E && T(E);
+    var out = "<polygon class=\"tri\" points=\"" + S.map(function (p) {
+      return p.join(",");
+    }).join(" ") + "\"/>";
+    if (Se) out += "<line class=\"ext\" x1=\"" + S[1][0] + "\" y1=\"" + S[1][1] + "\" x2=\"" + Se[0] + "\" y2=\"" + Se[1] + "\"/>";
+    var len = function len(p, r) {
+      return Math.sqrt((r[0] - p[0]) * (r[0] - p[0]) + (r[1] - p[1]) * (r[1] - p[1]));
+    };
+    var lab = function lab(t, x, y) {
+      return t === "U" ? "<circle class=\"uc\" cx=\"" + x + "\" cy=\"" + y + "\" r=\"15\"/><text class=\"ut\" x=\"" + x + "\" y=\"" + y + "\">\u30A2</text>" : "<text x=\"" + x + "\" y=\"" + y + "\">" + t + "</text>";
+    };
+    function corner(p, q1, q2, text, deg, right) {
+      if (!text && !right) return "";
+      var t1 = Math.atan2(q1[1] - p[1], q1[0] - p[0]),
+        t2 = Math.atan2(q2[1] - p[1], q2[0] - p[0]);
+      var d = t2 - t1;
+      while (d > Math.PI) d -= 2 * Math.PI;
+      while (d <= -Math.PI) d += 2 * Math.PI;
+      var r = Math.min(26, .32 * Math.min(len(p, q1), len(p, q2)));
+      var o = "";
+      if (right) {
+        var k = 13,
+          u1 = [Math.cos(t1), Math.sin(t1)],
+          u2 = [Math.cos(t2), Math.sin(t2)];
+        o += "<path class=\"arc\" d=\"M" + (p[0] + u1[0] * k) + "," + (p[1] + u1[1] * k) + " L" + (p[0] + (u1[0] + u2[0]) * k) + "," + (p[1] + (u1[1] + u2[1]) * k) + " L" + (p[0] + u2[0] * k) + "," + (p[1] + u2[1] * k) + "\"/>";
+      } else {
+        var xA = p[0] + r * Math.cos(t1),
+          yA = p[1] + r * Math.sin(t1),
+          xB = p[0] + r * Math.cos(t1 + d),
+          yB = p[1] + r * Math.sin(t1 + d);
+        o += "<path class=\"arc" + (text === "U" ? " u" : "") + "\" d=\"M" + xA + "," + yA + " A" + r + "," + r + " 0 0 " + (d > 0 ? 1 : 0) + " " + xB + "," + yB + "\"/>";
+      }
+      if (text) {
+        var m = t1 + d / 2,
+          dist = r + 20 + (deg < 45 ? (45 - deg) * .7 : 0);
+        o += lab(text, p[0] + dist * Math.cos(m), p[1] + dist * Math.sin(m));
+      }
+      return o;
+    }
+    for (var i = 0; i < 3; i++) {
+      if (i === 1 && q.ext) continue;
+      out += corner(S[i], S[(i + 1) % 3], S[(i + 2) % 3], q.lab[i], q.ang[i], q.right === i);
+    }
+    if (Se) out += corner(S[1], Se, S[2], q.ext, 180 - q.ang[1], false);
+    if (q.iso) {
+      for (var _i = 0; _i < 2; _i++) {
+        var p = S[_i],
+          r = S[2],
+          mx = (p[0] + r[0]) / 2,
+          my = (p[1] + r[1]) / 2,
+          dx = r[0] - p[0],
+          dy = r[1] - p[1],
+          L = Math.sqrt(dx * dx + dy * dy),
+          nx = -dy / L * 8,
+          ny = dx / L * 8;
+        out += "<line class=\"tk\" x1=\"" + (mx - nx) + "\" y1=\"" + (my - ny) + "\" x2=\"" + (mx + nx) + "\" y2=\"" + (my + ny) + "\"/>";
+      }
+    }
+    $("svg").innerHTML = out;
+  };
+  var choices = function choices(q) {
+    var okv = function okv(v) {
+      return v > 0 && v < 180 && v % 10 === 0 && v !== q.ans;
+    };
+    var out = [];
+    for (var _i3 = 0, _shuf2 = shuf((q.w || []).filter(okv)); _i3 < _shuf2.length; _i3++) {
+      var v = _shuf2[_i3];
+      if (out.indexOf(v) < 0 && out.length < 2) out.push(v);
+    }
+    for (var _i5 = 0, _shuf4 = shuf([10, -10, 20, -20, 30, -30, 40, -40].map(function (d) {
+        return q.ans + d;
+      }).filter(okv)); _i5 < _shuf4.length; _i5++) {
+      var _v2 = _shuf4[_i5];
+      if (out.indexOf(_v2) < 0 && out.length < 3) out.push(_v2);
+    }
+    return shuf(out.concat(q.ans));
+  };
+  var render = function render() {
+    $("sc").textContent = score;
+    $("st").textContent = streak;
+    $("bs").textContent = best;
+  };
+  var start = function start(list, rev) {
+    queue = list;
+    review = rev;
+    idx = 0;
+    wrongs = [];
+    score = 0;
+    tries = 0;
+    streak = 0;
+    $("res").hidden = true;
+    document.querySelector("main").hidden = false;
+    next();
+  };
+  var newSet = function newSet() {
+    start(function () {
+      var a = [];
+      for (var i = 0; i < count; i++) a.push(gen(mode));
+      return a;
+    }(), false);
+  };
+  var next = function next() {
+    if (idx >= queue.length) return finish();
+    q = queue[idx++];
+    done = false;
+    q.pick = null;
+    q.opts = choices(q);
+    $("pn").textContent = (review ? "復習 " : "") + (idx + " / " + queue.length + " \u554F");
+    $("pb").style.width = (idx - 1) / queue.length * 100 + "%";
+    $("tag").textContent = q.tag;
+    $("qs").textContent = q.qs;
+    $("fb").hidden = true;
+    $("hint").hidden = true;
+    $("hint").textContent = HINT[q.k];
+    $("go").hidden = true;
+    $("ch").innerHTML = q.opts.map(function (v, i) {
+      return "<button data-v=\"" + v + "\"><small>" + (i + 1) + "</small>" + v + "\xB0</button>";
+    }).join("");
+    draw(q);
+    render();
+  };
+  var answer = function answer(v) {
+    if (done) return;
+    done = true;
+    tries++;
+    var ok = v === q.ans;
+    if (ok) {
+      score++;
+      streak++;
+      if (streak > best) {
+        best = streak;
+        try {
+          localStorage.setItem("triBest", best);
+        } catch (e) {}
+      }
+    } else {
+      streak = 0;
+      wrongs.push(q);
+    }
+    q.pick = v;
+    $("pb").style.width = idx / queue.length * 100 + "%";
+    var cb = $("ch").children;
+    for (var n = 0; n < cb.length; n++) {
+      var b = cb[n],
+        x = +b.getAttribute("data-v");
+      b.disabled = true;
+      if (x === q.ans) b.className = "ok";else if (x === v) b.className = "ng";
+    }
+    var fb = $("fb");
+    fb.hidden = false;
+    fb.innerHTML = (ok ? "<b style=\"color:var(--ok)\">\u6B63\u89E3\uFF01</b>" : "<b style=\"color:var(--hot)\">\u3056\u3093\u306D\u3093\u3002\u7B54\u3048\u306F " + q.ans + "\xB0</b>") + ("<span class=\"f\">" + q.f + "</span>");
+    $("go").textContent = idx >= queue.length ? "結果を見る →" : "次の問題 →";
+    $("go").hidden = false;
+    $("go").focus();
+    render();
+  };
+  var finish = function finish() {
+    done = true;
+    document.querySelector("main").hidden = true;
+    $("res").hidden = false;
+    var n = queue.length,
+      w = wrongs.length;
+    $("rt").textContent = review ? "復習の結果" : "結果";
+    $("rs").innerHTML = n - w + "<small> / " + n + " \u554F\u6B63\u89E3</small>";
+    $("rm").textContent = w === 0 ? review ? "まちがえた問題をすべて解けました！" : "全問正解！すばらしい！" : "\u307E\u3061\u304C\u3048\u305F\u554F\u984C\u304C " + w + " \u554F\u3042\u308A\u307E\u3059\u3002\u3082\u3046\u4E00\u5EA6\u7DF4\u7FD2\u3057\u307E\u3057\u3087\u3046\u3002";
+    $("retry").hidden = w === 0;
+    $("retry").textContent = "\u307E\u3061\u304C\u3048\u305F " + w + " \u554F\u3092\u7DF4\u7FD2\u3059\u308B";
+    $("wl").innerHTML = wrongs.map(function (q) {
+      return "<li><span class=\"t\">" + q.tag + "</span><span class=\"a\">\u7B54\u3048 " + q.ans + "\xB0</span><span>" + q.f + "</span><span class=\"y\">\u3042\u306A\u305F\u306E\u7B54\u3048 " + q.pick + "\xB0</span></li>";
+    }).join("");
+    (w ? $("retry") : $("again")).focus();
+  };
+  var $ = function $(id) {
+    return document.getElementById(id);
+  };
+  var btn = function btn(el) {
+    while (el && el.tagName !== "BUTTON") el = el.parentNode;
+    return el;
+  };
+  var MODES = [["mix", "ミックス"], ["sum", "3つの角の和"], ["right", "直角三角形"], ["iso", "二等辺三角形"], ["ext", "外角"]];
+  var mode = "mix",
+    q = null,
+    done = false,
+    score = 0,
+    tries = 0,
+    streak = 0,
+    best = 0,
+    count = 10,
+    queue = [],
+    idx = 0,
+    wrongs = [],
+    review = false;
+  try {
+    count = +localStorage.getItem("triCount") || 10;
+  } catch (e) {}
+  if ([10, 20, 30].indexOf(count) < 0) count = 10;
+  try {
+    best = +localStorage.getItem("triBest") || 0;
+    mode = localStorage.getItem("triMode") || "mix";
+  } catch (e) {}
+  if (!MODES.some(function (m) {
+    return m[0] === mode;
+  })) mode = "mix";
+  var ri = function ri(a, b) {
+    return a + Math.floor(Math.random() * (b - a + 1));
+  };
+  var p5 = function p5(a, b) {
+    return 10 * ri(Math.ceil(a / 10), Math.floor(b / 10));
+  };
+  var pick = function pick(a) {
+    return a[ri(0, a.length - 1)];
+  };
+  var HINT = {
+    sum: "三角形の3つの角をたすと 180° になります。",
+    right: "直角は 90°。のこり2つの角をたすと 90° になります。",
+    iso: "二等辺三角形は、底辺の両はしの角（印のついた辺にはさまれていない2つの角）が等しくなります。3つの角の和は 180°。",
+    ext: "外角は、となり合わない2つの内角の和に等しくなります。"
+  };
+  var R = Math.PI / 180;
+  var shuf = function shuf(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = ri(0, i);
+      var _ref3 = [a[j], a[i]];
+      a[i] = _ref3[0];
+      a[j] = _ref3[1];
+    }
+    return a;
+  };
+  $("counts").innerHTML = "問題数" + [10, 20, 30].map(function (c) {
+    return "<button data-c=\"" + c + "\" aria-pressed=\"" + (c === count) + "\">" + c + "\u554F</button>";
+  }).join("");
+  $("counts").addEventListener("click", function (e) {
+    var b = btn(e.target);
+    if (!b) return;
+    count = +b.getAttribute("data-c");
+    try {
+      localStorage.setItem("triCount", count);
+    } catch (e) {}
+    {
+      var l = $("counts").querySelectorAll("button");
+      for (var n = 0; n < l.length; n++) l[n].setAttribute("aria-pressed", +l[n].getAttribute("data-c") === count);
+    }
+    newSet();
+  });
+  $("retry").addEventListener("click", function () {
+    return start(shuf(wrongs.slice()), true);
+  });
+  $("again").addEventListener("click", newSet);
+  $("modes").innerHTML = MODES.map(function (_ref4) {
+    var k = _ref4[0],
+      n = _ref4[1];
+    return "<button data-m=\"" + k + "\" aria-pressed=\"" + (k === mode) + "\">" + n + "</button>";
+  }).join("");
+  $("modes").addEventListener("click", function (e) {
+    var b = btn(e.target);
+    if (!b) return;
+    mode = b.getAttribute("data-m");
+    try {
+      localStorage.setItem("triMode", mode);
+    } catch (e) {}
+    {
+      var l = $("modes").children;
+      for (var n = 0; n < l.length; n++) l[n].setAttribute("aria-pressed", l[n].getAttribute("data-m") === mode);
+    }
+    newSet();
+  });
+  $("ch").addEventListener("click", function (e) {
+    var b = btn(e.target);
+    if (b) answer(+b.getAttribute("data-v"));
+  });
+  $("go").addEventListener("click", next);
+  $("hintBtn").addEventListener("click", function () {
+    $("hint").hidden = false;
+  });
+  document.addEventListener("keydown", function (e) {
+    if (!$("res").hidden) return;
+    if (/^[1-4]$/.test(e.key) && !done) answer(q.opts[+e.key - 1]);else if (e.key === "Enter" && done && e.target.tagName !== "BUTTON") {
+      e.preventDefault();
+      next();
+    }
+  });
+  newSet();
+}
+</script>
+</body>
+</html>
