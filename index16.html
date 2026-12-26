@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>場合の数ドリル</title>
+<meta name="claude:search" content="小学生向けの算数「場合の数」を選択式で練習する問題アプリ。カードの並べ方などの問題に4択で答え、ヒントと樹形図の解説を見られる。ランダムに作られる類題とまちがい直しもある。黄色い背景に大きな数字カードが並ぶ画面。クイズ、樹形図、順列の練習ドリル。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--field:light-dark(#ffcf33,#3d2f04);--bg:light-dark(#fff,#16130b);--ink:light-dark(#1d1a12,#fbf3dc);--soft:light-dark(#635b45,#c9bd9b);--line:light-dark(#d9d0b8,#4d4530);--card:light-dark(#fff,#fff6d8);--red:light-dark(#d4301f,#ff8472);--blue:light-dark(#1b57b8,#8fb8ff);--tint:light-dark(#fff5d1,#292210)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.7 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;overflow-x:clip}
+.in{max-width:960px;margin:auto;padding-inline:max(16px,3vw)}
+button{font:inherit;font-weight:700;color:inherit;background:none;border:2px solid var(--ink);border-radius:12px;min-height:46px;padding:6px 18px;cursor:pointer}
+button:focus-visible{outline:4px solid var(--blue);outline-offset:2px}
+button.main{background:var(--ink);color:var(--bg)}
+rt{font-size:.55em;font-weight:500}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.field{background:var(--field);padding-block:18px 30px}
+.top{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+h1{font-size:24px;font-weight:900;line-height:1.2;margin:0}
+#tabs{display:flex;gap:6px;flex-wrap:wrap}
+#tabs button{border-color:transparent;padding:4px 14px;font-size:15px}
+#tabs [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#strip{display:flex;flex-wrap:wrap;gap:4px;margin:14px 0 0}
+#strip button{width:44px;min-height:44px;padding:0;border:0;border-bottom:4px solid transparent;border-radius:8px 8px 0 0;font-size:15px;line-height:1.1}
+#strip [aria-current]{border-color:var(--ink);font-weight:900}
+#strip i{display:block;font-style:normal;font-size:17px;font-weight:900;height:18px}
+.ok{color:var(--red)}.ng{color:var(--blue)}
+.field .ok{color:light-dark(#b01c0d,#ff9c8c)}
+#hand{display:flex;flex-wrap:wrap;gap:clamp(8px,2vw,18px);justify-content:center;padding:28px 0 26px;perspective:800px}
+.c{background:var(--card);color:#1d1a12;display:grid;place-items:center;width:clamp(56px,15vw,112px);aspect-ratio:5/7;border-radius:14px;font-size:clamp(34px,9vw,68px);font-weight:900;line-height:1;box-shadow:0 5px 0 #0003;animation:deal .35s backwards}
+.c:nth-child(odd){rotate:-3deg}.c:nth-child(even){rotate:2deg}
+.c.w{aspect-ratio:1;border-radius:50%;font-size:clamp(14px,3.8vw,25px);width:clamp(68px,18vw,122px)}
+@keyframes deal{from{translate:0 -30px;opacity:0}}
+#text{font-size:clamp(18px,2.6vw,23px);font-weight:700;line-height:1.85;margin:0 auto;max-width:34em}
+#no{font-size:15px;display:block}
+</style>
+<div class="field"><div class="in">
+  <div class="top"><h1>場合の数ドリル</h1><div id="tabs" role="group" aria-label="問題セット"></div></div>
+  <nav id="strip" aria-label="問題番号"></nav>
+  <div id="hand" aria-hidden="true"></div>
+  <p id="text"></p>
+</div></div>
+
+<style>
+main{padding-block:22px 60px}
+#opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:600px){#opts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#opts button{min-height:78px;font-size:18px;border-radius:16px;position:relative;padding:4px}
+#opts b{font-size:34px;font-weight:900;line-height:1.1}
+#opts button:enabled:hover{background:var(--tint)}
+#opts button:disabled{cursor:default;border-color:var(--line);color:var(--soft)}
+#opts .hit{border:4px solid var(--red)!important;color:var(--ink)!important}
+#opts .miss{text-decoration:line-through;text-decoration-thickness:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+#say h2{font-size:28px;font-weight:900;line-height:1.3;margin:24px 0 4px}
+#say p{margin:4px 0;max-width:40em}
+.sum{font-size:24px;font-weight:900}
+.trees{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:16px}
+.trees section{background:var(--tint);border-radius:14px;padding:12px 14px}
+.trees h3{font-size:15px;margin:0 0 6px}
+.trees svg{display:block;max-width:100%;height:auto}
+.trees text{font:700 15px "Zen Maru Gothic",sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.trees path{stroke:var(--soft);stroke-width:1.6;fill:none}
+.trees rect{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
+.trees .off{opacity:.3}
+.trees text.lab{fill:var(--red);text-anchor:start}
+#wrong{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#end strong{font-size:64px;font-weight:900;line-height:1.1}
+</style>
+<main class="in">
+  <div id="quiz">
+    <div id="opts"></div>
+    <div id="say" aria-live="polite"></div>
+    <div class="row" id="nav"></div>
+  </div>
+  <div id="end" hidden></div>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const rb=s=>s.replace(/\{(.+?)\|(.+?)\}/g,'<ruby>$1<rt>$2</rt></ruby>');
+const M='{枚|まい}',N='{並|なら}べ';
+// items: 使えるもの（同じものは重ねて書く） len: 並べる数 no: 元の問題番号
+const num=(no,items,len,x={})=>({no,items:[...items],len,k:'num',text:items.length===len
+  ?`この${len}${M}のカードを${N}てできる${len}けたの整数は、全部で何通りありますか。`
+  :`この${items.length}${M}のカードのうちの${len}${M}を${N}て、${len}けたの整数を作ります。全部で何通りできますか。`,...x});
+const word=(no,items,len,text,x={})=>({no,items,len,k:'word',text,...x});
+const SETS={
+ a:{name:'学び直し1',qs:[
+  num('1 ①','257',3),
+  word('1 ②',['グー','グー','チョキ','パー'],4,'じゃんけんをして、グーを2回、チョキを1回、パーを1回出します。手を出す{順番|じゅんばん}は、全部で何通りありますか。'),
+  word('1 ③',['マグロ','ウニ','イクラ','エビ'],3,'4{種類|しゅるい}の{寿司|すし}が1{貫|かん}ずつあります。このうち3{貫|かん}を{選|えら}んで食べます。食べ方の{順番|じゅんばん}は、全部で何通りありますか。'),
+  num('2 ①','4679',2),num('2 ②','0679',2),num('2 ③','4677',2),
+  word('3',['わたぬき','くさか','ほずみ'],3,`わたぬきさん、くさかさん、ほずみさんの3人が、横1列に${N.replace('べ','び')}ます。${N.replace('べ','び')}方は全部で何通りですか。`)]},
+ b:{name:'学び直し3',qs:[
+  num('1','246',3),num('2','048',3),num('3','266',3),num('4 ①','369',3),
+  num('4 ②','369',3,{f:'even',text:`この3${M}のカードを${N}て、3けたの整数を作ります。できる整数のうち、{偶数|ぐうすう}は何通りありますか。`,
+   mis:[[6,'{偶数|ぐうすう}ではない数もふくめた、すべての整数の数です。'],[4,'{奇数|きすう}がまざっています。一の位の数字をたしかめましょう。'],[1,'一の位を決めても、残りの2けたの{並|なら}べ方は1通りとはかぎりません。']],
+   hint:'{偶数|ぐうすう}になるのは、一の位が{偶数|ぐうすう}のときだけ。3、6、9のうち、一の位に置けるのはどれでしょう。',
+   note:'一の位に置けるのは6だけ。残りの3と9を百の位と十の位に{並|なら}べて、396と936の2通りです。'}),
+  word('5',['赤','青','黄'],3,`赤、青、黄の3色のおはじきが1{個|こ}ずつあります。この3{個|こ}を、たて1列に${N}ます。${N}方は全部で何通りありますか。`),
+  num('6','0246',4),
+  num('7 ①','02448',2,{nth:6,text:`この5${M}のカードのうちの2${M}を${N}て、2けたの整数を作ります。小さい方から6番目の数はいくつですか。`,
+   mis:[[40,'40は小さい方から4番目です。'],[42,'42は小さい方から5番目です。'],[48,'48は7番目です。4のカードは2{枚|まい}あるので、44も作れます。']],
+   hint:'十の位が小さいものから順に書き出しましょう。4のカードは2{枚|まい}あります。',
+   note:'小さい順に書くと、20、24、28、40、42、44、…。6番目は44です。'}),
+  num('7 ②','02448',2),num('8','44778',3),
+  num('9','00033333'.slice(0,7),4,{show:['0','3'],text:'数字の0と3だけを使って、4けたの整数を作ります。同じ数字は何回使ってもかまいません。全部で何通りの数が作れますか。',
+   mis:[[16,'先頭が0の数も数えています。0333などは4けたの整数ではありません。'],[7,'3333を数えわすれたのかもしれません。'],[4,'数えもれがあります。百、十、一の位には、それぞれ0と3のどちらも置けます。']],
+   hint:'千の位に0は置けません。残りの3つの位は、どれも「0か3か」の2通りです。',
+   note:'千の位は3で決まり。百、十、一の位はそれぞれ0か3の2通りなので、2×2×2＝8通りです。3333も数に入れています。'})]},
+ r:{name:'類題',qs:[]}};
+
+// ---- 数え上げ ----
+const uniq=a=>[...new Set(a)];
+const list=(items,len,zero)=>{const out=[];const go=(p,rest)=>{if(p.length===len)return out.push(p);
+  for(const v of uniq(rest)){if(!p.length&&v==='0'&&!zero)continue;const r=[...rest];r.splice(r.indexOf(v),1);go([...p,v],r)}};go([],items);return out};
+const good=(q,p)=>q.f!=='even'||+p.at(-1)%2===0;
+const all=q=>list(q.items,q.len);
+const answer=q=>q.nth?+all(q).map(p=>p.join('')).sort((a,b)=>a-b)[q.nth-1]:all(q).filter(p=>good(q,p)).length;
+function wrongs(q){
+  if(q.mis)return q.mis;
+  const a=answer(q),L=all(q),u=uniq(q.items),dup=u.length<q.items.length,out=[],roots=uniq(L.map(p=>p[0])).length;
+  const add=(n,t)=>{if(n>1&&n!==a&&n<=a*5&&out.length<3&&!out.some(o=>o[0]===n))out.push([n,t])};
+  const num=q.k==='num';
+  if(u.includes('0'))add(list(q.items,q.len,true).length,'先頭に0を置いた数も数えています。0から始まると、'+q.len+'けたの整数になりません。');
+  if(dup){let i=0;const s=q.items.map(v=>v+'#'+i++);
+    add(list(s,q.len).filter(p=>p[0][0]!=='0').length,`同じ${num?'数字のカード':'グー'}を別のものとして数えたため、同じ${num?'整数':'{順番|じゅんばん}'}が重なっています。`);
+    add(L.filter(p=>uniq(p).length===q.len).length,'同じ数字を2{枚|まい}使う場合を数えわすれています。')}
+  add(uniq(L.map(p=>[...p].sort().join())).length,`${num?'カード':'もの'}の組み合わせだけを数えています。{並|なら}べる{順番|じゅんばん}がちがえば、別の1通りです。`);
+  add(roots,'先頭の決め方だけを数えています。その後ろに続くものも{調|しら}べましょう。');
+  if(!dup)add(L.length&&roots*u.length**(q.len-1),'同じものを何度も使って数えています。1つずつしかありません。');
+  for(const d of[-2,2,-1,3,4])add(a+d,d<0?'数えもれがあります。先頭を1つ決めて、順番に書き出してみましょう。':'同じものを2回数えているようです。先頭を1つ決めて、順番に書き出してみましょう。');
+  return out}
+const choices=q=>[answer(q),...wrongs(q).map(w=>w[0])].sort((a,b)=>a-b);
+
+// ---- 類題づくり ----
+const rnd=n=>Math.floor(Math.random()*n);
+function pick(n,pool='123456789'){const p=[...pool],o=[];while(o.length<n)o.push(p.splice(rnd(p.length),1)[0]);return o}
+function make(){
+  const cards=(a,len)=>num('',a.sort().join(''),len);
+  const T=[()=>cards(pick(3),3),()=>cards(['0',...pick(2)],3),()=>{const[a,b]=pick(2);return cards([a,a,b],3)},
+   ()=>cards(pick(4),2),()=>cards(['0',...pick(3)],2),()=>{const p=pick(3);return cards([...p,p[0]],2)},
+   ()=>cards(pick(4),3),()=>cards(['0',...pick(3)],4),()=>{const p=pick(3);return cards(['0',...p,p[0]],2)},
+   ()=>{const p=pick(3);return cards([...p,p[0],p[1]],3)}];
+  return T.map(f=>({...f(),s:Math.random()})).sort((a,b)=>a.s-b.s).map((q,i)=>({...q,no:String(i+1)}))}
+
+// ---- 樹形図 ----
+function tree(q,part){
+  const L=all(q),order=q.nth?L.map(p=>+p.join('')).sort((a,b)=>a-b):[];
+  const roots=uniq(q.items),shown=roots.filter(r=>r!=='0');
+  return '<div class="trees">'+roots.map(r=>{
+    if(r==='0')return'<section><h3>0から始まる</h3>先頭に0は置けないので、0通り</section>';
+    const rows=L.filter(p=>p[0]===r),n=rows.filter(p=>good(q,p)).length;
+    if(part&&r!==shown[0])return`<section><h3>${r}から始まる</h3>続きを自分で書いてみましょう</section>`;
+    const big=q.k==='word',W=big?28:26,X=big?48:42,H=32,pos={};let s='',lines='';
+    rows.forEach((p,i)=>p.forEach((_,d)=>{const key=p.slice(0,d+1).join();(pos[key]??={d,v:p[d],ys:[],ok:false,up:p.slice(0,d).join()}).ys.push(i);if(good(q,p))pos[key].ok=true}));
+    for(const o of Object.values(pos)){o.x=16+o.d*X;o.y=(o.ys[0]+o.ys.at(-1))/2*H+16;const c=o.ok?'':' class="off"';
+      if(o.d){const u=pos[o.up];lines+=`<path${c} d="M${u.x+W/2} ${u.y}L${o.x-W/2} ${o.y}"/>`}
+      s+=`<g${c}><rect x="${o.x-W/2}" y="${o.y-13}" width="${W}" height="26" rx="${big?13:5}"/><text x="${o.x}" y="${o.y+1}">${o.v[0]}</text></g>`}
+    if(!big)rows.forEach((p,i)=>{const v=p.join(''),k=q.nth?order.indexOf(+v)+1:0;if(good(q,p)&&(!q.nth||k<=q.nth))s+=`<text class="lab" x="${q.len*X-2}" y="${i*H+17}">${q.nth?k+'番目':v}</text>`});
+    const w=q.len*X+(big?0:52);
+    return`<section><h3>${r}から始まる${part||q.nth?'':`：${n}通り`}</h3><svg width="${w}" height="${rows.length*H}" viewBox="0 0 ${w} ${rows.length*H}" role="img" aria-label="${rows.filter(p=>good(q,p)).map(p=>p.join(big?'・':'')).join('、')}">${lines+s}</svg></section>`}).join('')+'</div>'}
+function sum(q){
+  if(q.nth)return'';
+  const c=uniq(q.items).filter(r=>r!=='0').map(r=>all(q).filter(p=>p[0]===r&&good(q,p)).length).filter(n=>n);
+  return c.length<2?`${answer(q)}通り`:(uniq(c).length===1?`${c[0]}×${c.length}`:c.join('＋'))+`＝${answer(q)}通り`}
+const hint=q=>q.hint||(q.items.includes('0')?'0は先頭に置けません。':'')+(uniq(q.items).length<q.items.length?`同じ${q.k==='num'?'数字':'手'}が2つあっても、{樹形図|じゅけいず}の枝は1本にまとめます。`:'')+'先頭を1つ決めて、その続きをすべて書き出しましょう。';
+const note=q=>q.note||(q.items.includes('0')?'先頭に0は置けません。':'')+(uniq(q.items).length<q.items.length?'同じものは区別しないので、枝を1本にまとめて数えます。':'')+'先頭になるものごとに分けて数え、最後に合計します。';
+
+// ---- 画面 ----
+const KEY='baainokazu-1';
+let S={set:'a',i:{a:0,b:0,r:0},ans:{},r:make()};
+const load=d=>{if(d&&d.i&&d.ans&&SETS[d.set]&&d.r?.length)S=d};
+const Q=()=>S.set==='r'?S.r:SETS[S.set].qs;
+const id=i=>S.set+i;
+const st=i=>S.ans[id(i)]||{t:[],done:false,h:false};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const mark=i=>{const s=st(i);return s.t.length||s.done?(s.t[0]===answer(Q()[i])?'<i class="ok" title="1回で正解">○</i>':'<i title="まちがえた">×</i>'):'<i></i>'};
+const btn=(act,label,main)=>`<button data-act="${act}"${main?' class="main"':''}>${label}</button>`;
+function draw(){
+  save();
+  const qs=Q(),i=S.i[S.set],end=i>=qs.length;
+  $('tabs').innerHTML=Object.entries(SETS).map(([k,s])=>`<button data-set="${k}" aria-pressed="${k===S.set}">${s.name}</button>`).join('');
+  $('strip').innerHTML=qs.map((q,j)=>`<button data-go="${j}"${j===i?' aria-current="true"':''} aria-label="${j+1}問目">${j+1}${mark(j)}</button>`).join('')+`<button data-go="${qs.length}"${end?' aria-current="true"':''}>結果<i></i></button>`;
+  $('quiz').hidden=end;$('end').hidden=!end;$('hand').hidden=end;
+  if(end)return result(qs);
+  const q=qs[i],s=st(i),a=answer(q),u=q.nth?'':'通り',W=wrongs(q);
+  const hk=id(i)+q.items;
+  if($('hand').dataset.k!==hk){$('hand').dataset.k=hk;$('hand').innerHTML=(q.show||q.items).map((v,n)=>`<span class="c${q.k==='word'?' w':''}" style="animation-delay:${n*60}ms">${v}</span>`).join('')}
+  $('text').innerHTML=`<span id="no">${S.set==='r'?'類題':'テキストの問題'} ${q.no}</span>`+rb(q.text);
+  $('opts').innerHTML=choices(q).map(v=>`<button data-v="${v}" class="${s.done&&v===a?'hit':s.t.includes(v)&&v!==a?'miss':''}"${s.done||s.t.includes(v)?' disabled':''}><b>${v}</b>${u}</button>`).join('');
+  const last=s.t.at(-1);let h='';
+  if(s.done){
+    h=(last===a?`<h2 class="ok">${s.t.length===1?'○ 正解！':'○ できた！'}</h2>`:`<h2>答えは ${a}${u}</h2>`)+`<p>${rb(note(q))}</p>${q.nth?'':`<p class="sum">${sum(q)}</p>`}`+tree(q);
+  }else{
+    if(last!=null)h=`<h2 class="ng">おしい！ もう一度考えよう</h2><p>${last}${u}：${rb(W.find(w=>w[0]===last)[1])}</p>`;
+    if(s.h)h+=`<h2>ヒント</h2><p>${rb(hint(q))}</p>`+tree(q,true);
+  }
+  $('say').innerHTML=h;
+  $('nav').innerHTML=s.done?btn('next',i+1<qs.length?'次の問題へ':'結果を見る',1)+btn('redo','この問題をやり直す')
+    :(s.h?'':btn('hint','ヒントを見る'))+(s.t.length?btn('show','答えと解説を見る'):'')+btn('next','とばす');
+}
+function result(qs){
+  const ok=qs.filter((q,i)=>st(i).t[0]===answer(q)).length,bad=qs.map((_,i)=>i).filter(i=>(st(i).t.length||st(i).done)&&st(i).t[0]!==answer(qs[i])),rest=qs.map((_,i)=>i).filter(i=>!st(i).t.length&&!st(i).done);
+  $('text').innerHTML=`${SETS[S.set].name}の結果`;
+  $('end').innerHTML=`<p><strong>${ok}</strong> / ${qs.length}問　1回で正解</p>`
+   +(bad.length?`<p>まちがえた問題：${bad.map(i=>i+1).join('、')}</p>`:'')+(rest.length?`<p>まだ答えていない問題：${rest.map(i=>i+1).join('、')}</p>`:'')
+   +(ok===qs.length?'<p>全問正解です。すばらしい！</p>':'')
+   +'<div class="row">'+(rest.length?btn('rest','残りの問題を解く',1):'')+(bad.length?btn('bad','まちがえた問題をもう一度',!rest.length):'')+(S.set==='r'?btn('new','新しい類題を10問作る'):btn('clear','最初からやり直す')+btn('gor','類題に挑戦する'))+'</div>'}
+const go=i=>{S.i[S.set]=i;draw();scrollTo({top:0})};
+function choose(v){const i=S.i[S.set],q=Q()[i];if(!q)return;const s=st(i);if(s.done||s.t.includes(v))return;
+  s.t=[...s.t,v];s.done=v===answer(q);S.ans[id(i)]=s;draw();
+  if(s.done)$('nav').querySelector('button').focus({preventScroll:true});$('say').scrollIntoView({block:'nearest'})}
+const wipe=()=>Q().forEach((_,i)=>delete S.ans[id(i)]);
+const ACT={next:()=>go(S.i[S.set]+1),
+  redo(){delete S.ans[id(S.i[S.set])];draw();scrollTo({top:0})},
+  hint(){const i=S.i[S.set];S.ans[id(i)]={...st(i),h:true};draw()},
+  show(){const i=S.i[S.set];S.ans[id(i)]={...st(i),done:true};draw()},
+  rest(){go(Q().findIndex((_,i)=>!st(i).t.length&&!st(i).done))},
+  bad(){const b=Q().map((_,i)=>i).filter(i=>(st(i).t.length||st(i).done)&&st(i).t[0]!==answer(Q()[i]));b.forEach(i=>delete S.ans[id(i)]);go(b[0])},
+  clear(){wipe();go(0)},new(){wipe();S.r=make();go(0)},gor(){S.set='r';go(S.i.r>=S.r.length?0:S.i.r)}};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.set){S.set=d.set;draw()}else if(d.go)go(+d.go);else if(d.v)choose(+d.v);else ACT[d.act]?.()});
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const b=/^[1-4]$/.test(e.key)&&!$('quiz').hidden&&$('opts').children[e.key-1];if(b&&!b.disabled)b.click()});
+try{load(JSON.parse(localStorage.getItem(KEY)))}catch{}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+const start=d=>{load(d);draw()};
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
