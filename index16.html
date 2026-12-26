@@ -1,242 +1,873 @@
 <!DOCTYPE html>
-<html lang="ja">
-<head>
-<meta charset="utf-8">
+<html lang="ja"><head><meta charset="utf-8">
+<title>場合の数 4択ドリル</title>
+<meta name="claude:search" content="小学生向けの算数「場合の数」4択クイズアプリ。樹形図と順列、旗のぬり分け、図形の数え上げの18問に、シンプルな4つの選択肢から答える。ヒント、まちがい別のアドバイス、全パターンの図解、まちがえた問題だけの復習つき。算数ドリル、問題集、クイズ。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>場合の数ドリル</title>
-<meta name="claude:search" content="小学生向けの算数「場合の数」を選択式で練習する問題アプリ。カードの並べ方などの問題に4択で答え、ヒントと樹形図の解説を見られる。ランダムに作られる類題とまちがい直しもある。黄色い背景に大きな数字カードが並ぶ画面。クイズ、樹形図、順列の練習ドリル。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
 <style>
-:root{color-scheme:light dark;--field:light-dark(#ffcf33,#3d2f04);--bg:light-dark(#fff,#16130b);--ink:light-dark(#1d1a12,#fbf3dc);--soft:light-dark(#635b45,#c9bd9b);--line:light-dark(#d9d0b8,#4d4530);--card:light-dark(#fff,#fff6d8);--red:light-dark(#d4301f,#ff8472);--blue:light-dark(#1b57b8,#8fb8ff);--tint:light-dark(#fff5d1,#292210)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--sun:#ffd93b;--soft:#5a5a60;--line:#1d1d1f;--paper:#fff;--red:#d3233a;--blue:#1f5bc9;--k:#1d1d1f;--ok:#c21c33;--link:#1f5bc9;--hover:#eef4ff;--good:#fff0f2}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#17171a;--ink:#f4f2ec;--sun:#4a3b00;--soft:#b9b7b0;--line:#8b8980;--paper:#26262b;--k:#48484f;--ok:#ff8a97;--link:#8fb6ff;--hover:#2c3444;--good:#3d2329}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#17171a;--ink:#f4f2ec;--sun:#4a3b00;--soft:#b9b7b0;--line:#8b8980;--paper:#26262b;--k:#48484f;--ok:#ff8a97;--link:#8fb6ff;--hover:#2c3444;--good:#3d2329}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.7 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;overflow-x:clip}
-.in{max-width:960px;margin:auto;padding-inline:max(16px,3vw)}
-button{font:inherit;font-weight:700;color:inherit;background:none;border:2px solid var(--ink);border-radius:12px;min-height:46px;padding:6px 18px;cursor:pointer}
-button:focus-visible{outline:4px solid var(--blue);outline-offset:2px}
-button.main{background:var(--ink);color:var(--bg)}
-rt{font-size:.55em;font-weight:500}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.75 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;overflow-x:hidden}
+h1,h2,h3,p{margin:0}h1,h2,h3,b{font-weight:900}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+rt{font-size:.55em}
+.pill{border:2px solid var(--line);background:var(--paper);border-radius:99px;padding:6px 20px;font-weight:700}
+.go{background:var(--blue);border-color:var(--blue);color:#fff}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-<style>
-.field{background:var(--field);padding-block:18px 30px}
-.top{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
-h1{font-size:24px;font-weight:900;line-height:1.2;margin:0}
-#tabs{display:flex;gap:6px;flex-wrap:wrap}
-#tabs button{border-color:transparent;padding:4px 14px;font-size:15px}
-#tabs [aria-pressed=true]{background:var(--ink);color:var(--bg)}
-#strip{display:flex;flex-wrap:wrap;gap:4px;margin:14px 0 0}
-#strip button{width:44px;min-height:44px;padding:0;border:0;border-bottom:4px solid transparent;border-radius:8px 8px 0 0;font-size:15px;line-height:1.1}
-#strip [aria-current]{border-color:var(--ink);font-weight:900}
-#strip i{display:block;font-style:normal;font-size:17px;font-weight:900;height:18px}
-.ok{color:var(--red)}.ng{color:var(--blue)}
-.field .ok{color:light-dark(#b01c0d,#ff9c8c)}
-#hand{display:flex;flex-wrap:wrap;gap:clamp(8px,2vw,18px);justify-content:center;padding:28px 0 26px;perspective:800px}
-.c{background:var(--card);color:#1d1a12;display:grid;place-items:center;width:clamp(56px,15vw,112px);aspect-ratio:5/7;border-radius:14px;font-size:clamp(34px,9vw,68px);font-weight:900;line-height:1;box-shadow:0 5px 0 #0003;animation:deal .35s backwards}
-.c:nth-child(odd){rotate:-3deg}.c:nth-child(even){rotate:2deg}
-.c.w{aspect-ratio:1;border-radius:50%;font-size:clamp(14px,3.8vw,25px);width:clamp(68px,18vw,122px)}
-@keyframes deal{from{translate:0 -30px;opacity:0}}
-#text{font-size:clamp(18px,2.6vw,23px);font-weight:700;line-height:1.85;margin:0 auto;max-width:34em}
-#no{font-size:15px;display:block}
-</style>
-<div class="field"><div class="in">
-  <div class="top"><h1>場合の数ドリル</h1><div id="tabs" role="group" aria-label="問題セット"></div></div>
-  <nav id="strip" aria-label="問題番号"></nav>
-  <div id="hand" aria-hidden="true"></div>
-  <p id="text"></p>
-</div></div>
+</style></head><body>
 
 <style>
-main{padding-block:22px 60px}
-#opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-@media(max-width:600px){#opts{grid-template-columns:repeat(2,minmax(0,1fr))}}
-#opts button{min-height:78px;font-size:18px;border-radius:16px;position:relative;padding:4px}
-#opts b{font-size:34px;font-weight:900;line-height:1.1}
-#opts button:enabled:hover{background:var(--tint)}
-#opts button:disabled{cursor:default;border-color:var(--line);color:var(--soft)}
-#opts .hit{border:4px solid var(--red)!important;color:var(--ink)!important}
-#opts .miss{text-decoration:line-through;text-decoration-thickness:3px}
-.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
-#say h2{font-size:28px;font-weight:900;line-height:1.3;margin:24px 0 4px}
-#say p{margin:4px 0;max-width:40em}
-.sum{font-size:24px;font-weight:900}
-.trees{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:16px}
-.trees section{background:var(--tint);border-radius:14px;padding:12px 14px}
-.trees h3{font-size:15px;margin:0 0 6px}
-.trees svg{display:block;max-width:100%;height:auto}
-.trees text{font:700 15px "Zen Maru Gothic",sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
-.trees path{stroke:var(--soft);stroke-width:1.6;fill:none}
-.trees rect{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
-.trees .off{opacity:.3}
-.trees text.lab{fill:var(--red);text-anchor:start}
-#wrong{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-#end strong{font-size:64px;font-weight:900;line-height:1.1}
+header{padding:16px 16px 12px;padding:16px max(16px,4vw) 12px;display:grid;grid-gap:10px;gap:10px}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between}.top>*{margin-right:20px}.top>:last-child{margin-right:0}
+h1{font-size:26px;line-height:1.2}#score{font-weight:700}
+#nav{display:flex;flex-wrap:wrap;margin:-4px 0}
+#nav div{display:flex;flex-wrap:wrap;align-items:center;margin:4px 20px 4px 0}
+#nav span{font-size:14px;font-weight:700;color:var(--soft);margin-right:4px}
+#nav button{width:36px;border:0;background:none;padding:0;margin-right:2px;display:flex;align-items:center;justify-content:center}
+#nav i{font-style:normal;font-size:14px;font-weight:700;line-height:1;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:2px solid var(--line);border-radius:50%}
+#nav .ok i{background:var(--red);border-color:var(--red);color:#fff}
+#nav .ng i{background:var(--k);border-color:var(--k);color:#fff;border-radius:6px}
+#nav [aria-current] i{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--blue)}
 </style>
-<main class="in">
-  <div id="quiz">
-    <div id="opts"></div>
-    <div id="say" aria-live="polite"></div>
-    <div class="row" id="nav"></div>
-  </div>
-  <div id="end" hidden></div>
+<header>
+<div class="top"><h1>場合の数 4択ドリル</h1><p id="score"></p></div>
+<nav id="nav" aria-label="問題をえらぶ"></nav>
+</header>
+
+<style>
+#quiz{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.q{background:var(--sun);padding:24px 16px;padding:clamp(18px,3vw,40px) max(16px,4vw);display:grid;grid-gap:16px;gap:16px;align-content:start}
+.q small{font-size:15px;font-weight:700}
+#text{font-size:19px;font-size:clamp(18px,2vw,21px);font-weight:700;line-height:1.85}
+#fig{background:var(--paper);border-radius:14px;padding:18px;display:flex;align-items:center;justify-content:center;min-height:190px}
+#fig svg.big{width:100%;max-width:340px;max-height:290px}
+#hint{font-size:16px}
+.a{padding:24px 16px;padding:clamp(18px,3vw,40px) max(16px,4vw);display:grid;grid-gap:18px;gap:18px;align-content:start}
+#flag{display:grid;grid-gap:10px;gap:10px}
+#flag button{display:flex;align-items:center;width:100%;min-height:60px;border:2px solid var(--line);border-radius:12px;background:var(--paper);padding:6px 20px;font-size:26px;font-weight:900;text-align:left;line-height:1.1}
+#flag button:not(:disabled):hover{border-color:var(--link);background:var(--hover)}
+#flag .good{border-color:var(--ok);background:var(--good)}
+#flag .bad{border-style:dashed}
+#flag u{text-decoration:none;font-size:17px;margin-left:4px}
+#flag em{font-style:normal;font-size:16px;margin-left:auto;font-weight:700}#flag .good em{color:var(--ok)}
+#flag button:disabled{cursor:default}#flag .dim{opacity:.45}
+#res h2{font-size:30px;line-height:1.3}#res h2.y{color:var(--ok)}
+.row{display:flex;flex-wrap:wrap;margin-bottom:-10px}.row>*{margin:0 10px 10px 0}
+@media(max-width:699px){#quiz{grid-template-columns:minmax(0,1fr)}#fig{min-height:0}#fig svg.big{max-height:210px}#flag button{min-height:54px}}
+</style>
+<main>
+<section id="quiz">
+<div class="q"><small id="src"></small><p id="text"></p><div id="fig"></div>
+<div><button class="pill" id="hb">ヒントを見る</button><p id="hint" hidden></p></div></div>
+<div class="a"><div id="flag"></div><div id="res" aria-live="polite"></div>
+<div class="row"><button class="pill" id="prev">前の問題</button><button class="pill" id="next">次の問題</button></div></div>
+</section>
+
+<style>
+#why,#end{padding:32px 16px;padding:clamp(24px,4vw,52px) max(16px,4vw);display:grid;grid-gap:18px;gap:18px}
+#why h2,#end h2{font-size:28px;line-height:1.3}
+#calc{font-size:30px;font-size:clamp(24px,4vw,40px);font-weight:900;line-height:1.3}
+#why ol{margin:0;padding-left:1.5em;max-width:44em}
+#gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));grid-gap:22px 28px;gap:22px 28px}
+#gal h3{font-size:16px;border-bottom:2px solid var(--line);margin-bottom:10px}
+#gal div div{display:flex;flex-wrap:wrap}#gal div div>*{margin:0 10px 10px 0}
+.seq{display:flex;align-items:center;border:2px solid var(--line);border-radius:10px;padding:4px 8px;font-size:14px;font-weight:700;background:var(--paper)}
+.seq span+span::before{content:"→";margin:0 5px}
+#end li{margin:4px 0}#big{font-size:64px;font-size:clamp(52px,10vw,96px);font-weight:900;line-height:1}
+#end ul{list-style:none;padding:0;margin:0}#end li button{border:0;background:none;color:var(--link);text-align:left;font-weight:700;padding:4px 0}
+svg text{font-weight:700;font-family:inherit}
+</style>
+<section id="why" hidden><h2>考え方</h2><p id="calc"></p><ol id="steps"></ol><h2 id="gt"></h2><div id="gal"></div></section>
+<section id="end" hidden></section>
 </main>
 
 <script>
+function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
+function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
+function _objectSpread(r) { for (var t = 1; t < arguments.length; t++) { var o = null != arguments[t] ? arguments[t] : {}; t % 2 ? ownKeys(Object(o), !0).forEach(function (t) { _defineProperty(r, t, o[t]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(r, Object.getOwnPropertyDescriptors(o)) : ownKeys(Object(o)).forEach(function (e) { Object.defineProperty(r, e, Object.getOwnPropertyDescriptor(o, e)); }); } return r; }
+function _defineProperty(r, t, o) { return (t = _toPropertyKey(t)) in r ? Object.defineProperty(r, t, { value: o, enumerable: !0, configurable: !0, writable: !0 }) : r[t] = o, r; }
+function _toPropertyKey(r) { var o = _toPrimitive(r, "string"); return "symbol" == _typeof(o) ? o : o + ""; }
+function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof t || !t) return t; for (var i, o, r = _toPrimitive.call, n = "undefined" != typeof Symbol && null != (i = t[Symbol.toPrimitive]), f = n ? 1 : 2; f--;) if ((n || "function" == typeof (i = "string" === e == !f ? t.valueOf : t.toString)) && ("object" != _typeof(o = n ? r.call(i, t, e || "default") : r.call(i, t)) && "function" != typeof o || !o)) return o; throw new TypeError(n ? "@@toPrimitive must return a primitive value." : "Cannot convert object to primitive value"); }
+function _slicedToArray(e, i) { return _iterableToArrayLimit(e, i) || _unsupportedIterableToArray(e, i) || _nonIterableRest(); }
+function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == t || t === ("undefined" != typeof Symbol && [][Symbol.iterator]) || t === []["@@iterator"])) return r; if (null != t) { var e, n, i, a, o = [], u = !0, f = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; u = !1; } else for (; !(u = (e = i.call(t)).done) && (o.push(e.value), o.length !== l); u = !0); } catch (r) { f = !0, n = r; } finally { try { if (!u && null != (a = t.return) && (a = a.call(t), Object(a) !== a)) return; } finally { if (f) throw n; } } return o; } }
+function _callSpread(a, e, l) { return a.apply(e, l); }
+function _toConsumableArray(t) { var m = _iterableToArray(t); return m === t ? _arrayLikeToArray(t) : m || _unsupportedIterableToArray(t) || _nonIterableSpread(); }
+function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(t, e) { if (t) { if ("string" == typeof t) return _arrayLikeToArray(t, e); var o = {}.toString.call(t).slice(8, -1); return "Object" === o && t.constructor && (o = t.constructor.name), "Map" === o || "Set" === o ? Array.from(t) : "Arguments" === o || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(o) ? _arrayLikeToArray(t, e) : void 0; } }
+function _iterableToArray(r) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { for (var t, o = [], a = e.call(r); !(t = a.next()).done;) o.push(t.value); return o; } }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 {
-const $=i=>document.getElementById(i);
-const rb=s=>s.replace(/\{(.+?)\|(.+?)\}/g,'<ruby>$1<rt>$2</rt></ruby>');
-const M='{枚|まい}',N='{並|なら}べ';
-// items: 使えるもの（同じものは重ねて書く） len: 並べる数 no: 元の問題番号
-const num=(no,items,len,x={})=>({no,items:[...items],len,k:'num',text:items.length===len
-  ?`この${len}${M}のカードを${N}てできる${len}けたの整数は、全部で何通りありますか。`
-  :`この${items.length}${M}のカードのうちの${len}${M}を${N}て、${len}けたの整数を作ります。全部で何通りできますか。`,...x});
-const word=(no,items,len,text,x={})=>({no,items,len,k:'word',text,...x});
-const SETS={
- a:{name:'学び直し1',qs:[
-  num('1 ①','257',3),
-  word('1 ②',['グー','グー','チョキ','パー'],4,'じゃんけんをして、グーを2回、チョキを1回、パーを1回出します。手を出す{順番|じゅんばん}は、全部で何通りありますか。'),
-  word('1 ③',['マグロ','ウニ','イクラ','エビ'],3,'4{種類|しゅるい}の{寿司|すし}が1{貫|かん}ずつあります。このうち3{貫|かん}を{選|えら}んで食べます。食べ方の{順番|じゅんばん}は、全部で何通りありますか。'),
-  num('2 ①','4679',2),num('2 ②','0679',2),num('2 ③','4677',2),
-  word('3',['わたぬき','くさか','ほずみ'],3,`わたぬきさん、くさかさん、ほずみさんの3人が、横1列に${N.replace('べ','び')}ます。${N.replace('べ','び')}方は全部で何通りですか。`)]},
- b:{name:'学び直し3',qs:[
-  num('1','246',3),num('2','048',3),num('3','266',3),num('4 ①','369',3),
-  num('4 ②','369',3,{f:'even',text:`この3${M}のカードを${N}て、3けたの整数を作ります。できる整数のうち、{偶数|ぐうすう}は何通りありますか。`,
-   mis:[[6,'{偶数|ぐうすう}ではない数もふくめた、すべての整数の数です。'],[4,'{奇数|きすう}がまざっています。一の位の数字をたしかめましょう。'],[1,'一の位を決めても、残りの2けたの{並|なら}べ方は1通りとはかぎりません。']],
-   hint:'{偶数|ぐうすう}になるのは、一の位が{偶数|ぐうすう}のときだけ。3、6、9のうち、一の位に置けるのはどれでしょう。',
-   note:'一の位に置けるのは6だけ。残りの3と9を百の位と十の位に{並|なら}べて、396と936の2通りです。'}),
-  word('5',['赤','青','黄'],3,`赤、青、黄の3色のおはじきが1{個|こ}ずつあります。この3{個|こ}を、たて1列に${N}ます。${N}方は全部で何通りありますか。`),
-  num('6','0246',4),
-  num('7 ①','02448',2,{nth:6,text:`この5${M}のカードのうちの2${M}を${N}て、2けたの整数を作ります。小さい方から6番目の数はいくつですか。`,
-   mis:[[40,'40は小さい方から4番目です。'],[42,'42は小さい方から5番目です。'],[48,'48は7番目です。4のカードは2{枚|まい}あるので、44も作れます。']],
-   hint:'十の位が小さいものから順に書き出しましょう。4のカードは2{枚|まい}あります。',
-   note:'小さい順に書くと、20、24、28、40、42、44、…。6番目は44です。'}),
-  num('7 ②','02448',2),num('8','44778',3),
-  num('9','00033333'.slice(0,7),4,{show:['0','3'],text:'数字の0と3だけを使って、4けたの整数を作ります。同じ数字は何回使ってもかまいません。全部で何通りの数が作れますか。',
-   mis:[[16,'先頭が0の数も数えています。0333などは4けたの整数ではありません。'],[7,'3333を数えわすれたのかもしれません。'],[4,'数えもれがあります。百、十、一の位には、それぞれ0と3のどちらも置けます。']],
-   hint:'千の位に0は置けません。残りの3つの位は、どれも「0か3か」の2通りです。',
-   note:'千の位は3で決まり。百、十、一の位はそれぞれ0か3の2通りなので、2×2×2＝8通りです。3333も数に入れています。'})]},
- r:{name:'類題',qs:[]}};
-
-// ---- 数え上げ ----
-const uniq=a=>[...new Set(a)];
-const list=(items,len,zero)=>{const out=[];const go=(p,rest)=>{if(p.length===len)return out.push(p);
-  for(const v of uniq(rest)){if(!p.length&&v==='0'&&!zero)continue;const r=[...rest];r.splice(r.indexOf(v),1);go([...p,v],r)}};go([],items);return out};
-const good=(q,p)=>q.f!=='even'||+p.at(-1)%2===0;
-const all=q=>list(q.items,q.len);
-const answer=q=>q.nth?+all(q).map(p=>p.join('')).sort((a,b)=>a-b)[q.nth-1]:all(q).filter(p=>good(q,p)).length;
-function wrongs(q){
-  if(q.mis)return q.mis;
-  const a=answer(q),L=all(q),u=uniq(q.items),dup=u.length<q.items.length,out=[],roots=uniq(L.map(p=>p[0])).length;
-  const add=(n,t)=>{if(n>1&&n!==a&&n<=a*5&&out.length<3&&!out.some(o=>o[0]===n))out.push([n,t])};
-  const num=q.k==='num';
-  if(u.includes('0'))add(list(q.items,q.len,true).length,'先頭に0を置いた数も数えています。0から始まると、'+q.len+'けたの整数になりません。');
-  if(dup){let i=0;const s=q.items.map(v=>v+'#'+i++);
-    add(list(s,q.len).filter(p=>p[0][0]!=='0').length,`同じ${num?'数字のカード':'グー'}を別のものとして数えたため、同じ${num?'整数':'{順番|じゅんばん}'}が重なっています。`);
-    add(L.filter(p=>uniq(p).length===q.len).length,'同じ数字を2{枚|まい}使う場合を数えわすれています。')}
-  add(uniq(L.map(p=>[...p].sort().join())).length,`${num?'カード':'もの'}の組み合わせだけを数えています。{並|なら}べる{順番|じゅんばん}がちがえば、別の1通りです。`);
-  add(roots,'先頭の決め方だけを数えています。その後ろに続くものも{調|しら}べましょう。');
-  if(!dup)add(L.length&&roots*u.length**(q.len-1),'同じものを何度も使って数えています。1つずつしかありません。');
-  for(const d of[-2,2,-1,3,4])add(a+d,d<0?'数えもれがあります。先頭を1つ決めて、順番に書き出してみましょう。':'同じものを2回数えているようです。先頭を1つ決めて、順番に書き出してみましょう。');
-  return out}
-const choices=q=>[answer(q),...wrongs(q).map(w=>w[0])].sort((a,b)=>a-b);
-
-// ---- 類題づくり ----
-const rnd=n=>Math.floor(Math.random()*n);
-function pick(n,pool='123456789'){const p=[...pool],o=[];while(o.length<n)o.push(p.splice(rnd(p.length),1)[0]);return o}
-function make(){
-  const cards=(a,len)=>num('',a.sort().join(''),len);
-  const T=[()=>cards(pick(3),3),()=>cards(['0',...pick(2)],3),()=>{const[a,b]=pick(2);return cards([a,a,b],3)},
-   ()=>cards(pick(4),2),()=>cards(['0',...pick(3)],2),()=>{const p=pick(3);return cards([...p,p[0]],2)},
-   ()=>cards(pick(4),3),()=>cards(['0',...pick(3)],4),()=>{const p=pick(3);return cards(['0',...p,p[0]],2)},
-   ()=>{const p=pick(3);return cards([...p,p[0],p[1]],3)}];
-  return T.map(f=>({...f(),s:Math.random()})).sort((a,b)=>a.s-b.s).map((q,i)=>({...q,no:String(i+1)}))}
-
-// ---- 樹形図 ----
-function tree(q,part){
-  const L=all(q),order=q.nth?L.map(p=>+p.join('')).sort((a,b)=>a-b):[];
-  const roots=uniq(q.items),shown=roots.filter(r=>r!=='0');
-  return '<div class="trees">'+roots.map(r=>{
-    if(r==='0')return'<section><h3>0から始まる</h3>先頭に0は置けないので、0通り</section>';
-    const rows=L.filter(p=>p[0]===r),n=rows.filter(p=>good(q,p)).length;
-    if(part&&r!==shown[0])return`<section><h3>${r}から始まる</h3>続きを自分で書いてみましょう</section>`;
-    const big=q.k==='word',W=big?28:26,X=big?48:42,H=32,pos={};let s='',lines='';
-    rows.forEach((p,i)=>p.forEach((_,d)=>{const key=p.slice(0,d+1).join();(pos[key]??={d,v:p[d],ys:[],ok:false,up:p.slice(0,d).join()}).ys.push(i);if(good(q,p))pos[key].ok=true}));
-    for(const o of Object.values(pos)){o.x=16+o.d*X;o.y=(o.ys[0]+o.ys.at(-1))/2*H+16;const c=o.ok?'':' class="off"';
-      if(o.d){const u=pos[o.up];lines+=`<path${c} d="M${u.x+W/2} ${u.y}L${o.x-W/2} ${o.y}"/>`}
-      s+=`<g${c}><rect x="${o.x-W/2}" y="${o.y-13}" width="${W}" height="26" rx="${big?13:5}"/><text x="${o.x}" y="${o.y+1}">${o.v[0]}</text></g>`}
-    if(!big)rows.forEach((p,i)=>{const v=p.join(''),k=q.nth?order.indexOf(+v)+1:0;if(good(q,p)&&(!q.nth||k<=q.nth))s+=`<text class="lab" x="${q.len*X-2}" y="${i*H+17}">${q.nth?k+'番目':v}</text>`});
-    const w=q.len*X+(big?0:52);
-    return`<section><h3>${r}から始まる${part||q.nth?'':`：${n}通り`}</h3><svg width="${w}" height="${rows.length*H}" viewBox="0 0 ${w} ${rows.length*H}" role="img" aria-label="${rows.filter(p=>good(q,p)).map(p=>p.join(big?'・':'')).join('、')}">${lines+s}</svg></section>`}).join('')+'</div>'}
-function sum(q){
-  if(q.nth)return'';
-  const c=uniq(q.items).filter(r=>r!=='0').map(r=>all(q).filter(p=>p[0]===r&&good(q,p)).length).filter(n=>n);
-  return c.length<2?`${answer(q)}通り`:(uniq(c).length===1?`${c[0]}×${c.length}`:c.join('＋'))+`＝${answer(q)}通り`}
-const hint=q=>q.hint||(q.items.includes('0')?'0は先頭に置けません。':'')+(uniq(q.items).length<q.items.length?`同じ${q.k==='num'?'数字':'手'}が2つあっても、{樹形図|じゅけいず}の枝は1本にまとめます。`:'')+'先頭を1つ決めて、その続きをすべて書き出しましょう。';
-const note=q=>q.note||(q.items.includes('0')?'先頭に0は置けません。':'')+(uniq(q.items).length<q.items.length?'同じものは区別しないので、枝を1本にまとめて数えます。':'')+'先頭になるものごとに分けて数え、最後に合計します。';
-
-// ---- 画面 ----
-const KEY='baainokazu-1';
-let S={set:'a',i:{a:0,b:0,r:0},ans:{},r:make()};
-const load=d=>{if(d&&d.i&&d.ans&&SETS[d.set]&&d.r?.length)S=d};
-const Q=()=>S.set==='r'?S.r:SETS[S.set].qs;
-const id=i=>S.set+i;
-const st=i=>S.ans[id(i)]||{t:[],done:false,h:false};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
-const mark=i=>{const s=st(i);return s.t.length||s.done?(s.t[0]===answer(Q()[i])?'<i class="ok" title="1回で正解">○</i>':'<i title="まちがえた">×</i>'):'<i></i>'};
-const btn=(act,label,main)=>`<button data-act="${act}"${main?' class="main"':''}>${label}</button>`;
-function draw(){
-  save();
-  const qs=Q(),i=S.i[S.set],end=i>=qs.length;
-  $('tabs').innerHTML=Object.entries(SETS).map(([k,s])=>`<button data-set="${k}" aria-pressed="${k===S.set}">${s.name}</button>`).join('');
-  $('strip').innerHTML=qs.map((q,j)=>`<button data-go="${j}"${j===i?' aria-current="true"':''} aria-label="${j+1}問目">${j+1}${mark(j)}</button>`).join('')+`<button data-go="${qs.length}"${end?' aria-current="true"':''}>結果<i></i></button>`;
-  $('quiz').hidden=end;$('end').hidden=!end;$('hand').hidden=end;
-  if(end)return result(qs);
-  const q=qs[i],s=st(i),a=answer(q),u=q.nth?'':'通り',W=wrongs(q);
-  const hk=id(i)+q.items;
-  if($('hand').dataset.k!==hk){$('hand').dataset.k=hk;$('hand').innerHTML=(q.show||q.items).map((v,n)=>`<span class="c${q.k==='word'?' w':''}" style="animation-delay:${n*60}ms">${v}</span>`).join('')}
-  $('text').innerHTML=`<span id="no">${S.set==='r'?'類題':'テキストの問題'} ${q.no}</span>`+rb(q.text);
-  $('opts').innerHTML=choices(q).map(v=>`<button data-v="${v}" class="${s.done&&v===a?'hit':s.t.includes(v)&&v!==a?'miss':''}"${s.done||s.t.includes(v)?' disabled':''}><b>${v}</b>${u}</button>`).join('');
-  const last=s.t.at(-1);let h='';
-  if(s.done){
-    h=(last===a?`<h2 class="ok">${s.t.length===1?'○ 正解！':'○ できた！'}</h2>`:`<h2>答えは ${a}${u}</h2>`)+`<p>${rb(note(q))}</p>${q.nth?'':`<p class="sum">${sum(q)}</p>`}`+tree(q);
-  }else{
-    if(last!=null)h=`<h2 class="ng">おしい！ もう一度考えよう</h2><p>${last}${u}：${rb(W.find(w=>w[0]===last)[1])}</p>`;
-    if(s.h)h+=`<h2>ヒント</h2><p>${rb(hint(q))}</p>`+tree(q,true);
+  var _window$claude, _hot$snapshot;
+  var $ = function $(i) {
+      return document.getElementById(i);
+    },
+    rb = function rb(s) {
+      return s.replace(/\{(.+?)\|(.+?)\}/g, '<ruby>$1<rt>$2</rt></ruby>');
+    };
+  var C = {
+    赤: ['#d3233a', '#fff'],
+    青: ['#1f5bc9', '#fff'],
+    黄: ['#ffd02e', '#1d1d1f'],
+    黒: ['#1d1d1f', '#fff'],
+    緑: ['#2b8a4b', '#fff']
+  };
+  var L = 'stroke="var(--line)"',
+    svg = function svg(w, h, b, px) {
+      return "<svg ".concat(px ? "width=\"".concat(px, "\" height=\"").concat(Math.round(px * (h + 4) / (w + 4)), "\"") : 'class="big"', " viewBox=\"-2 -2 ").concat(w + 4, " ").concat(h + 4, "\" aria-hidden=\"true\">").concat(b, "</svg>");
+    };
+  var rc = function rc(x, y, w, h) {
+    return ["".concat(x, ",").concat(y, " ").concat(x + w, ",").concat(y, " ").concat(x + w, ",").concat(y + h, " ").concat(x, ",").concat(y + h), x + w / 2, y + h / 2];
+  };
+  // ぬり分けの図: 領域(多角形, 文字の位置)
+  var SH = {
+    h3: {
+      w: 90,
+      h: 60,
+      r: [0, 1, 2].map(function (i) {
+        return rc(0, i * 20, 90, 20);
+      })
+    },
+    v4: {
+      w: 90,
+      h: 36,
+      r: [rc(0, 0, 15, 36), rc(15, 0, 32, 36), rc(47, 0, 32, 36), rc(79, 0, 11, 36)]
+    },
+    f4: {
+      w: 66,
+      h: 57,
+      r: [rc(0, 0, 20.5, 57), rc(20.5, 0, 20.5, 57), ['41,0 66,0 41,49', 48, 14], ['66,0 66,57 41,57 41,49', 58, 43]]
+    },
+    b4: {
+      w: 60,
+      h: 44,
+      r: [0, 1, 2, 3].map(function (i) {
+        return rc(0, i * 11, 60, 11);
+      })
+    }
+  };
+  var paint = function paint(k, cs, px, lab) {
+    var s = SH[k],
+      pole = k == 'h3' || k == 'v4';
+    return svg(s.w + (pole ? 6 : 0), s.h + (pole ? 12 : 0), (pole ? "<path d=\"M2 0V".concat(s.h + 12, "\" stroke=\"var(--line)\" stroke-width=\"2\"/><circle cx=\"2\" cy=\"0\" r=\"2\" fill=\"var(--line)\"/><g transform=\"translate(5)\">") : '<g>') + s.r.map(function (r, i) {
+      var c = cs && C[cs[i]],
+        t = c ? cs[i] : lab ? lab[i] : '';
+      return "<polygon points=\"".concat(r[0], "\" fill=\"").concat(c ? c[0] : 'none', "\" ").concat(L, " stroke-width=\".8\"/><text x=\"").concat(r[1], "\" y=\"").concat(r[2], "\" dy=\".36em\" text-anchor=\"middle\" font-size=\"8\" fill=\"").concat(c ? c[1] : 'var(--ink)', "\">").concat(t, "</text>");
+    }).join('') + '</g>', px);
+  };
+  // マス目
+  var cells = function cells(cs, hi, px) {
+    var W = _callSpread(Math.max, Math, _toConsumableArray(cs.map(function (c) {
+        return c[0];
+      }))) + 1,
+      H = _callSpread(Math.max, Math, _toConsumableArray(cs.map(function (c) {
+        return c[1];
+      }))) + 1;
+    return svg(W * 20, H * 20, cs.map(function (_ref) {
+      var _ref2 = _slicedToArray(_ref, 2),
+        x = _ref2[0],
+        y = _ref2[1];
+      return "<rect x=\"".concat(x * 20, "\" y=\"").concat(y * 20, "\" width=\"20\" height=\"20\" fill=\"none\" ").concat(L, " stroke-width=\"").concat(px ? 1.4 : .8, "\"/>");
+    }).join('') + (hi ? "<rect x=\"".concat(hi[0] * 20, "\" y=\"").concat(hi[1] * 20, "\" width=\"").concat(hi[2] * 20, "\" height=\"").concat(hi[3] * 20, "\" fill=\"#d3233a\" fill-opacity=\".55\" stroke=\"#d3233a\" stroke-width=\"3\"/>") : ''), px);
+  };
+  var G34 = [],
+    ST = [];
+  for (var y = 0; y < 3; y++) for (var x = 0; x < 4; x++) G34.push([x, y]);
+  for (var _y = 0; _y < 4; _y++) for (var _x = 0; _x <= _y; _x++) ST.push([_x, _y]);
+  var place = function place(cs, w, h) {
+    var has = function has(x, y) {
+        return cs.some(function (c) {
+          return c[0] == x && c[1] == y;
+        });
+      },
+      o = [];
+    for (var _y2 = 0; _y2 < 4; _y2++) for (var _x2 = 0; _x2 < 4; _x2++) {
+      var k = 1;
+      for (var i = 0; i < w; i++) for (var j = 0; j < h; j++) k &= has(_x2 + i, _y2 + j);
+      if (k) o.push([_x2, _y2, w, h]);
+    }
+    return o;
+  };
+  var dots = function dots(p, px) {
+    var b = '';
+    if (p) {
+      var _p = _slicedToArray(p, 2),
+        a = _p[0],
+        c = _p[1];
+      b = "<polygon points=\"".concat([[c, 0], [a + c, c], [a, a + c], [0, a]].map(function (q) {
+        return q.map(function (v) {
+          return v * 20 + 5;
+        });
+      }).join(' '), "\" fill=\"#d3233a\" fill-opacity=\".4\" stroke=\"#d3233a\" stroke-width=\"2\"/>");
+    }
+    for (var _y3 = 0; _y3 < 4; _y3++) for (var _x3 = 0; _x3 < 5; _x3++) b += "<circle cx=\"".concat(_x3 * 20 + 5, "\" cy=\"").concat(_y3 * 20 + 5, "\" r=\"2.6\" fill=\"var(--ink)\"/>");
+    return svg(90, 70, b, px);
+  };
+  var poly = function poly(p, f) {
+    return "<polygon points=\"".concat(p, "\" fill=\"").concat(f, "\" ").concat(L, " stroke-width=\"1\"/>");
+  };
+  var triFig = svg(150, 44, poly('0,2 40,2 40,42 0,42', '#1f5bc9') + poly('55,2 95,2 55,42', '#d3233a') + poly('110,2 150,2 110,42', '#d3233a'));
+  var triT = function triT(s, d) {
+    var x = s ? 0 : 40,
+      t = s ? 40 : 0;
+    return svg(80, 40, poly("".concat(x, ",0 ").concat(x + 40, ",0 ").concat(x + 40, ",40 ").concat(x, ",40"), '#1f5bc9') + (d ? poly("".concat(t, ",0 ").concat(t + 40, ",0 ").concat(t, ",40"), '#d3233a') + poly("".concat(t + 40, ",0 ").concat(t + 40, ",40 ").concat(t, ",40"), '#d3233a') : poly("".concat(t, ",0 ").concat(t + 40, ",40 ").concat(t, ",40"), '#d3233a') + poly("".concat(t, ",0 ").concat(t + 40, ",0 ").concat(t + 40, ",40"), '#d3233a')), 100);
+  };
+  var R = function R(x, y, w, h, f) {
+    return "<rect x=\"".concat(x * 20, "\" y=\"").concat(y * 20, "\" width=\"").concat(w * 20, "\" height=\"").concat(h * 20, "\" fill=\"").concat(f, "\" ").concat(L, "/>");
+  };
+  var sqFig = svg(145, 66, R(0, 0, 2, 2, '#1f5bc9') + R(2.5, 0, 1, 3, '#d3233a') + R(4, 0, 1, 1, '#ffd02e') + R(5.5, 0, 1, 1, '#ffd02e'));
+  var tile = function tile(v, e, k) {
+    // v:長方形がたて e:左・上に置く k:大きい正方形が上・左
+    var o = e ? 1 : 0,
+      b = k ? 0 : 1,
+      s = k ? 2 : 0,
+      f = v ? function (x, y, w, h, c) {
+        return R(x, y, w, h, c);
+      } : function (x, y, w, h, c) {
+        return R(y, x, h, w, c);
+      };
+    return svg(60, 60, f(e ? 0 : 2, 0, 1, 3, '#d3233a') + f(o, b, 2, 2, '#1f5bc9') + f(o, s, 1, 1, '#ffd02e') + f(o + 1, s, 1, 1, '#ffd02e'), 70);
+  };
+  // 絵
+  var ico = {
+    観覧車: "<path d=\"M24 24L12 46M24 24L36 46\" ".concat(L, " stroke-width=\"3\"/><circle cx=\"24\" cy=\"22\" r=\"17\" fill=\"none\" stroke=\"#1f5bc9\" stroke-width=\"3\"/><path d=\"M24 5V39M7 22H41M12 10L36 34M36 10L12 34\" stroke=\"#1f5bc9\"/>") + [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) {
+      return "<circle cx=\"".concat(24 + 17 * Math.cos(i * .7854), "\" cy=\"").concat(22 + 17 * Math.sin(i * .7854), "\" r=\"4\" fill=\"").concat(['#d3233a', '#ffd02e'][i % 2], "\"/>");
+    }).join(''),
+    コースター: "<path d=\"M1 40C12 40 12 10 22 10S32 38 47 30\" fill=\"none\" stroke=\"#d3233a\" stroke-width=\"4\"/><path d=\"M8 38V46M16 20V46M24 12V46M32 28V46M41 34V46\" ".concat(L, " stroke-width=\"1.6\"/><rect x=\"15\" y=\"1\" width=\"13\" height=\"8\" rx=\"3\" fill=\"#1f5bc9\"/>"),
+    ゴーカート: "<path d=\"M4 34L12 24H26L32 30H45V37H4Z\" fill=\"#ffd02e\" ".concat(L, "/><circle cx=\"20\" cy=\"14\" r=\"6\" fill=\"#d3233a\"/><path d=\"M15 21H25V27H15Z\" fill=\"#1f5bc9\"/><circle cx=\"13\" cy=\"38\" r=\"6\" fill=\"var(--ink)\"/><circle cx=\"37\" cy=\"38\" r=\"6\" fill=\"var(--ink)\"/>")
+  };
+  var runner = function runner(c) {
+    return "<circle cx=\"28\" cy=\"8\" r=\"6\" fill=\"#e8b48c\"/><path d=\"M26 16L21 30L31 36L27 46M21 30L13 38L5 36M25 18L35 25L41 20M24 18L14 20L11 27\" fill=\"none\" stroke=\"#e8b48c\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M21 15H31L27 31H18Z\" fill=\"".concat(c, "\"/><path d=\"M22 7Q28-1 34 6\" stroke=\"").concat(c, "\" stroke-width=\"4\" fill=\"none\"/>");
+  };
+  ['あきら', 'いちか', 'うらら'].forEach(function (n, i) {
+    return ico[n] = runner(['#d3233a', '#1f5bc9', '#d99a00'][i]);
+  });
+  var su = function su(c, x) {
+    return "<rect x=\"5\" y=\"24\" width=\"38\" height=\"15\" rx=\"7\" fill=\"#fbf8ee\" ".concat(L, "/><path d=\"M2 26Q4 12 24 12T46 26Q36 22 24 22T2 26Z\" fill=\"").concat(c, "\" ").concat(L, "/>").concat(x || '');
+  };
+  ico.サーモン = su('#ff8a4c', '<path d="M14 15L12 21M24 13V20M34 15L36 21" stroke="#fff" stroke-width="2"/>');
+  ico.マグロ = su('#c21f3a');
+  ico.エビ = su('#ffb199', '<path d="M12 15L10 22M20 13L19 21M29 13L30 21" stroke="#d3233a" stroke-width="3"/>');
+  ico.イカ = su('#fff');
+  ico.タコ = su('#e9c4cf', '<path d="M6 21Q24 11 42 21" fill="none" stroke="#a1254f" stroke-width="3"/>');
+  var pics = function pics(ns) {
+    return "<div style=\"display:flex;flex-wrap:wrap;justify-content:center\">".concat(ns.map(function (n) {
+      return "<div style=\"margin:7px 10px;text-align:center;font-size:15px;font-weight:700\">".concat(svg(48, 48, ico[n], 78), "<br>").concat(n, "</div>");
+    }).join(''), "</div>");
+  };
+  // 数え上げ
+  var flat = function flat(a) {
+    var _ref3;
+    return (_ref3 = []).concat.apply(_ref3, _toConsumableArray(a));
+  };
+  var _perm = function perm(a, k) {
+    return k ? flat(a.map(function (x) {
+      return _perm(a.filter(function (y) {
+        return y != x;
+      }), k - 1).map(function (p) {
+        return [x].concat(_toConsumableArray(p));
+      });
+    })) : [[]];
+  };
+  var seq = function seq(p) {
+    return "<div class=\"seq\">".concat(p.map(function (x) {
+      return "<span>".concat(x, "</span>");
+    }).join(''), "</div>");
+  };
+  var by = function by(a, f, h) {
+    var m = new Map();
+    a.forEach(function (p) {
+      var k = f(p);
+      m.has(k) || m.set(k, []);
+      m.get(k).push(h(p));
+    });
+    return _toConsumableArray(m).map(function (_ref4) {
+      var _ref5 = _slicedToArray(_ref4, 2),
+        t = _ref5[0],
+        i = _ref5[1];
+      return {
+        t: "".concat(t, "（").concat(i.length, "）"),
+        i: i
+      };
+    });
+  };
+  var board = function board(cs) {
+    var o = [],
+      _f = function f(p) {
+        if (p.length == 4) {
+          if (new Set(p).size == 3) o.push(p);
+        } else cs.forEach(function (c) {
+          return c != p[p.length - 1] && _f([].concat(_toConsumableArray(p), [c]));
+        });
+      };
+    _f([]);
+    return o;
+  };
+  var dup = function dup(p) {
+    return p.find(function (c, i) {
+      return p.indexOf(c) != i;
+    });
+  };
+  var RY = ['赤', '緑', '黄'],
+    R4 = ['赤', '緑', '黄', '青'],
+    T4 = [['赤', '緑', '黄'], ['赤', '緑', '青'], ['赤', '黄', '青'], ['緑', '黄', '青']];
+  var f4 = [];
+  for (var _i = 0, _arr = ['赤', '青', '黄']; _i < _arr.length; _i++) {
+    var a = _arr[_i];
+    for (var _i2 = 0, _arr2 = ['赤', '青', '黄']; _i2 < _arr2.length; _i2++) {
+      var b = _arr2[_i2];
+      for (var _i3 = 0, _arr3 = ['赤', '青', '黄']; _i3 < _arr3.length; _i3++) {
+        var c = _arr3[_i3];
+        for (var _i4 = 0, _arr4 = ['赤', '青', '黄']; _i4 < _arr4.length; _i4++) {
+          var d = _arr4[_i4];
+          if (a != b && b != c && b != d && c != d) f4.push([a, b, c, d]);
+        }
+      }
+    }
   }
-  $('say').innerHTML=h;
-  $('nav').innerHTML=s.done?btn('next',i+1<qs.length?'次の問題へ':'結果を見る',1)+btn('redo','この問題をやり直す')
-    :(s.h?'':btn('hint','ヒントを見る'))+(s.t.length?btn('show','答えと解説を見る'):'')+btn('next','とばす');
+  var rides = ['観覧車', 'コースター', 'ゴーカート'],
+    run = ['あきら', 'いちか', 'うらら'],
+    sushi = ['サーモン', 'マグロ', 'エビ', 'イカ', 'タコ'],
+    K4 = ['赤', '青', '黄', '黒'];
+  var bFig = function bFig() {
+    return paint('b4', null, 0, ['①', '②', '③', '④']);
+  };
+  var sz = function sz(cs, l) {
+    return l.map(function (_ref6) {
+      var _ref7 = _slicedToArray(_ref6, 2),
+        w = _ref7[0],
+        h = _ref7[1];
+      var p = place(cs, w, h);
+      return {
+        t: "たて".concat(h, "cm・横").concat(w, "cm（").concat(p.length, "）"),
+        i: p.map(function (q) {
+          return cells(cs, q, 58);
+        })
+      };
+    });
+  };
+  var szn = function szn(cs, l) {
+    return sz(cs, l).map(function (g) {
+      return _objectSpread(_objectSpread({}, g), {}, {
+        t: g.t.replace(/cm/g, 'マス')
+      });
+    });
+  };
+
+  // c: [正解, まちがい3つ [数, アドバイス]]
+  var Q = [{
+    p: 57,
+    n: '10',
+    t: '遊園地で、観覧車・ジェットコースター・ゴーカートの3{種類|しゅるい}に1回ずつ乗ります。乗る{順番|じゅんばん}は全部で何通りありますか。',
+    f: function f() {
+      return pics(rides);
+    },
+    u: '通り',
+    c: [6, [3, '1番目に何に乗るかだけを数えています。2番目、3番目も考えましょう。'], [9, '2つ分を3×3とすると、同じ乗り物に2回乗る場合が入ってしまいます。'], [12, '同じ順番を2回数えていないか、樹形図でたしかめましょう。']],
+    h: '1番目を観覧車に決めたら、2番目に乗れるのは何種類ですか。',
+    k: '3×2×1＝6通り',
+    s: ['1番目は3種類から選べます。', '2番目は、残りの2種類から選びます。', '3番目は、最後に残った1種類に決まります。'],
+    g: function g() {
+      return by(_perm(rides, 3), function (p) {
+        return p[0] + 'が1番目';
+      }, seq);
+    }
+  }, {
+    p: 57,
+    n: '11',
+    t: 'あきら・いちか・うららの3人がリレーで走ります。走る{順番|じゅんばん}は全部で何通りありますか。',
+    f: function f() {
+      return pics(run);
+    },
+    u: '通り',
+    c: [6, [3, '第1走者の決め方だけを数えています。'], [4, 'あきらが第1走者のとき2通りです。いちか、うららが第1走者のときも同じように調べましょう。'], [9, '同じ人が2回走る場合を入れていませんか。']],
+    h: '第1走者があきらのとき、残りの2人の順番は何通りですか。',
+    k: '3×2×1＝6通り',
+    s: ['第1走者は3人から選べます。', '第2走者は、残りの2人から選びます。', '第3走者は、最後の1人に決まります。'],
+    g: function g() {
+      return by(_perm(run, 3), function (p) {
+        return p[0] + 'が第1走者';
+      }, seq);
+    }
+  }, {
+    p: 57,
+    n: '12',
+    t: 'サーモン・マグロ・エビ・イカ・タコの{寿司|すし}が1{貫|かん}ずつあります。この5貫から2貫を{選|えら}んで{順番|じゅんばん}に食べます。食べる順番は全部で何通りありますか。',
+    f: function f() {
+      return pics(sushi);
+    },
+    u: '通り',
+    c: [20, [10, '「サーモン→マグロ」と「マグロ→サーモン」は、ちがう順番として数えます。'], [25, '1貫ずつしかないので、同じ寿司を2回食べることはできません。'], [9, '5＋4ではありません。1貫目の5通りそれぞれに、2貫目が4通りずつあります。']],
+    h: '1貫目をサーモンにすると、2貫目は何種類から選べますか。',
+    k: '5×4＝20通り',
+    s: ['1貫目は5種類から選べます。', '2貫目は、残りの4種類から選びます。', '2貫で終わりなので、かけ算もここまでです。'],
+    g: function g() {
+      return by(_perm(sushi, 2), function (p) {
+        return p[0] + 'が1貫目';
+      }, seq);
+    }
+  }, {
+    p: 62,
+    n: '1 ①',
+    t: '旗のア・イ・ウの3か所を、赤・青の2色でぬり分けます。線を{境|さかい}にしてとなり合う場所は{異|こと}なる色にします。何通りのぬり方がありますか。',
+    f: function f() {
+      return paint('h3', null, 0, 'アイウ');
+    },
+    u: '通り',
+    c: [2, [1, 'アを赤にした場合だけでなく、青にした場合も考えましょう。'], [4, 'アの色を決めると、イもウも1通りに決まります。'], [8, 'となり合う場所が同じ色になるぬり方も数えています。']],
+    h: 'アを赤にすると、イとウは何色になりますか。',
+    k: '2×1×1＝2通り',
+    s: ['アは赤か青の2通りです。', 'イはアとちがう色なので、1通りに決まります。', 'ウはイとちがう色なので、これも1通りです。アと同じ色になりますが、となり合わないので大丈夫です。'],
+    g: function g() {
+      return [{
+        t: '全部のぬり方（2）',
+        i: [['赤', '青', '赤'], ['青', '赤', '青']].map(function (c) {
+          return paint('h3', c, 92);
+        })
+      }];
+    }
+  }, {
+    p: 62,
+    n: '1 ②',
+    t: '同じ旗のア・イ・ウを、赤・青・黄の3色すべてを使ってぬり分けます。何通りのぬり方がありますか。',
+    f: function f() {
+      return paint('h3', null, 0, 'アイウ');
+    },
+    u: '通り',
+    c: [6, [3, 'アの色の決め方だけを数えています。'], [9, 'アの3通りそれぞれについて、イとウのぬり方が何通りか数え直しましょう。'], [12, '「赤・青・赤」のように、2色しか使わないぬり方も数えています。']],
+    h: '3か所に3色すべてを使うので、どの色も1回ずつです。',
+    k: '3×2×1＝6通り',
+    s: ['アは3色から選べます。', 'イは残りの2色から選びます。', '3色すべてを使うので、ウは最後の1色に決まります。'],
+    g: function g() {
+      return by(_perm(['赤', '青', '黄'], 3), function (p) {
+        return 'アが' + p[0];
+      }, function (c) {
+        return paint('h3', c, 92);
+      });
+    }
+  }, {
+    p: 62,
+    n: '1 ③',
+    t: '同じ旗のア・イ・ウを、赤・青・黄・黒の4色から3色を{選|えら}んでぬり分けます。何通りのぬり方がありますか。',
+    f: function f() {
+      return paint('h3', null, 0, 'アイウ');
+    },
+    u: '通り',
+    c: [24, [4, '3色の選び方だけを数えています。選んだ色をどこにぬるかも考えましょう。'], [6, '3色を1組に決めたときの数です。3色の選び方は1組だけではありません。'], [36, 'アとウが同じ色で、2色しか使わないぬり方も数えています。']],
+    h: 'アから順に、使える色の数を考えましょう。',
+    k: '4×3×2＝24通り',
+    s: ['アは4色から選べます。', 'イは残りの3色、ウは残りの2色から選びます。', '別の考え方：使わない1色の決め方が4通り、選んだ3色のぬり方が6通りなので、4×6＝24通りです。'],
+    g: function g() {
+      return by(_perm(K4, 3), function (p) {
+        return 'アが' + p[0];
+      }, function (c) {
+        return paint('h3', c, 76);
+      });
+    }
+  }, {
+    p: 62,
+    n: '2 ①',
+    t: '1{辺|ぺん}が1cmの正方形12{個|こ}でできた長方形があります。この中に、1辺が2cmの正方形は全部で何個ありますか。',
+    f: function f() {
+      return cells(G34);
+    },
+    u: '個',
+    c: [6, [3, '重なり合う正方形も数えましょう。'], [4, '上の2段と下の2段の両方で、右へ1マスずつずらして数えましょう。'], [12, '1辺が1cmの正方形の数です。']],
+    h: '左上から、右へ1マスずつずらして数えましょう。',
+    k: '3×2＝6個',
+    s: ['横には4マスあるので、2マス分の置き場所は3か所です。', 'たてには3マスあるので、2マス分の置き場所は2か所です。', '3か所×2か所で6個です。'],
+    g: function g() {
+      return sz(G34, [[2, 2]]);
+    }
+  }, {
+    p: 62,
+    n: '2 ②',
+    t: '同じ長方形の中に、正方形は全部で何{個|こ}ありますか。',
+    f: function f() {
+      return cells(G34);
+    },
+    u: '個',
+    c: [20, [12, '1辺が1cmの正方形だけを数えています。'], [14, '1辺が2cmの正方形6個がぬけています。'], [18, '1辺が3cmの正方形2個がぬけています。']],
+    h: '1辺が1cm、2cm、3cmの場合に分けて数えましょう。',
+    k: '12＋6＋2＝20個',
+    s: ['1辺が1cmの正方形は、4×3＝12個です。', '1辺が2cmの正方形は、3×2＝6個です。', '1辺が3cmの正方形は、2×1＝2個です。たてが3cmなので、これより大きい正方形はありません。'],
+    g: function g() {
+      return sz(G34, [[1, 1], [2, 2], [3, 3]]);
+    }
+  }, {
+    p: 62,
+    n: '3',
+    t: '1{辺|ぺん}が1cmの正方形が1{個|こ}、短い辺が1cmの直角二等辺三角形が2個あります。これらを{並|なら}べて、たて1cm、横2cmの長方形を作ります。何通りの並べ方がありますか。できた長方形は回転させません。',
+    f: function f() {
+      return triFig;
+    },
+    u: '通り',
+    c: [4, [2, '正方形の置き場所と、ななめの線の向きの両方を考えましょう。'], [3, '正方形が左のときと右のときで、並べ方の数は同じになります。'], [8, '2つの三角形は同じ形なので、入れかえても同じ並べ方です。']],
+    h: '三角形2個を合わせると、1辺が1cmの正方形になります。',
+    k: '2×2＝4通り',
+    s: ['三角形2個で、1辺が1cmの正方形を作ります。ななめの線の向きは2通りです。', 'もとの正方形の置き場所は、左か右の2通りです。', '2×2で4通りです。'],
+    g: function g() {
+      return [{
+        t: '正方形が左（2）',
+        i: [triT(1, 1), triT(1, 0)]
+      }, {
+        t: '正方形が右（2）',
+        i: [triT(0, 1), triT(0, 0)]
+      }];
+    }
+  }, {
+    p: 64,
+    n: '1',
+    t: '図のような旗の4つの部分を、赤・青・黄・黒の4色すべてを使ってぬり分けます。何通りのぬり方がありますか。',
+    f: function f() {
+      return paint('v4');
+    },
+    u: '通り',
+    c: [24, [10, '4＋3＋2＋1とたしています。それぞれの場合に枝分かれするので、かけ算です。'], [12, '左から2つ分の4×3で止まっています。残りの2か所も考えましょう。'], [16, '同じ色は2回使えないので、4×4にはなりません。']],
+    h: '左はしから順に、使える色が何色残っているか考えましょう。',
+    k: '4×3×2×1＝24通り',
+    s: ['左はしは4色から選べます。', '次は残りの3色、その次は残りの2色から選びます。', '右はしは最後の1色に決まります。部分の大きさがちがっても、数え方は同じです。'],
+    g: function g() {
+      return by(_perm(K4, 4), function (p) {
+        return '左はしが' + p[0];
+      }, function (c) {
+        return paint('v4', c, 92);
+      });
+    }
+  }, {
+    p: 64,
+    n: '2',
+    t: '図の中に、四角形は全部で何{個|こ}ありますか。',
+    f: function f() {
+      return cells(ST);
+    },
+    u: '個',
+    c: [35, [10, 'いちばん小さい四角形だけを数えています。'], [13, '正方形だけを数えています。長方形も四角形です。'], [31, '1×4、4×1、2×3、3×2マスの大きな四角形がぬけています。']],
+    h: '四角形に入る小さい正方形の数で分けて、もれなく数えましょう。',
+    k: '10＋12＋9＋4＝35個',
+    s: ['1マスの四角形は10個です。', '2マスの四角形は、横長6個とたて長6個で12個です。', '1×3、3×1、2×2マスの四角形は3個ずつで9個です。', '1×4、4×1、2×3、3×2マスの四角形は1個ずつで4個です。'],
+    g: function g() {
+      return szn(ST, [[1, 1], [2, 1], [1, 2], [3, 1], [1, 3], [2, 2], [4, 1], [1, 4], [3, 2], [2, 3]]);
+    }
+  }, {
+    p: 64,
+    n: '3',
+    t: '1{辺|ぺん}が2cmの正方形が1{個|こ}、1辺が1cmの正方形が2個、たて3cm・横1cmの長方形が1個あります。これらを{並|なら}べて、1辺が3cmの正方形を作ります。何通りの並べ方がありますか。できた正方形は回転させません。',
+    f: function f() {
+      return sqFig;
+    },
+    u: '通り',
+    c: [8, [2, '長方形の場所を1か所に決めたときの数です。長方形はほかの場所にも置けます。'], [4, '長方形は、たてにも横にも置けます。大きい正方形の位置も考えましょう。'], [16, '小さい正方形2個は同じ形なので、入れかえても同じ並べ方です。']],
+    h: 'まず長方形を置く場所を決めましょう。真ん中に置くと、大きい正方形が入りません。',
+    k: '4×2＝8通り',
+    s: ['長方形は、左・右・上・下のはしの4か所に置けます。', '残りはたて3cm・横2cm（または、たて2cm・横3cm）です。大きい正方形はどちらかのはしに寄せるので2通りです。', 'すき間に小さい正方形2個が入ります。4×2で8通りです。'],
+    g: function g() {
+      return [['左', 1, 1], ['右', 1, 0], ['上', 0, 1], ['下', 0, 0]].map(function (_ref8) {
+        var _ref9 = _slicedToArray(_ref8, 3),
+          n = _ref9[0],
+          v = _ref9[1],
+          e = _ref9[2];
+        return {
+          t: "長方形が".concat(n, "（2）"),
+          i: [tile(v, e, 1), tile(v, e, 0)]
+        };
+      });
+    }
+  }, {
+    p: 65,
+    n: '4',
+    t: '長方形の中の4つの部分を、赤・青・黄の3色を使ってぬり分けます。線を{境|さかい}にしてとなり合う部分は{異|こと}なる色にします。何通りのぬり分け方がありますか。',
+    f: function f() {
+      return paint('f4', null, 0, 'アイウエ');
+    },
+    u: '通り',
+    c: [12, [6, '右の2つの部分は、色を入れかえることができます。'], [18, '左から順に、使える色の数をもう一度数えましょう。'], [24, '右の2つの部分どうしも、となり合っています。同じ色にはできません。']],
+    h: '図のイは、ほかの3つの部分すべてととなり合っています。イから決めましょう。',
+    k: '3×2×2×1＝12通り',
+    s: ['イは3色から選べます。', 'アはイとちがう色なので2通りです。', 'ウもイとちがう色なので2通りです。アとはとなり合わないので、同じ色でもかまいません。', 'エはイともウともちがう色なので、1通りに決まります。'],
+    g: function g() {
+      return by(f4, function (p) {
+        return 'イが' + p[1];
+      }, function (c) {
+        return paint('f4', c, 76);
+      });
+    }
+  }, {
+    p: 65,
+    n: '5',
+    t: '20{個|こ}の点が、上下・左右に同じ{間隔|かんかく}で{並|なら}んでいます。4個の点を{頂点|ちょうてん}とする正方形を作るとき、大きさのちがう正方形は何{種類|しゅるい}できますか。',
+    f: function f() {
+      return dots();
+    },
+    u: '種類',
+    c: [5, [3, 'ななめにかたむいた正方形もあります。'], [4, 'ななめの正方形は、1種類だけではありません。'], [6, 'たてには点が4個しかありません。はみ出す正方形を数えていないかたしかめましょう。']],
+    h: 'まっすぐな正方形のほかに、ななめの正方形もさがしましょう。',
+    k: '3＋2＝5種類',
+    s: ['まっすぐな正方形は、1辺が1、2、3目もりの3種類です。', 'ななめの正方形は、「右へ1・下へ1」と「右へ2・下へ1」進む辺でできる2種類です。', 'これより大きいと、たての4個の点からはみ出します。'],
+    g: function g() {
+      return [{
+        t: 'まっすぐな正方形（3）',
+        i: [[1, 0], [2, 0], [3, 0]].map(function (p) {
+          return dots(p, 96);
+        })
+      }, {
+        t: 'ななめの正方形（2）',
+        i: [[1, 1], [2, 1]].map(function (p) {
+          return dots(p, 96);
+        })
+      }];
+    }
+  }, {
+    p: 65,
+    n: '6 ア',
+    t: '板の①〜④を、赤・緑・黄・青の4色の中から3色を{選|えら}び、となり合う場所が同じ色にならないようにぬり分けます。まず、どの3色を使うかの選び方は何通りありますか。',
+    f: bFig,
+    u: '通り',
+    c: [4, [3, '選ぶ色の数ではなく、選び方の数を答えましょう。'], [6, '4色から2色を選ぶときの数です。'], [24, '色を選ぶ順番まで区別しています。「赤・緑・黄」と「黄・緑・赤」は同じ組です。']],
+    h: '使わない1色を決めると、使う3色が決まります。',
+    k: '使わない色が4通り → 4通り',
+    s: ['4色から3色を選ぶことは、使わない1色を選ぶことと同じです。', '使わない色は、赤・緑・黄・青の4通りです。'],
+    g: function g() {
+      return [{
+        t: '3色の組（4）',
+        i: T4.map(function (p) {
+          return "<div class=\"seq\">".concat(p.join('・'), "</div>");
+        })
+      }];
+    }
+  }, {
+    p: 65,
+    n: '6 イ',
+    t: '赤・緑・黄の3色を使って、板の①〜④をぬり分けます。赤を2か所にぬるとき、ぬり方は何通りありますか。となり合う場所は同じ色にしません。',
+    f: bFig,
+    u: '通り',
+    c: [6, [2, '緑と黄のぬり方だけを数えています。赤の場所も何通りかあります。'], [3, '赤の場所の決め方だけを数えています。残りに緑と黄をぬります。'], [12, '赤をとなり合う場所にぬる場合も数えています。']],
+    h: 'まず、となり合わない2か所を選んで赤をぬりましょう。',
+    k: '3×2＝6通り',
+    s: ['赤をぬる2か所は、①と③、①と④、②と④の3通りです。', '残りの2か所に緑と黄をぬる方法は2通りです。', '3×2で6通りです。'],
+    g: function g() {
+      return by(board(RY).filter(function (p) {
+        return dup(p) == '赤';
+      }), function (p) {
+        return '赤が' + p.map(function (c, i) {
+          return c == '赤' ? '①②③④'[i] : '';
+        }).filter(Boolean).join('と');
+      }, function (c) {
+        return paint('b4', c, 76);
+      });
+    }
+  }, {
+    p: 65,
+    n: '6 ウ',
+    t: '赤・緑・黄の3色をすべて使って、板の①〜④をぬり分けます。ぬり方は全部で何通りありますか。となり合う場所は同じ色にしません。',
+    f: bFig,
+    u: '通り',
+    c: [18, [6, '赤を2か所にぬる場合だけの数です。'], [9, '2か所にぬる色と場所だけを数えています。残りの2色の入れかえも考えましょう。'], [24, '「赤・緑・赤・緑」のように、2色しか使わないぬり方も数えています。']],
+    h: '2か所にぬる色は、赤だけではありません。',
+    k: '6×3＝18通り',
+    s: ['4か所を3色でぬるので、1つの色だけ2か所にぬります。', '赤を2か所にぬる方法は6通りです。', '緑、黄を2か所にぬる場合も6通りずつなので、6×3で18通りです。'],
+    g: function g() {
+      return by(board(RY), function (p) {
+        return dup(p) + 'が2か所';
+      }, function (c) {
+        return paint('b4', c, 64);
+      });
+    }
+  }, {
+    p: 65,
+    n: '6 エ',
+    t: '赤・緑・黄・青の4色の中から3色を{選|えら}んで、板の①〜④をぬり分けます。ぬり方は全部で何通りありますか。となり合う場所は同じ色にしません。',
+    f: bFig,
+    u: '通り',
+    c: [72, [18, '3色を1組に決めたときの数です。3色の選び方も考えましょう。'], [22, '4＋18とたしています。4組それぞれに18通りずつあります。'], [108, '2色だけのぬり方と、4色すべてを使うぬり方も数えています。']],
+    h: '3色の選び方と、1組の3色でのぬり方を組み合わせましょう。',
+    k: '4×18＝72通り',
+    s: ['3色の選び方は4通りです。', 'どの3色でも、ぬり方は18通りずつあります。', '4×18で72通りです。'],
+    g: function g() {
+      return T4.map(function (t) {
+        return {
+          t: t.join('・') + '（18）',
+          i: board(t).map(function (c) {
+            return paint('b4', c, 48);
+          })
+        };
+      });
+    }
+  }];
+  var KEY = 'baai-drill-1',
+    all = Q.map(function (_, i) {
+      return i;
+    });
+  var S = {
+    list: all,
+    i: 0,
+    ans: {},
+    ord: {},
+    end: false
+  };
+  var load = function load(d) {
+    if (d && Array.isArray(d.list) && d.list.length && d.list.every(function (i) {
+      return Q[i];
+    }) && d.ans && d.ord && d.i >= 0 && d.i < d.list.length) S = d;
+  };
+  var save = function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(S));
+    } catch (e) {}
+  };
+  var val = function val(c) {
+    return Array.isArray(c) ? c[0] : c;
+  };
+  var order = function order(q) {
+    if (!S.ord[q]) {
+      var _a = [0, 1, 2, 3];
+      for (var i = 3; i; i--) {
+        var j = Math.random() * (i + 1) | 0;
+        var _ref0 = [_a[j], _a[i]];
+        _a[i] = _ref0[0];
+        _a[j] = _ref0[1];
+      }
+      S.ord[q] = _a;
+    }
+    return S.ord[q];
+  };
+  var miss = function miss() {
+      return S.list.filter(function (q) {
+        return S.ans[q] > 0;
+      });
+    },
+    done = function done() {
+      return S.list.filter(function (q) {
+        return q in S.ans;
+      }).length;
+    },
+    good = function good() {
+      return S.list.filter(function (q) {
+        return S.ans[q] === 0;
+      }).length;
+    };
+  function draw() {
+    $('score').textContent = "正解 ".concat(good(), " ／ ").concat(S.list.length, "問中 ").concat(done(), "問に解答");
+    $('nav').innerHTML = [57, 62, 64, 65].map(function (p) {
+      var l = S.list.filter(function (q) {
+        return Q[q].p == p;
+      });
+      return l.length ? "<div><span>".concat(p, "ページ</span>").concat(l.map(function (q) {
+        var a = S.ans[q],
+          c = S.list[S.i] == q && !S.end;
+        return "<button data-q=\"".concat(q, "\" class=\"").concat(a === 0 ? 'ok' : a > 0 ? 'ng' : '', "\" ").concat(c ? 'aria-current="true"' : '', " aria-label=\"").concat(p, "ページ 問題").concat(Q[q].n).concat(a === 0 ? ' 正解' : a > 0 ? ' まちがい' : '', "\"><i>").concat(q + 1, "</i></button>");
+      }).join(''), "</div>") : '';
+    }).join('');
+    $('quiz').hidden = S.end;
+    $('end').hidden = !S.end;
+    $('why').hidden = true;
+    if (S.end) {
+      var m = miss(),
+        n = S.list.length;
+      $('end').innerHTML = "<h2>".concat(done() < n ? "あと".concat(n - done(), "問、答えていません") : m.length ? '最後までできました' : '全問正解です', "</h2><p id=\"big\">").concat(good(), " / ").concat(n, "</p>") + (m.length ? "<div><h2>もう一度見ておきたい問題</h2><ul>".concat(m.map(function (q) {
+        return "<li><button data-q=\"".concat(q, "\">").concat(Q[q].p, "ページ 問題").concat(Q[q].n, "\u3000正しい答え：").concat(Q[q].c[0]).concat(Q[q].u, "</button></li>");
+      }).join(''), "</ul></div>") : '') + "<div class=\"row\">".concat(m.length ? '<button class="pill go" id="re">まちがえた問題だけ解く</button>' : '', "<button class=\"pill\" id=\"new\">18問を最初から解く</button></div>");
+      save();
+      return;
+    }
+    var id = S.list[S.i],
+      q = Q[id],
+      a = S.ans[id],
+      od = order(id),
+      dn = a !== undefined;
+    $('src').textContent = "".concat(q.p, "ページ 問題").concat(q.n);
+    $('text').innerHTML = rb(q.t);
+    $('fig').innerHTML = q.f();
+    $('hint').textContent = q.h;
+    $('hint').hidden = true;
+    $('hb').hidden = dn;
+    $('flag').innerHTML = od.map(function (k) {
+      return "<button data-k=\"".concat(k, "\" ").concat(dn ? 'disabled' : '', " class=\"").concat(!dn ? '' : !k ? 'good' : k == a ? 'bad' : 'dim', "\">").concat(val(q.c[k]), "<u>").concat(q.u, "</u>").concat(dn && !k ? '<em>正解</em>' : dn && k == a ? '<em>えらんだ答え</em>' : '', "</button>");
+    }).join('');
+    $('res').innerHTML = !dn ? '' : a === 0 ? '<h2 class="y">正解！</h2><p>下の図で、全部の場合をたしかめましょう。</p>' : "<h2>おしい！ 答えは".concat(q.c[0]).concat(q.u, "</h2><p>").concat(q.c[a][1], "</p>");
+    $('prev').disabled = !S.i;
+    $('prev').style.opacity = S.i ? 1 : .4;
+    $('next').textContent = S.i == S.list.length - 1 ? '結果を見る' : '次の問題';
+    $('next').className = 'pill' + (dn ? ' go' : '');
+    if (dn) {
+      $('why').hidden = false;
+      $('calc').textContent = q.k;
+      $('steps').innerHTML = q.s.map(function (s) {
+        return "<li>".concat(s, "</li>");
+      }).join('');
+      $('gt').textContent = '全部かき出すと';
+      $('gal').innerHTML = q.g().map(function (g) {
+        return "<div><h3>".concat(g.t, "</h3><div>").concat(g.i.join(''), "</div></div>");
+      }).join('');
+    }
+    save();
+  }
+  var go = function go(i) {
+    if (i >= S.list.length) S.end = true;else {
+      S.end = false;
+      S.i = Math.max(0, i);
+    }
+    draw();
+    scrollTo(0, 0);
+  };
+  // 結果が画面の下にかくれているときだけ動かす
+  var reveal = function reveal(el) {
+    var b = el.getBoundingClientRect().bottom - innerHeight;
+    if (b > 0) scrollBy(0, b + 16);
+  };
+  var pick = function pick(k) {
+    var id = S.list[S.i];
+    if (S.end || id in S.ans) return;
+    S.ans[id] = k;
+    draw();
+    $('next').focus({
+      preventScroll: true
+    });
+    reveal($('res'));
+  };
+  var start = function start(l) {
+    S = {
+      list: l,
+      i: 0,
+      ans: {},
+      ord: {},
+      end: false
+    };
+    draw();
+    scrollTo(0, 0);
+  };
+  var up = function up(n) {
+    while (n && n.nodeName != 'BUTTON') n = n.parentNode;
+    return n;
+  };
+  document.addEventListener('click', function (e) {
+    var b = up(e.target);
+    if (!b) return;
+    if (b.dataset.q) go(S.list.indexOf(+b.dataset.q));else if (b.dataset.k) pick(+b.dataset.k);else if (b.id == 'hb') {
+      $('hint').hidden = false;
+      b.hidden = true;
+    } else if (b.id == 'next') go(S.i + 1);else if (b.id == 'prev') go(S.i - 1);else if (b.id == 're') start(miss());else if (b.id == 'new') start(all);
+  });
+  addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || S.end) return;
+    var n = '1234'.indexOf(e.key || '?');
+    if (n >= 0 && e.key.length == 1) pick(order(S.list[S.i])[n]);
+  });
+  try {
+    load(JSON.parse(localStorage.getItem(KEY)));
+  } catch (e) {}
+  var hot = (_window$claude = window.claude) === null || _window$claude === void 0 ? void 0 : _window$claude.hot;
+  hot === null || hot === void 0 || (_hot$snapshot = hot.snapshot) === null || _hot$snapshot === void 0 || _hot$snapshot.call(hot, function () {
+    return S;
+  });
+  draw();
+  if (hot !== null && hot !== void 0 && hot.ready) hot.ready(function (d) {
+    load(d);
+    draw();
+  });
 }
-function result(qs){
-  const ok=qs.filter((q,i)=>st(i).t[0]===answer(q)).length,bad=qs.map((_,i)=>i).filter(i=>(st(i).t.length||st(i).done)&&st(i).t[0]!==answer(qs[i])),rest=qs.map((_,i)=>i).filter(i=>!st(i).t.length&&!st(i).done);
-  $('text').innerHTML=`${SETS[S.set].name}の結果`;
-  $('end').innerHTML=`<p><strong>${ok}</strong> / ${qs.length}問　1回で正解</p>`
-   +(bad.length?`<p>まちがえた問題：${bad.map(i=>i+1).join('、')}</p>`:'')+(rest.length?`<p>まだ答えていない問題：${rest.map(i=>i+1).join('、')}</p>`:'')
-   +(ok===qs.length?'<p>全問正解です。すばらしい！</p>':'')
-   +'<div class="row">'+(rest.length?btn('rest','残りの問題を解く',1):'')+(bad.length?btn('bad','まちがえた問題をもう一度',!rest.length):'')+(S.set==='r'?btn('new','新しい類題を10問作る'):btn('clear','最初からやり直す')+btn('gor','類題に挑戦する'))+'</div>'}
-const go=i=>{S.i[S.set]=i;draw();scrollTo({top:0})};
-function choose(v){const i=S.i[S.set],q=Q()[i];if(!q)return;const s=st(i);if(s.done||s.t.includes(v))return;
-  s.t=[...s.t,v];s.done=v===answer(q);S.ans[id(i)]=s;draw();
-  if(s.done)$('nav').querySelector('button').focus({preventScroll:true});$('say').scrollIntoView({block:'nearest'})}
-const wipe=()=>Q().forEach((_,i)=>delete S.ans[id(i)]);
-const ACT={next:()=>go(S.i[S.set]+1),
-  redo(){delete S.ans[id(S.i[S.set])];draw();scrollTo({top:0})},
-  hint(){const i=S.i[S.set];S.ans[id(i)]={...st(i),h:true};draw()},
-  show(){const i=S.i[S.set];S.ans[id(i)]={...st(i),done:true};draw()},
-  rest(){go(Q().findIndex((_,i)=>!st(i).t.length&&!st(i).done))},
-  bad(){const b=Q().map((_,i)=>i).filter(i=>(st(i).t.length||st(i).done)&&st(i).t[0]!==answer(Q()[i]));b.forEach(i=>delete S.ans[id(i)]);go(b[0])},
-  clear(){wipe();go(0)},new(){wipe();S.r=make();go(0)},gor(){S.set='r';go(S.i.r>=S.r.length?0:S.i.r)}};
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.set){S.set=d.set;draw()}else if(d.go)go(+d.go);else if(d.v)choose(+d.v);else ACT[d.act]?.()});
-document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const b=/^[1-4]$/.test(e.key)&&!$('quiz').hidden&&$('opts').children[e.key-1];if(b&&!b.disabled)b.click()});
-try{load(JSON.parse(localStorage.getItem(KEY)))}catch{}
-const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
-const start=d=>{load(d);draw()};
-hot?.ready?hot.ready(start):start(hot?.data);
-}
-</script>
-</body>
-</html>
+</script></body></html>
