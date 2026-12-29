@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ことばの類推ドリル</title>
+<meta name="claude:search" content="小学四年生向けの国語・語彙の問題集アプリ。縦書きの例文を読み、線を引いた言葉の意味をア〜エの四択から選ぶ。全19回95問、まちがい直し、ランダム10問、ことば一覧つき。黄色いノートのような見た目。Japanese vocabulary quiz, kokugo drill, flashcards.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#1d1a12;--sub:#625b47;--yel:#ffd021;--sheet:#fff;--line:#d8d2c0;--red:#d92b1f;--soft:#fff6cf;--btn:#1d1a12;--btnink:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#17150e;--ink:#f6f1df;--sub:#b9b198;--yel:#3d3207;--sheet:#211e14;--line:#4a4432;--red:#ff7466;--soft:#2c2714;--btn:#ffd021;--btnink:#1d1a12}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#17150e;--ink:#f6f1df;--sub:#b9b198;--yel:#3d3207;--sheet:#211e14;--line:#4a4432;--red:#ff7466;--soft:#2c2714;--btn:#ffd021;--btnink:#1d1a12}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;overflow-x:hidden;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-weight:900;font-size:36px;font-size:clamp(30px,5vw,46px);line-height:1.1}h2{font-weight:900;font-size:24px;line-height:1.3}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border-radius:10px;border:2px solid var(--ink);background:var(--sheet);padding:8px 16px;font-weight:700}
+button:disabled{opacity:.45;cursor:default}.main{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}[hidden]{display:none!important}
+.band{padding:28px 20px;padding:clamp(20px,3vw,40px) max(4vw,16px)}.in{max-width:1080px;margin:auto}
+.row{display:flex;flex-wrap:wrap;align-items:center;margin:-5px}.row>*{margin:5px}.sub{color:var(--sub);font-size:14px}
+rt{font-size:.5em;font-weight:400}.noruby rt{display:none}
+.tate{-webkit-writing-mode:vertical-rl;writing-mode:vertical-rl;font:600 22px/2.05 "Klee One","YuKyokasho","Yu Kyokasho","Hiragino Mincho ProN",serif;font-size:clamp(20px,2.6vw,24px);height:320px;height:min(54vh,350px);min-height:270px}
+.tate em{font-style:normal;border-right:2.5px solid var(--red);padding-right:1px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#top{background:var(--yel)}.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-gap:20px 40px;gap:20px 40px;align-items:center}
+.sheet{background:var(--sheet);border-radius:6px;padding:20px 22px;display:flex;justify-content:center;overflow-x:auto;border:0}
+.big{font-weight:900;font-size:56px;line-height:1}.big small{font-size:20px}
+.bar{height:14px;border-radius:7px;background:var(--sheet);overflow:hidden;margin:10px 0 20px}.bar i{display:block;height:100%;background:var(--red)}
+@media(max-width:640px){.hero{grid-template-columns:minmax(0,1fr)}.hero .sheet{display:none}}
+</style>
+<main id="home">
+<section class="band" id="top"><div class="in hero"><div>
+<h1>ことばの類推ドリル</h1>
+<p style="margin:10px 0 22px;max-width:30em">例文を読んで、線を引いた言葉の意味を考えよう。ぜんぶで19回、95問。</p>
+<p class="big"><span id="cnt">0</span><small> ／95問 せいかい</small></p><div class="bar"><i id="barI" style="width:0"></i></div>
+<div class="row"><button class="main" id="goNext">第1回からはじめる</button><button id="goRand">ランダム10問</button><button id="goWeak">まちがい直し</button></div>
+</div><div class="sheet"><div class="tate" id="prev" aria-label="つぎの問題の例文"></div></div></div></section>
+<style>
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));grid-gap:12px;gap:12px;margin-top:16px}
+#grid button{text-align:left;padding:12px 14px;border-color:var(--line);position:relative}
+#grid button:hover{border-color:var(--ink)}#grid b{display:block;font-size:19px;font-weight:900}#grid .done{background:var(--soft);border-color:var(--red)}
+.hana{stroke:var(--red)}.mk{display:flex;margin-top:8px}.mk i{margin-right:5px;width:17px;height:17px;border-radius:50%;border:2px solid var(--line);font:900 13px/13px sans-serif;text-align:center;color:var(--sub)}.mk .o{border:3px solid var(--red)}.mk .x{border-color:transparent}
+#grid svg{position:absolute;right:8px;top:6px;width:38px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;margin:-5px}.head>*{margin:5px}
+</style>
+<section class="band"><div class="in"><div class="head"><h2>回をえらぶ</h2><button id="goWords">ことば一覧</button></div><div id="grid"></div>
+<div class="row" style="margin-top:27px"><button id="ruby" aria-pressed="true">ふりがな：あり</button><button id="reset">記録をけす</button><span class="sub" id="sync">記録はこのブラウザに保存されます。</span></div>
+</div></section></main>
+
+<style>
+#quiz{background:var(--yel);min-height:100vh}.qb{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-gap:22px;gap:22px;align-items:start;margin-top:16px}
+.qb .sheet{order:2;max-width:48vw;max-width:min(48vw,460px)}#word{font:600 30px/1.5 "Klee One","YuKyokasho",serif;font-size:clamp(26px,4vw,36px);margin-bottom:10px}
+#opts{display:grid;grid-gap:10px;gap:10px}#opts .in3{display:flex;align-items:center}#opts .in3>:nth-child(2){flex:1;margin:0 10px}#opts button{text-align:left;width:100%;min-height:58px;font-size:17px;line-height:1.65;opacity:1;border-color:transparent}
+#opts button:not(:disabled):hover{border-color:var(--ink)}#opts .k{flex:none;width:38px;height:38px;display:grid;align-items:center;justify-items:center;font-weight:900;position:relative}
+#opts .k svg{position:absolute;top:-5px;left:-5px;width:48px;height:48px}#opts .k path{fill:none;stroke:var(--red);stroke-width:4;stroke-linecap:round;stroke-dasharray:160;animation:pen .45s ease-out}@keyframes pen{from{stroke-dashoffset:160}to{stroke-dashoffset:0}}
+#opts .good{border-color:var(--red)}#opts .dim{color:var(--sub)}#opts .tag{font-size:13px;font-weight:700}
+#fb{background:var(--sheet);border-radius:10px;padding:16px 18px;margin-top:14px}#fb h2{color:var(--red);margin-bottom:4px}#fb button{margin-top:12px;width:100%}
+#pos{display:flex;flex:1 1 80px}#pos i{flex:1;margin:0 2px;height:10px;border-radius:5px;background:var(--sheet)}#pos .o{background:var(--red)}#pos .x{background:var(--ink)}#pos .now{outline:2px solid var(--ink)}
+@media(max-width:640px){.qb{grid-template-columns:minmax(0,1fr)}.qb .sheet{order:0;max-width:none;padding:14px}.tate{height:280px;min-height:0;font-size:20px}}
+</style>
+<main id="quiz" class="band" hidden><div class="in"><div class="row"><button id="quit">やめる</button><b id="qname"></b><span id="pos" aria-hidden="true"></span><span id="qno"></span></div>
+<div class="qb"><div class="sheet"><div class="tate" id="sent"></div></div><div><p id="word"></p><div id="opts"></div><div id="fb" aria-live="polite" hidden></div></div></div></div></main>
+
+<style>
+#result{background:var(--yel);min-height:100vh}#maru:empty{display:none}#result svg{width:180px;width:min(44vw,210px);display:block}.res{display:flex;flex-wrap:wrap;align-items:center;margin-bottom:24px}#maru{margin:0 40px 24px 0}
+.wl{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));grid-gap:10px;gap:10px;margin:16px 0}.wl>*{background:var(--sheet);border-radius:10px;padding:14px 16px;border:1px solid var(--line);text-align:left;font-weight:500}
+.wl b{font:600 21px/1.6 "Klee One",serif;display:block}.wl .s{font-size:14px;color:var(--sub);display:block;line-height:1.9}.wl em{font-style:normal;color:var(--ink);border-bottom:2px solid var(--red)}
+</style>
+<main id="result" class="band" hidden><div class="in"><div class="res"><div id="maru"></div><div><h1 id="rt"></h1><p class="big" id="rs" style="margin:14px 0"></p><div class="row" id="rb"></div></div></div><h2 id="rh"></h2><div class="wl" id="rl"></div></div></main>
+
+<style>#q,#f{min-height:44px;border:2px solid var(--ink);border-radius:10px;background:var(--sheet);padding:8px 12px;font-size:16px}#q{flex:1 1 200px}#words .cov{color:var(--red);font-weight:700}</style>
+<main id="words" class="band" hidden><div class="in"><div class="head" style="margin-bottom:11px"><h1>ことば一覧</h1><button id="back">もどる</button></div>
+<div class="row"><input id="q" type="search" placeholder="ことばをさがす" aria-label="ことばをさがす"><select id="f" aria-label="しぼりこみ"><option value="">すべて</option><option value="x">まちがえた</option><option value="n">まだ</option><option value="o">せいかいした</option></select><button id="hide" aria-pressed="true">意味：かくす</button></div>
+<p class="sub" id="wc" style="margin-top:12px" aria-live="polite"></p><div class="wl" id="wl"></div></div></main>
+
+<script id="data" type="text/plain">
+とってつけたような/その場{限:かぎ}りの、[とってつけたような]お{世辞:せじ}は、気持ちのいいものではない。/いかにもタイミングのよい;心のこもっていない{不自然:ふしぜん}な;もったいぶっているような;真心のこもっているような/イ/「その場限り」「気持ちのいいものではない」がヒント。あとから無理にくっつけたように、わざとらしいこと。
+{冒涜:ぼうとく}する/{希少:きしょう}な野生動物を自分で{飼:か}うことは、自然を[冒涜する]ことだと{非難:ひなん}されるだろう。/{神聖:しんせい}なものに{逆:さか}らって{理解:りかい}する;神聖なものに反して{甘:あま}えさせる;神聖なものに反して守っていく;神聖なものをおかし、けがす/エ/「非難される」のだから悪い行いだとわかる。大切にすべき清らかなものを、けがすこと。
+けげんな顔/いきなり後ろから{肩:かた}をたたかれたタロウは、[けげんな顔]をしてふり返った。/{不思議:ふしぎ}そうな顔;気味悪そうな顔;気の{毒:どく}そうな顔;{驚:おどろ}いた顔/ア/だれが、なぜたたいたのかわからない場面。「けげん」は、わけがわからず、ふしぎに思うこと。「驚く」とは少しちがう。
+かけがえのない/[かけがえのない]{命:いのち}をむだにしてはいけない。/かわるもののない;{他:ほか}に{説明:せつめい}できない;とりとめのない;どうしてよいかわからない/ア/命は一つだけで、とりかえられない。「かけがえ」は、かわりになるもののこと。
+そらんじる/{司法試験:しほうしけん}のために、{六法全書:ろっぽうぜんしょ}を[そらんじる]くらい勉強した。/空をながめる;おぼえていない;見なくても言える;ぼんやりしている/ウ/本を見なくても言えるほど勉強した、ということ。「そらで言う」の「そら」と同じ。
+
+たじろいだ/{彼:かれ}は心にやましいことがあるのか、私の{厳:きび}しい{視線:しせん}に[たじろいだ]様子でした。/{遠慮:えんりょ}した;がっかりした;かっとした;しりごみした/エ/厳しい目で見られて、気持ちが引いてしまった様子。相手の強さにおされて、後ずさりしそうになること。
+{洗:あら}いざらい/{観念:かんねん}した{犯人:はんにん}は、{犯行:はんこう}の一部始終を[洗いざらい]話した。/いっしょに;すべて{残:のこ}らず;さっさと;さっぱりと/イ/「一部始終」（始めから終わりまで）がヒント。かくさず、何もかも全部という意味。
+言い{捨:す}てる/ある{老人:ろうじん}が店員に「もう二度と来るものか」というせりふを[言い捨て]て、すぐにその店を出ていった。/大きな声で{激:はげ}しく言いたいことだけを言う;深く考えることもしないで、言いたいことを言う;相手の返答を待たず、言いたいことだけを言う;{感情的:かんじょうてき}に{恨:うら}みをこめて、言いたいことだけを言う/ウ/「すぐにその店を出ていった」がヒント。相手の返事を聞く気がなく、言いっぱなしにすること。
+いとわぬ/彼らは、{働:はたら}くことを[いとわぬ]、{勤勉:きんべん}な人たちばかりだ。/{好:この}まない;いやがらない;{欲:ほ}しがる;やらねばならない/イ/「勤勉」（まじめにがんばる）な人たちだから、働くのをいやがらない。「いとう」が「いやがる」、「ぬ」が「ない」。
+とりわけ/わたしは{甘:あま}いもの、[とりわけ]ロールケーキが大好きです。/とくに;{区別:くべつ}して;いずれにも;取り{除:のぞ}いて/ア/甘いものの中でも、いちばん好きなものを出している。たくさんの中で特別に、という意味。
+
+{意気:いき}ようよう/{優勝:ゆうしょう}した{力士:りきし}が、[意気ようようと]、{花道:はなみち}をひきあげてきた。/楽しそうに;{得意:とくい}そうに;軽々と;{勢:いきお}いよく/イ/優勝した直後の力士の気持ちを考えよう。思いどおりになって、ほこらしげな様子。
+出るやいなや/改札口を[出るやいなや]、バスの{停留所:ていりゅうじょ}へとかけていった。/出る直前に;出ようとして;出ると同時に;出た後少しして/ウ/「かけていった」から急いでいるとわかる。「〜やいなや」は「〜するとすぐに」。
+{鈴:すず}なりになる/クラスのみんなが[鈴なりになって]、教室の{窓:まど}から外を見た。/大声を出す;{大勢:たいせい}が{群:むら}がる;落ちないようにしがみつく;顔だけをのぞかせる/イ/クラスのみんなが窓に集まっている。神社の鈴や木の実のように、たくさん集まっている様子。
+{愚:ぐ}にもつかない/[愚にもつかない]ギャグや、ユーモアとも言えない{冗談:じょうだん}がテレビや{雑誌:ざっし}にあふれています。/全く楽しくない;全くくだらない;{誰:だれ}にでもすぐわかる;まるでひとりよがりの/イ/「ユーモアとも言えない」とならんでいるのがヒント。ばかばかしくて、話にならないこと。
+ほうほうのてい/いきなり、犬に追いかけられ、[ほうほうのてい]で{逃:に}げ出した。/あわてふためく様子;落ち着きはらった様子;ゆっくり動く様子;軽やかに走る様子/ア/犬に追われて逃げる場面。はうようにして、やっとのことで逃げる様子がもとの意味。
+
+{疎:うと}んじる/{傍若無人:ぼうじゃくぶじん}なふるまいをする{彼:かれ}を、まわりはみな[疎んじて]いた。/軽くあつかう;けいべつする;おもしろがる;{嫌:きら}ってよそよそしくする/エ/「傍若無人」は、まわりを気にせず勝手にふるまうこと。そんな人は、いやがられて遠ざけられる。
+{期:き}せずして/その二人は、待ち合わせをしていなかったが、[期せずして]同じ列車に乗り合わせた。/思いがけず;{間:ま}をおかずに;待ち{構:かま}えていたように;いつも{必:かなら}ず/ア/「待ち合わせをしていなかったが」がヒント。「期する」は前もって思っておくこと。それをしていないので、ぐうぜんという意味。
+{筋:すじ}が通らない/{働:はたら}かないでお金だけ{欲:ほ}しいとは、[筋が通らない]話だ。/気分が晴れない;道理にかなっていない;{情:なさ}けない;{見当違:けんとうちが}いだ/イ/働かないのにお金がもらえるのはおかしい。「筋」は、物事の正しいすじみちのこと。
+おあつらえ向き/雲ひとつない{快晴:かいせい}で、運動会には[おあつらえ向き]の天気だ。/{豪華:ごうか}なこと;{望:のぞ}み通りであること;{備:そな}えつけられていること;向かい合っていること/イ/運動会の日に快晴なら、まさに願ったとおり。注文して作らせたように、ぴったり合うこと。
+{依然:いぜん}/{逃走:とうそう}した{犯人:はんにん}は[依然]{行方不明:ゆくえふめい}のままである。/古い{昔:むかし}の様子;今からずっと前のこと;もともと古い{型:かた}をしたもの;元のままである様子/エ/「〜のままである」がヒント。前と変わらない様子。「前」を表す「以前」とは漢字も意味もちがう。
+
+{途方:とほう}に{暮:く}れる/さまざまな{対策:たいさく}を{講:こう}じてきたものの、{事態:じたい}が{好転:こうてん}せず、とうとう打つ手がなくなって、{彼:かれ}は[途方に暮れた]。/あわてふためく;大きいばかりで役に立たない;{疑:うたが}いだすとなんでもないことまで不安になる;どうしたらいいか、わからなくて{迷:まよ}う/エ/「打つ手がなくなって」がヒント。「途方」はやり方のこと。やり方が見つからず、こまってしまうこと。
+{踏:ふ}む/その大きなガラスの花びんは、十万円はすると[踏んだ]が、{実際:じっさい}にはもっと高かった。/{納得:なっとく}する;{検討:けんとう}する;{要求:ようきゅう}を出す;前もって見当をつける/エ/「実際には」とくらべているので、その前は予想だとわかる。足でふむのとは別の意味。
+{丹念:たんねん}に/{事件:じけん}の{現場:げんば}を[丹念に]調べて、たくさんの{証拠:しょうこ}を集めた。/何回も;すばやく;{厚:あつ}くして;心をこめてていねいに/エ/証拠がたくさん見つかったのは、細かいところまでていねいに調べたから。
+身じろぎもせず/老人が語る{悲惨:ひさん}な{戦争体験:せんそうたいけん}を、{生徒:せいと}たちは[身じろぎもせず]{真剣:しんけん}に聞いていた。/身動きもしないで;{身支度:みじたく}もしないで;{身構:みがま}えもしないで;{身震:みぶる}いもしないで/ア/「真剣に聞いていた」がヒント。「身じろぎ」は、体を少し動かすこと。
+やみつき/ゴルフなどおもしろいとも思わなかったが、一度やってみて[やみつき]になり、今では毎日練習をしている。/{熱中:ねっちゅう}してやめられなくなること;{失敗:しっぱい}すること;{評価:ひょうか}を{得:え}ること;こだわること/ア/「今では毎日練習をしている」がヒント。すっかり夢中になってしまうこと。
+
+てんまつ/{今晩:こんばん}の出来事の[てんまつ]を話して聞かせた。/{結果:けっか};主題;一部始終;{過:あやま}ち/ウ/出来事を話して聞かせるのだから、始めから終わりまでの全部。「結果」だけではないことに注意。
+{合点:がってん}がいった/商品について{質問:しつもん}した{客:きゃく}が、店員のくわしい{説明:せつめい}を聞いて[合点がいった]ようにうなずいた。/{納得:なっとく}がいった;{早合点:はやがてん}した;予想していた;{驚:おどろ}いた/ア/「くわしい説明を聞いて」「うなずいた」がヒント。よくわかった、ということ。
+おしつけがましい/自分の思いつきだけで行う親切は、相手から[おしつけがましい]と思われて{拒否:きょひ}されることもある。/ひかえめなわりに自分の正しさを{認:みと}めさせようとする;どんなものでも相手にすすめてくる;どんなときでも相手の考えを{否定:ひてい}する;自分の考えや{好:この}みを相手に当然のことのように受け入れさせようとする/エ/「自分の思いつきだけで行う親切」がヒント。相手の気持ちを考えず、無理に受け取らせる感じ。
+{淡々:たんたん}とした/{優勝:ゆうしょう}したにも{関:かか}わらず、その{選手:せんしゅ}は「{運:うん}がよかっただけです」と、[淡々とした]口調で語った。/元気のない;あっさりとしてこだわりのない;ゆったりとした;えらそうな/イ/優勝しても大喜びせず、さらりと話している。感情を強く出さない様子。
+うながす/私にテニス部に入ってほしい先生は、私に入部の返事を[うながした]。/打ち消す;{無視:むし}する;さいそくする;けしかける/ウ/入ってほしい先生は、早く返事がほしい。早くするように、すすめること。
+
+{一生物:いっしょうもの}/{値:ね}は{張:は}ったが{頑丈:がんじょう}ないいものを作って「これは[一生物]だよ」と{自信:じしん}と{誇:ほこ}りをもって{渡:わた}してくれたものだった。/一生の間ずっと使えるぐらい長持ちするもの;一生の{宝物:たからもの}になるような、とても{値段:ねだん}の高いもの;一生かかって作り上げたすばらしい出来ばえのもの;一生かかっても二度と手に入らないような{貴重:きちょう}なもの/ア/「頑丈な」がヒント。じょうぶだから、一生使える。
+すげなく/「きみはくびだから、明日から店に来なくていい」と、店長は私の顔も見ずに[すげなく]言った。/気弱に;そっけなく;元気よく;{立派:りっぱ}に/イ/「顔も見ずに」がヒント。思いやりがなく、冷たい様子。
+{怯:ひる}みそうだった/{僕:ぼく}は{彼:かれ}ににらみつけられて[怯みそうだった]が、ちびっこたちにしめしがつかないのでじっと{堪:た}えていた。/気がゆるんでしまいそうだった;悲しくて{逃:に}げ出しそうだった;力がなくなり動けなくなりそうだった;おそれて気力がくじけそうだった/エ/「にらみつけられて」「堪えていた」がヒント。こわくて、立ち向かう気持ちが弱くなること。
+そぐわない/その方法は{費用:ひよう}がかかりすぎで、{現状:げんじょう}に[そぐわない]。/{適応:てきおう}しない;{影響:えいきょう}しない;{賛成:さんせい}しない;ふさわしい/ア/お金がかかりすぎて、今の様子には合わない。「そぐう」は、つり合う・ぴったり合うこと。
+もってこいの/広いコンクリートの{造:つく}りになっていて、石けりやまりつきをするのに[もってこいの]場所でした。/ちょうどいい;気に入っている;{具合:ぐあい}の悪い;決められている/ア/広くて平らなので、石けりやまりつきにぴったり。そのことに、いちばん向いていること。
+
+おざなりな/役所は、[おざなりな]返事だけで、{対策:たいさく}を{講:こう}じる気はないらしい。/言い{訳:わけ}を前もって用意しておくこと;親切で{的:まと}を{射:い}ていること;その場{限:かぎ}りのいい{加減:かげん}なこと;最後まで力を{尽:つ}くすこと/ウ/返事はしても、本当にやる気はない。その場だけのまにあわせで、いいかげんにすること。
+こともなげに/本がたくさん入っている重たい{段:だん}ボールの{箱:はこ}を、力持ちの{彼:かれ}は[こともなげに]運んだ。/{興味:きょうみ}なさそうに;ここぞとばかりに;{機械的:きかいてき}に;なんでもないかのように/エ/力持ちだから、重い箱でも平気。「こともなし」、つまり大したことではない、という様子。
+そぐ/{決勝戦:けっしょうせん}が雨で{延期:えんき}となり、{選手:せんしゅ}たちは{気勢:きせい}を[そがれ]た。/{押:お}す;なくす;{注:そそ}ぐ;{増:ま}す/イ/「気勢」は、はりきる気持ち。延期でがっかりして、それが弱まった。けずり取るように、勢いをなくさせること。
+打ちひしがれる/{恋人:こいびと}の死の知らせを聞いた彼女は、悲しみに[打ちひしがれて]いた。/{意欲:いよく}や気力をくじかれてがっかりしている;{怒:いか}りで前後のみさかいもなくなっている;{恥:は}ずかしくて顔もあげられないでいる;不安な気持ちでおろおろしている/ア/大きな悲しみにおしつぶされて、元気も力も出なくなっている様子。
+たいぎそうに/{足腰:あしこし}の弱くなった{祖母:そぼ}は、{階段:かいだん}を上り下りするのも[たいぎそうに]見える。/{不思議:ふしぎ}な様子で;おくびょうな様子で;病人の様子で;めんどくさそうな様子で/エ/足腰が弱いと、階段は大変。体を動かすのが、つらくてめんどうそうな様子。
+
+ごったがえす/夏の暑い日、海岸は多くの人々で[ごったがえして]いた。/{混雑:こんざつ}する;{転倒:てんとう}する;{交差:こうさ}する;{往来:おうらい}する/ア/「多くの人々で」がヒント。人がいっぱいで、こみ合っていること。
+向こうみず/ジロウは[向こうみず]で、子どものころからけんかばかりしていた。/{結果:けっか}が分かってからいい{加減:かげん}にこじつけること;頭が固くなり人の意見を受け入れられないこと;他人のことを考えないで言いたいことを言うこと;後先のことを考えず思ったままを行動すること/エ/「向こう」は、これから先のこと。先を見ないで行動するから「向こうみず」。
+{幅:はば}を{利:き}かせる/{一代:いちだい}で会社を大きくした彼は、ビジネス{界:かい}で[幅を利かせて]いて、いろいろと意見を言う。/{人脈:じんみゃく}が{豊富:ほうふ}である;幅広い意味をもっている;よく耳にしている;{一目置:いちもくお}かれており、{勢力:せいりょく}がある/エ/会社を大きくした力があるから、いろいろ意見を言える。その場で強い力をもっていること。
+あえて/君のためを思い、[あえて]{苦言:くげん}を{呈:てい}しよう。/{強:し}いて;{直接:ちょくせつ};明らかにして;どちらかというと/ア/「苦言」は、言われるといやだけれど、ためになる言葉。言いにくいのをおして、わざわざ言うこと。
+{匹敵:ひってき}する/{柔道:じゅうどう}が{得意:とくい}な{彼女:かのじょ}は、中学生ながらも、{有段者:ゆうだんしゃ}に[匹敵する]実力の持ち{主:ぬし}だ。/{肩:かた}を{並:なら}べる;少し足りない;{超:こ}えている;{影響:えいきょう}する/ア/「中学生ながらも」がヒント。大人の有段者と同じくらい強い。「肩を並べる」も、力が同じくらいという意味。
+
+たかをくくる/その大人たちは、{相手:あいて}は子どもだと[たかをくくって]いたら、{試合:しあい}でみな負けてしまった。/{団結:だんけつ}する;みくびる;{確信:かくしん}する;{望:のぞ}みをかける/イ/「相手は子どもだ」と軽く見て、ゆだんしていた。どうせこのくらいだろうと、あまく考えること。
+目をみはる/人々は少年が{描:えが}いた{素晴:すば}らしい絵を見て{驚:おどろ}き、[目をみはった]。/ひととおり見る;目を大きくして、じっと見る;目を向ける;こっそり見る/イ/「素晴らしい」「驚き」がヒント。感心したりおどろいたりして、目を大きく開くこと。
+こばむ/{会社側:かいしゃがわ}が{従業員:じゅうぎょういん}たちの{要求:ようきゅう}を[こばんだ]ので、{交渉:こうしょう}は{物別:ものわか}れに終わった。/受けいれない;後回しにする;{不満:ふまん}だと思う;{困:こま}ったと感じる/ア/「物別れ」は、話がまとまらずに終わること。会社がことわったからだとわかる。
+{寛大:かんだい}な/はからずも{罪:つみ}を{犯:おか}してしまった人物に、{減刑:げんけい}という[寛大な]{処置:しょち}がとられた。/心がやさしく、親切なこと;いつわりがなく、まじめなこと;心が広く、思いやりがあること;ありえないこと/ウ/「減刑」は、ばつを軽くすること。人のあやまちをきびしくせめない、広い心のこと。
+起きぬけ/{寝:ね}る前に気になっていたことを{確:たし}かめに、{彼:かれ}は早朝、[起きぬけに]{栗:くり}の木の下へ行った。/起きてしばらくした時;起きた後のぬけがら;起きたついで;起きてすぐの時/エ/「早朝」がヒント。ずっと気になっていたので、起きてすぐに見に行った。
+
+あらかた/仕事が[あらかた]{片付:かたづ}いてめどが立ったから、もう帰ろう。/大部分;すぐに;ときどき;前もって/ア/「もう帰ろう」と言えるほど、ほとんど終わっている。前もって、という意味の「あらかじめ」とまちがえないように。
+けなげな/病気の両親を{看病:かんびょう}しながら{働:はたら}く{娘:むすめ}の[けなげな]{姿:すがた}に心を打たれた。/むだな;なにげない;{困難:こんなん}にも負けずに{一生懸命:いっしょうけんめい}な;イライラしながらの/ウ/「心を打たれた」（感動した）がヒント。大変でも、弱音をはかずにがんばる様子。
+{便宜:べんぎ}/かがり火をたいて、道行く人々が{夜桜:よざくら}を楽しめるように、[便宜]をはかる。/計画をたてること;{都合:つごう}がよいこと;{予測:よそく}すること;{安定:あんてい}すること/イ/人々が夜桜を見やすいようにしている。「便宜をはかる」は、都合がよいようにしてあげること。
+もうろうと/{寝起:ねお}きで頭が[もうろうと]している。/{一生懸命:いっしょうけんめい}にしっかりと;一つのことだけを考えて;{意識:いしき}がはっきりせず、ぼんやりと;不安におびえ、ふるえながら/ウ/「寝起きで」がヒント。目がさめたばかりで、頭がぼうっとしている様子。
+手あかのついた/その{小説:しょうせつ}は[手あかのついた]{表現:ひょうげん}ばかりで、{新鮮:しんせん}さに{欠:か}ける。/時代{遅:おく}れの;{誰:だれ}もが知っている;ひと{昔:むかし}前にはやった;使い古された/エ/「新鮮さに欠ける」がヒント。何度もさわられた物のように、みんなに使われすぎて新しさがないこと。
+
+たどたどしい/外国人の男性から、[たどたどしい]日本語で道を聞かれた。/すらすらとした;{変化:へんか}のある;おぼつかない;{例:たと}えようもない/ウ/日本語になれていない人の話し方。なめらかでなく、つっかえつっかえの様子。「おぼつかない」は、たよりないこと。
+{寸分:すんぶん}たがわぬ/その{偽物:にせもの}は、本物と[寸分たがわぬ]ように見えるくらいよくできていた。/ほとんど同じ;全くちがう;全く同じ;ほとんどちがう/ウ/「寸分」はほんの少し、「たがわぬ」はちがわない。ほんの少しもちがわないのだから、全く同じ。
+{殺風景:さっぷうけい}/冬の{浜辺:はまべ}はくもっていて{人影:ひとかげ}もなく、とても[殺風景]だった。/そまつなこと;{乱雑:らんざつ}なこと;面白味がないこと;{簡単:かんたん}なこと/ウ/くもり空で、だれもいない冬の海。見て楽しいものがなく、さびしい景色のこと。
+おごった心/{成功:せいこう}して有名になっても、[おごった心]を持たず{謙虚:けんきょ}に生きたいものだ。/うらやむ心;思いあがった心;ぜいたくな心;なまけ心/イ/「謙虚」（ひかえめ）と反対の意味になる。自分はえらいと、いい気になる心のこと。
+遊びがてら/{祖父:そふ}のところへとどけものをする用事ができたので、[遊びがてら]日曜に行こう。/遊んでから;遊んでもらおうと;遊びほうけて;遊びに行くついでに/エ/とどけものと遊び、二つをいっしょにすませる。「〜がてら」は「〜のついでに」。「さんぽがてら」とも使う。
+
+{体裁:ていさい}/まわりの目を気にする彼女は、いつも[体裁]ばかり取りつくろう。/{常識:じょうしき};{無関心:むかんしん};中身;{世間体:せけんてい}/エ/「まわりの目を気にする」がヒント。人から見たときの、見かけのよさのこと。
+まがいもの/市場に[まがいもの]の高級時計が{大量:たいりょう}に出回り、{警察:けいさつ}が{捜査:そうさ}に乗り出した。/{似:に}ているもの;代わり;まちがい;にせもの/エ/警察が調べるのだから、ただ似ているだけではない。本物に見せかけた、にせもののこと。
+ものおじする/その子犬は、倍以上もある大きな犬に、[ものおじする]ことなく立ち向かっていった。/いらいらする;そわそわする;びくびくする;ふらふらする/ウ/「立ち向かっていった」のだから、こわがらなかった。「おじる」は、こわがること。
+世にも/それは、山を歩いていた人がこつぜんと{姿:すがた}を消したという、[世にも]{不思議:ふしぎ}な{事件:じけん}だった。/たいそう;もっとも;いささか;とにかく/ア/とても不思議だと強めている。この世にめったにないほど、という意味。「いささか」は少しという意味。
+指折り/私の{祖父:そふ}は、この県内で[指折り]の{資産家:しさんか}だった。/有数;有名;{有益:ゆうえき};{有望:ゆうぼう}/ア/指を折って数えられるくらい、上のほうに入ること。「有数」も、数えるほど少なくすぐれていること。
+
+{融通:ゆうずう}がきく/あの人は{頑固:がんこ}で[融通がきかない]から、一度決めたことは{変:か}えないだろう。/まったくとけあわない;その場に合ったやり方ができる;ふまじめでいい{加減:かげん}にする;ねばりがなく{根気:こんき}もない/イ/例文は「きかない」で反対の形。「一度決めたら変えない」の反対だから、その場に合わせて変えられること。
+{忍:しの}び{笑:わら}い/ハナコの{失敗:しっぱい}を見たヨウコは、かげにかくれてくすくすと[忍び笑い]をした。/はずかしそうに笑うこと;声をひそめて笑うこと;{得意:とくい}になって笑うこと;楽しそうに笑うこと/イ/「かげにかくれて」「くすくすと」がヒント。人に気づかれないように、こっそり笑うこと。
+{無造作:むぞうさ}な/{入国係官:にゅうこくかかりかん}の、あっけなくて[無造作な]{許可:きょか}のしかたに、私は{驚:おどろ}いた。/気を{付:つ}けた;念入りではない;さむそうな;しっかりとした/イ/「あっけなくて」がヒント。気をつかわず、簡単に物事をする様子。
+水をさす/{観客:かんきゃく}の一人が急に{変:へん}な大声を出して、{緊迫:きんぱく}した{試合:しあい}に[水をさした]。/投げ出してしまう;物事をうまくまとめる;物事のじゃまをする;ちょっと間をおく/ウ/いいところで変な声が出て、ふんいきがこわれた。うまくいっていることを、じゃますること。
+やみくもに/子どもの{姿:すがた}を{見失:みうしな}った母親が、あわてて店内を[やみくもに]走り回って子どもを{探:さが}していた。/むやみやたらに;いい{加減:かげん}に;しっかり計画して;すぐに/ア/「あわてて」がヒント。どこを探すか考えず、めちゃくちゃに走っている。
+
+{実証:じっしょう}/{実験:じっけん}をして、自分の{推理:すいり}の正しさを[実証する]。/{事実:じじつ}であるための{証拠:しょうこ}のこと;{実際:じっさい}に証拠をしめすこと;{実際:じっさい}に証言すること;{確:たし}かな事実や証拠によって{証明:しょうめい}すること/エ/実験という確かな事実で、正しいと明らかにする。証拠を見せるだけでなく「証明する」ところまでが大事。
+{冷笑:れいしょう}/「{相変:あいか}わらずうじうじしていやがる」と、{腹:はら}で[冷笑した]。/{不快:ふかい}に思いながら、むりに笑うこと;ひややかに、あざけり笑うこと;うまくいったと、こっそり笑うこと;大笑いをすること/イ/相手をばかにした言い方がヒント。漢字のとおり「冷たく笑う」こと。
+首をすくめて/落書きを注意されると、その子はぺろっと{舌:した}を出し、[首をすくめて]{笑:わら}った。/首をちぢませて;首をまげて;首をかしげて;首をまわして/ア/注意されて、きまりが悪いときのしぐさ。カメのように首をちぢめる様子。
+はしたない/「やってねえよ」なんていう[はしたない]言葉づかいをしないほうがいいと思う。/つつしみがなくて下品な;だらしがない;自分勝手な;わがままな/ア/「やってねえよ」はらんぼうな言葉。ぎょうぎが悪く、みっともないこと。
+あしらう/何も買わずにケチをつけてばかりいる{客:きゃく}を、店長は上手に[あしらった]。/{応対:おうたい}する;{無視:むし}する;{納得:なっとく}する;ごまかす/ア/こまった客を、うまくあつかった。相手に合わせて、てきとうに相手をすること。
+
+{吟味:ぎんみ}する/{良:よ}い{料理人:りょうりにん}ほど、料理の{材料:ざいりょう}を[吟味する]。/{念入:ねんい}りに調べる;あれこれと{悩:なや}む;物事のよさをじっくりと味わう;{価値:かち}の高い物を{選:えら}び出す/ア/良い料理人は、材料の質をよく見て確かめる。「味」の字があるけれど、味わうことではない。
+顔がほころんだ/{孫:まご}の{姿:すがた}のかわいさに、{祖父:そふ}の[顔がほころんだ]。/気持ちが外に表れた;にっこりと笑った;本心を表した;形がくずれた/イ/かわいい孫を見たときの顔を思いうかべよう。花のつぼみが開くように、やさしく笑うこと。
+{閉口:へいこう}する/今年の夏の暑さには[閉口した]。/手に負えなくて{困:こま}る;{残念:ざんねん}に思う;つまらなく感じる;{後悔:こうかい}する/ア/とても暑くて、どうにもならない。言葉も出ないほど、まいってしまうこと。
+{愛想:あいそ}のいい/あの店は品ぞろえが{豊富:ほうふ}なうえに、[愛想のいい]店員ばかりで、多くの{客:きゃく}が来る。/人当たりのよい;商売っけのない;商売上手な;おせじのうまい/ア/お客さんが来たくなる店員だから、にこにこして感じがよい人。
+{目分量:めぶんりょう}で/{調味料:ちょうみりょう}を[目分量で]入れたが、{料理:りょうり}はおいしく仕上がった。/手である{程度:ていど}の量をはかって;{正確:せいかく}に分けて;目で見て、{大体:だいたい}の量をはかって;手でさわって/ウ/「目」と「分量」に分けて考えよう。はかりを使わず、見た感じで量を決めること。
+
+むさぼるように/読書が{好:す}きなその少年は、[むさぼるように]次から次へと本を{読破:どくは}していった。/むやみやたらに;ゆっくり落ち着いて;あきずにほしがるように;そっとなまけるように/ウ/「次から次へと」がヒント。いくらでもほしがるように、夢中で読む様子。
+いわば/{景気:けいき}が{低迷:ていめい}している今は、[いわば]冬の時代だ。/よく考えると;やむをえず;たとえてみると;言わなくても/ウ/景気が悪い時を、寒い「冬」にたとえている。「言ってみれば」と同じ。
+{矛盾:むじゅん}/{実際:じっさい}にできないことを、できると{約束:やくそく}しているのです。なぜ、そんな[矛盾した]{態度:たいど}をとっているのでしょうか。/つじつまのあわないこと;いい{加減:かげん}で信用できないこと;さからって{反抗的:はんこうてき}なこと;大ざっぱでわからないこと/ア/「できない」のに「できる」と言っていて、話が合わない。何でもつきとおす矛（ほこ）と、何でもふせぐ盾（たて）の昔話からできた言葉。
+{制:せい}した/けんかをしようといきりたつ{仲間:なかま}を[制して]、話し合いでその場を{解決:かいけつ}した。/{制定:せいてい}した;{制限:せいげん}した;{制止:せいし}した;{制裁:せいさい}した/ウ/けんかをやめさせて話し合いにした。おさえて止めること。「制裁」は、ばつをあたえること。
+{本望:ほんもう}だ/{舞台:ぶたい}の上で死ねるなら、役者として[本望だ]。/思いがけないことだ;よい思い出になる;思い{残:のこ}すことはない;{希望:きぼう}がある/ウ/最後まで役者でいられるなら満足だ、という気持ち。ずっとの願いがかなって、満足していること。
+
+{案:あん}じて/おじは、長い間{音信不通:おんしんふつう}の{息子:むすこ}の身の上を、今も[案じて]いる。/心配して;いらいらして;{迷:まよ}って;苦しんで/ア/「音信不通」は、れんらくがないこと。息子がどうしているか、気にかけている。
+{由緒:ゆいしょ}ある/{彼:かれ}は、代々伝わる[由緒ある]{家柄:いえがら}の生まれだそうだ。/{謎:なぞ}めいた;{手柄:てがら}をたてた;{風雪:ふうせつ}にたえた;{立派:りっぱ}な{歴史:れきし}のある/エ/「代々伝わる」がヒント。昔から続いてきた、りっぱないわれがあること。
+ひなびた/山の中の、[ひなびた]{駅:えき}で列車を{降:お}りた。/上品な;{複雑:ふくざつ}な;{田舎:いなか}めいた;{単純:たんじゅん}な/ウ/「山の中の」がヒント。「ひな」は、都会からはなれた土地のこと。
+ありきたりの/{奇抜:きばつ}なアイデアを考えようとしたが、[ありきたりの]ものしか思い{浮:う}かばなかった。/{昔:むかし}からの;調子のいい;でたらめの;{珍:めずら}しくない/エ/「奇抜な」（とても変わっている）と反対の意味になる。どこにでもある、ふつうのもの。
+{面食:めんく}らう/{授業中:じゅぎょうちゅう}に先生が、{生徒:せいと}から授業に{関係:かんけい}のない{質問:しつもん}を受けて[面食らって]いた。/あまりにすばらしくてあわてる;何を言いたいのかわからず{困:こま}る;{攻撃:こうげき}を受けてあわてる;{突然:とつぜん}のことに{驚:おどろ}きとまどう/エ/急に関係のない質問が来た場面。思ってもいないことに、おどろいてあわてること。
+
+{普及:ふきゅう}/インターネットの[普及]は、社会の{情報化:じょうほうか}に大きな{影響:えいきょう}を{与:あた}えた。/{価値:かち}が{認:みと}められて使われること;いつまでもみんなに使われること;広く、多くの人に使われること;すべての人にいつも使われること/ウ/社会を変えるほど、多くの人に広まった。「すべての人」「いつも」は言いすぎ。
+やぶさかでない/{忙:いそが}しくて時間があまりないが、{被災者:ひさいしゃ}の{支援活動:しえんかつどう}に{参加:さんか}するのは[やぶさかでない]。/つかれてしまったわけではない;{拍手:はくしゅ}することはおしまない;{努力:どりょく}をおしまない;やけになっているのではない/ウ/「時間がないが」とあるので、それでもよろこんで参加する、ということ。「やぶさか」は、ためらったり物おしみしたりすること。
+ないがしろ/友達{付:づ}き合いを[ないがしろ]にすると、{困:こま}ったときにだれも助けてくれないよ。/軽く{扱:あつか}うこと;{制限:せいげん}をすること;深く考えること;聞き入れないこと/ア/助けてもらえなくなるのは、友達を大切にしなかったから。あってもないもののように、軽く見ること。
+せわしない/毎日いろいろな事件が次々と起こる。まったく[せわしない]世の中だ。/元気よい;そそっかしい;{素早:すばや}い;あわただしい/エ/「次々と起こる」がヒント。いそがしくて、落ち着かない様子。
+ただならぬ/夜、{寝:ね}ていると、{愛犬:あいけん}の[ただならぬ]声がしてきたので、何か{危険:きけん}なことがあったのかと急いで起きた。/{普通:ふつう}でない;{信:しん}じられないような;{決:けっ}して{許:ゆる}そうとしない;{怒:いか}りに{満:み}ちた/ア/危険を感じるような、いつもとちがう声。「ただ」はふつう、「ならぬ」は〜でない。
+</script>
+<script>
+(function(){"use strict";
+function _typeof(o) {"@babel/helpers - typeof";return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) {return typeof o;} : function (o) {return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o;}, _typeof(o);}function _slicedToArray(e, i) {return _iterableToArrayLimit(e, i) || _unsupportedIterableToArray(e, i) || _nonIterableRest();}function _nonIterableRest() {throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.");}function _unsupportedIterableToArray(t, e) {if (t) {if ("string" == typeof t) return _arrayLikeToArray(t, e);var o = {}.toString.call(t).slice(8, -1);return "Object" === o && t.constructor && (o = t.constructor.name), "Map" === o || "Set" === o ? Array.from(t) : "Arguments" === o || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(o) ? _arrayLikeToArray(t, e) : void 0;}}function _arrayLikeToArray(r, a) {(null == a || a > r.length) && (a = r.length);for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e];return n;}function _iterableToArrayLimit(r, l) {var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"];if (Array.isArray(r) && (null == t || t === ("undefined" != typeof Symbol && [][Symbol.iterator]) || t === []["@@iterator"])) return r;if (null != t) {var e,n,i,a,o = [],u = !0,f = !1;try {if (i = (t = t.call(r)).next, 0 === l) {if (Object(t) !== t) return;u = !1;} else for (; !(u = (e = i.call(t)).done) && (o.push(e.value), o.length !== l); u = !0);} catch (r) {f = !0, n = r;} finally {try {if (!u && null != (a = t.return) && (a = a.call(t), Object(a) !== a)) return;} finally {if (f) throw n;}}return o;}}
+{var _window$claude, _hot$snapshot;
+  var range = function range(n) {var a = [];for (var i = 0; i < n; i++) a.push(i);return a;};
+  var $ = function $(i) {return document.getElementById(i);},K = 'アイウエ',KN = '一二三四五六七八九十'.split(''),kan = function kan(n) {return n < 11 ? KN[n - 1] : '十' + KN[n - 11];};
+  var Q = [];$('data').textContent.trim().split(/\n\s*\n/).forEach(function (g, r) {return g.trim().split('\n').forEach(function (l, i) {var _l$split = l.split('/'),_l$split2 = _slicedToArray(_l$split, 5),w = _l$split2[0],s = _l$split2[1],o = _l$split2[2],a = _l$split2[3],h = _l$split2[4];Q.push({ id: r + 1 + '-' + (i + 1), r: r + 1, n: i + 1, w: w, s: s, o: o.split(';'), a: K.indexOf(a), h: h });});});
+  var by = {},R = range(19).map(function (i) {return i + 1;});
+  Q.forEach(function (q) {by[q.id] = q;});
+  var rb = function rb(s) {return s.replace(/\{(.+?):(.+?)\}/g, '<ruby>$1<rt>$2</rt></ruby>').replace(/\[/g, '<em>').replace(/\]/g, '</em>');},plain = function plain(s) {return s.replace(/\{(.+?):(.+?)\}/g, '$1$2').replace(/[\[\]]/g, '');};
+  var HANA = '<svg viewBox="-50 -50 100 100" aria-hidden="true" fill="none" class="hana" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2C-4-6-14 2-9 10-3 19 15 15 16 0 16-16-3-22-15-14-29-5-27 18-10 24 6 30 24 21 26 5"/><path d="' + range(9).map(function (i) {var p = function p(a, d) {return [Math.cos(a) * d, Math.sin(a) * d].map(function (v) {return v.toFixed(1);}).join(' ');},a = i * Math.PI * 2 / 9,b = a + Math.PI * 2 / 9;return (i ? '' : 'M' + p(a, 32)) + 'C' + p(a - .05, 54) + ' ' + p(b + .05, 54) + ' ' + p(b, 32);}).join('') + '"/></svg>';
+  var MARU = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M26 5C10 3 3 15 5 27 8 42 28 47 38 36 48 24 41 6 22 6"/></svg>';
+  var up = function up(e, a) {var n = e.target;while (n && n !== e.currentTarget) {if (n.getAttribute && n.getAttribute(a) != null) return n;n = n.parentNode;}return null;};
+  var P = { reset: 0, rec: {} },S = { v: 'home' },ref = null,ready = false,tm;
+  var LS = 'kotoba-drill',ld = function ld(k) {try {return JSON.parse(localStorage.getItem(k));} catch (_unused) {return null;}},sv = function sv(k, v) {try {localStorage.setItem(k, JSON.stringify(v));} catch (_unused2) {}};
+  var merge = function merge(o) {if (!o || _typeof(o) !== 'object') return;P.reset = Math.max(P.reset, +o.reset || 0);Object.keys(o.rec || {}).forEach(function (k) {var v = o.rec[k];if (by[k] && v && +v.t > 0 && (!P.rec[k] || v.t > P.rec[k].t)) P.rec[k] = { ok: v.ok ? 1 : 0, t: +v.t };});for (var k in P.rec) if (P.rec[k].t <= P.reset) delete P.rec[k];};
+  var same = function same(o) {return (+o.reset || 0) === P.reset && Object.keys(o.rec || {}).length === Object.keys(P.rec).length && Object.keys(P.rec).every(function (k) {var _o$rec$k;return ((_o$rec$k = o.rec[k]) === null || _o$rec$k === void 0 ? void 0 : _o$rec$k.t) === P.rec[k].t;});};
+  var busy = false,again = false;
+  var ON = '記録はあなたのアカウントに保存され、ほかの端末でもつづきができます。',OFF = 'アカウントに保存できませんでした。記録はこのブラウザに残っています。';
+  var _push = function push() {if (!ref || !ready) return;if (busy) {again = true;return;}busy = true;var end = function end(m) {note(m);busy = false;if (again) {again = false;_push();}};
+    try {ref.set(JSON.parse(JSON.stringify(P))).then(function () {return end(ON);}, function () {return end(OFF);});} catch (e) {end(OFF);}};
+  var save = function save() {sv(LS, P);clearTimeout(tm);tm = setTimeout(_push, 600);},note = function note(t) {return $('sync').textContent = t;};
+  var st = function st(q) {var r = P.rec[q.id];return r ? r.ok ? 'o' : 'x' : 'n';},weak = function weak() {return Q.filter(function (q) {return st(q) === 'x';});};
+  var shuf = function shuf(a) {a = a.slice();for (var i = a.length; i > 1;) {var j = Math.random() * i-- | 0;var _ref = [a[j], a[i]];a[i] = _ref[0];a[j] = _ref[1];}return a;};
+  var nextQ = function nextQ() {return Q.filter(function (q) {return st(q) === 'n';})[0] || weak()[0] || Q[0];};
+  function home() {var ok = Q.filter(function (q) {return st(q) === 'o';}).length,n = nextQ(),w = weak().length;$('cnt').textContent = ok;$('barI').style.width = ok / Q.length * 100 + '%';$('prev').innerHTML = rb(n.s);$('goNext').textContent = "第".concat(n.r, "回").concat(Object.keys(P.rec).length ? 'をやる' : 'からはじめる');$('goWeak').textContent = w ? "まちがい直し（".concat(w, "問）") : 'まちがい直し';$('goWeak').disabled = !w;
+    $('grid').innerHTML = R.map(function (r) {var qs = Q.filter(function (q) {return q.r === r;}),d = qs.every(function (q) {return st(q) === 'o';});return "<button data-r=\"".concat(r, "\" class=\"").concat(d ? 'done' : '', "\" aria-label=\"第").concat(r, "回 ").concat(qs.filter(function (q) {return st(q) === 'o';}).length, "問せいかい\"><b>第").concat(r, "回</b><span class=\"mk\">").concat(qs.map(function (q) {return "<i class=\"".concat(st(q), "\">").concat(st(q) === 'x' ? '×' : '', "</i>");}).join(''), "</span>").concat(d ? HANA : '', "</button>");}).join('');}
+  function show(v) {S.v = v;['home', 'quiz', 'result', 'words'].forEach(function (i) {$(i).hidden = i !== v;});({ home: home, quiz: quiz, result: result, words: words })[v]();}
+  var go = function go(v) {show(v);scrollTo(0, 0);};
+  function start(name, qs, mix) {S = { v: 'quiz', name: name, q: qs.map(function (q) {return q.id;}), i: 0, pick: [], ord: qs.map(function () {return mix ? shuf([0, 1, 2, 3]) : [0, 1, 2, 3];}) };go('quiz');}
+  var round = function round(r) {return start("第".concat(r, "回"), Q.filter(function (q) {return q.r === r;}));};
+  var good = function good(i) {return S.pick[i] === by[S.q[i]].a;};
+  function quiz() {var q = by[S.q[S.i]],p = S.pick[S.i],done = p != null;$('qname').textContent = S.name;$('qno').textContent = "".concat(S.i + 1, "／").concat(S.q.length, "問");
+    $('pos').innerHTML = S.q.map(function (_, i) {return "<i class=\"".concat(S.pick[i] == null ? '' : good(i) ? 'o' : 'x', " ").concat(i === S.i ? 'now' : '', "\"></i>");}).join('');
+    $('word').innerHTML = rb(q.w);$('sent').innerHTML = rb(q.s);
+    $('opts').innerHTML = S.ord[S.i].map(function (o, k) {var g = done && o === q.a,b = done && o === p && !g;return "<button data-o=\"".concat(o, "\" ").concat(done ? 'disabled' : '', " class=\"").concat(g ? 'good' : done ? 'dim' : '', "\"><span class=\"in3\"><span class=\"k\">").concat(K[k]).concat(g ? MARU : '', "</span><span>").concat(rb(q.o[o]), "</span><span class=\"tag\">").concat(g ? 'せいかい' : b ? '× えらんだ答え' : '', "</span></span></button>");}).join('');
+    $('fb').hidden = !done;if (done) {$('fb').innerHTML = "<h2>".concat(p === q.a ? 'せいかい！' : 'おしい！', "</h2><p>").concat(rb(q.h), "</p><button class=\"main\" id=\"nx\">").concat(S.i + 1 < S.q.length ? 'つぎの問題' : 'けっかを見る', "</button>");} else $('fb').innerHTML = '';}
+  function answer(o) {if (S.v !== 'quiz' || S.pick[S.i] != null) return;S.pick[S.i] = o;P.rec[S.q[S.i]] = { ok: good(S.i) ? 1 : 0, t: Date.now() };save();quiz();$('nx').focus({ preventScroll: true });$('fb').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });}
+  function next() {if (S.i + 1 < S.q.length) {S.i++;go('quiz');} else go('result');}
+  function result() {var n = S.q.length,ok = S.q.filter(function (_, i) {return good(i);}).length,bad = S.q.filter(function (_, i) {return !good(i);}).map(function (i) {return by[i];}),r = by[S.q[0]].r,rd = /^第/.test(S.name);
+    $('maru').innerHTML = ok === n ? HANA : '';$('rt').textContent = ok === n ? 'ぜんぶせいかい！' : ok >= n * .6 ? 'よくできました' : 'もう一度やってみよう';$('rs').innerHTML = "".concat(ok, "<small> ／").concat(n, "問 せいかい</small>");
+    $('rb').innerHTML = (bad.length ? "<button class=\"main\" id=\"again\">まちがえた".concat(bad.length, "問をやり直す</button>") : '') + (rd && r < 19 ? "<button class=\"".concat(bad.length ? '' : 'main', "\" id=\"nr\">第").concat(r + 1, "回へ</button>") : '') + '<button id="rh2">回をえらぶ</button>';
+    $('rh').textContent = bad.length ? 'おぼえておきたいことば' : '';$('rl').innerHTML = bad.map(card).join('');}
+  var card = function card(q) {return "<div><b>".concat(rb(q.w), "</b>").concat(rb(q.o[q.a]), "<span class=\"s\">").concat(rb(q.s), "</span></div>");};
+  var cover = true,open = {};
+  function words() {var t = $('q').value.trim(),f = $('f').value,l = Q.filter(function (q) {return (!f || st(q) === f) && (!t || (plain(q.w) + q.w.replace(/\{(.+?):(.+?)\}/g, '$1') + q.w.replace(/\{(.+?):(.+?)\}/g, '$2')).indexOf(t) >= 0);});$('hide').textContent = '意味：' + (cover ? 'かくす' : '見せる');$('hide').setAttribute('aria-pressed', cover);
+    $('wc').textContent = l.length ? "".concat(l.length, "語").concat(cover ? '　カードをおすと意味が出ます' : '') : 'あてはまることばがありません。';
+    $('wl').innerHTML = l.map(function (q) {var h = cover && !open[q.id];return "<button data-w=\"".concat(q.id, "\"><b>").concat(rb(q.w), "</b>").concat(h ? '<span class="cov">意味を見る</span>' : rb(q.o[q.a]), "<span class=\"s\">").concat(rb(q.s), "</span><span class=\"s\">第").concat(q.r, "回 ").concat(KN[q.n - 1], "問目</span></button>");}).join('');}
+  $('goNext').onclick = function () {return round(nextQ().r);};$('goRand').onclick = function () {return start('ランダム10問', shuf(Q).slice(0, 10), 1);};$('goWeak').onclick = function () {return start('まちがい直し', shuf(weak()), 1);};
+  $('grid').onclick = function (e) {var b = up(e, 'data-r');b && round(+b.dataset.r);};$('opts').onclick = function (e) {var b = up(e, 'data-o');b && !b.disabled && answer(+b.dataset.o);};
+  $('fb').onclick = function (e) {return e.target.id === 'nx' && next();};$('quit').onclick = function () {return go('home');};$('goWords').onclick = function () {return go('words');};$('back').onclick = function () {return go('home');};
+  $('rb').onclick = function (e) {var i = e.target.id,l = by[S.q[0]].r;if (i === 'again') start('まちがい直し', S.q.filter(function (_, k) {return !good(k);}).map(function (x) {return by[x];}), 1);if (i === 'nr') round(l + 1);if (i === 'rh2') go('home');};
+  $('q').oninput = $('f').onchange = words;$('hide').onclick = function () {cover = !cover;open = {};words();};
+  $('wl').onclick = function (e) {var b = up(e, 'data-w');if (!b || !cover) return;var i = b.dataset.w;open[i] = !open[i];words();document.querySelector("[data-w=\"".concat(i, "\"]")).focus({ preventScroll: true });};
+  var ru = ld(LS + '-ruby') !== 0;var setR = function setR() {document.body.classList[ru ? 'remove' : 'add']('noruby');$('ruby').textContent = 'ふりがな：' + (ru ? 'あり' : 'なし');$('ruby').setAttribute('aria-pressed', ru);};$('ruby').onclick = function () {ru = !ru;sv(LS + '-ruby', ru ? 1 : 0);setR();};setR();
+  var arm;$('reset').onclick = function () {if (!arm) {$('reset').textContent = 'ほんとうにけす（元にもどせません）';arm = setTimeout(function () {arm = 0;$('reset').textContent = '記録をけす';}, 5000);return;}clearTimeout(arm);arm = 0;$('reset').textContent = '記録をけす';P = { reset: Date.now(), rec: {} };save();home();};
+  addEventListener('keydown', function (e) {if (S.v !== 'quiz' || e.ctrlKey || e.metaKey || e.altKey) return;var k = '1234'.indexOf(e.key);if (k >= 0 && S.pick[S.i] == null) answer(S.ord[S.i][k]);});
+  merge(ld(LS));
+  var boot = function boot(d) {var _d$q$every, _d$q;if (d && d.q && (_d$q$every = (_d$q = d.q).every) !== null && _d$q$every !== void 0 && _d$q$every.call(_d$q, function (i) {return by[i];}) && d.q.length) S = d;show(S.v && (S.v === 'home' || S.v === 'words' || S.q) ? S.v : 'home');};
+  show('home');var hot = (_window$claude = window.claude) === null || _window$claude === void 0 ? void 0 : _window$claude.hot;hot === null || hot === void 0 || (_hot$snapshot = hot.snapshot) === null || _hot$snapshot === void 0 || _hot$snapshot.call(hot, function () {return S;});hot !== null && hot !== void 0 && hot.ready ? hot.ready(function (d) {return (d === null || d === void 0 ? void 0 : d.v) && boot(d);}) : (hot === null || hot === void 0 ? void 0 : hot.data) && boot(hot.data);
+  try {if (window.claude && claude.use && window.Promise) Promise.all([claude.use('db'), claude.use('user')]).then(function (c) {var db = c[0],user = c[1];if (!db || !user) return;
+      return user.id().then(function (id) {if (!id) return;ref = db.doc('data/users/' + id + '/progress');
+        ref.onSnapshot(function (s) {var _s$metadata;var o = s.exists ? s.data() : null;merge(o);sv(LS, P);if (S.v === 'home') home();if (!((_s$metadata = s.metadata) !== null && _s$metadata !== void 0 && _s$metadata.fromCache)) {ready = true;note(ON);if (!same(o || {})) _push();}}, function () {});});}).catch(function () {});} catch (e) {}
+}
+})();
+</script></body></html>
