@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>つるかめ算れんしゅう</title>
+<meta name="claude:search" content="つるかめ算（鶴亀算）の練習アプリ。足の数の変化を調べる「表でとく」、長方形の面積図で考える「図でとく」、5つの式の答えを数字ボタンで入れる「式でとく」、ヒントを使いながら式を全部自分で書く「式を作る」の4つの方法を選べ、問題は毎回自動で作られる。水色の池に白いつると緑のかめがならぶ、小学生向けの算数ドリル・クイズ。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<!-- 古いブラウザ向け: スクリプトはES5だけ、レイアウトはflexと余白だけで書く（grid・gap・light-dark()などは使わない） -->
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#12303a;--soft:#4a6670;--pond:#6fcbd8;--pond2:#4fb5c6;--redt:#c02a16;--line:#b9d3d9;--pale:#e2f5f8}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0b2730;--ink:#eef8fa;--soft:#a9c6ce;--pond:#0f5263;--pond2:#0b4352;--redt:#ff9580;--line:#3b636f;--pale:#123a46}}
+:root[data-theme=light]{color-scheme:light;--bg:#fff;--ink:#12303a;--soft:#4a6670;--pond:#6fcbd8;--pond2:#4fb5c6;--redt:#c02a16;--line:#b9d3d9;--pale:#e2f5f8}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b2730;--ink:#eef8fa;--soft:#a9c6ce;--pond:#0f5263;--pond2:#0b4352;--redt:#ff9580;--line:#3b636f;--pale:#123a46}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;-webkit-text-size-adjust:100%}
+.in{max-width:920px;margin:0 auto;padding-left:16px;padding-right:16px}
+button,input{font:inherit;color:inherit;margin:0;-webkit-appearance:none;appearance:none}å
+button{cursor:pointer;min-height:48px;border-radius:24px;border:2px solid var(--line);background:var(--bg);font-weight:700;padding:6px 20px}
+:focus-visible{outline:3px solid #d5301a;outline-offset:2px}
+.go{background:#d5301a;border-color:#d5301a;color:#fff}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{padding-top:16px;padding-bottom:20px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}
+h1{font-size:21px;font-weight:900;margin:0 16px 0 0}
+#score{margin:0;font-size:15px;color:var(--soft)}
+#lv{display:flex;margin:12px -4px 20px}
+#lv button{flex:1 1 0%;margin:0 4px;padding:6px 4px}
+@media(max-width:600px){#lv button{font-size:15px;padding-left:0;padding-right:0}}
+#lv [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+#q{font-size:24px;font-size:clamp(21px,3.4vw,30px);line-height:1.55;font-weight:700;margin:0;text-wrap:pretty;word-break:auto-phrase}
+#q b{color:var(--redt);font-weight:900;font-size:1.2em}
+</style>
+<header class="in">
+  <div class="top"><h1>つるかめ算れんしゅう</h1><p id="score"></p></div>
+  <div id="lv" role="group" aria-label="レベル"><button type="button" id="lv0">表でとく</button><button type="button" id="lv1">図でとく</button><button type="button" id="lv2">式でとく</button><button type="button" id="lv3">式を作る</button></div>
+  <p id="q"></p>
+</header>
+
+<style>
+#pond{background:var(--pond);background:linear-gradient(var(--pond),var(--pond2));padding:18px 0 24px}
+#tip{margin:0 0 8px;font-weight:700;text-align:center}
+#set{display:flex;flex-wrap:wrap;justify-content:center;max-width:760px;margin:0 auto}
+.c{width:104px;height:124px;margin:5px;padding:4px;border-radius:20px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center}
+.c svg{width:100%;height:100%;display:block}
+#now{margin:14px 0 0;text-align:center;font-weight:700}
+#now b{white-space:nowrap;font-size:32px;font-weight:900;line-height:1.2}
+#set.s .c{width:56px;height:66px;margin:2px;border-radius:12px;padding:2px}
+#tb{max-width:640px;margin:14px auto 0}
+#cols{display:flex;background:var(--bg);border-radius:16px;padding:6px 6px 34px}
+.col{flex:1 1 0%;display:block;position:relative;min-height:0;padding:0;border:2px solid transparent;border-radius:12px;background:none;font-weight:700;font-size:18px;text-align:center}
+.col span{display:block;height:44px;line-height:44px;border-top:1px solid var(--line);white-space:nowrap}
+.col span:first-child{border-top-color:transparent}
+.col .l{font-weight:900}
+.col.h{flex:0 0 48px;font-size:16px}
+.col.on{border-color:#d5301a;background:var(--pale)}
+button.col:disabled{cursor:default;color:inherit;opacity:1}
+.col i{position:absolute;left:0;bottom:-30px;-webkit-transform:translateX(-50%);transform:translateX(-50%);font-style:normal;font-weight:900;font-size:15px;line-height:24px;color:var(--redt);white-space:nowrap}
+.col.h i{left:50%;color:var(--soft)}
+#fig{max-width:640px;margin:0 auto;background:var(--bg);border-radius:16px;padding:8px}
+#fig svg{display:block;width:100%}
+#fig text{fill:var(--ink);font-size:16px;font-weight:700}
+#fig .v{font-size:19px;font-weight:900}
+#fig text.hot{fill:var(--redt)}
+#fig rect,#fig path{stroke:var(--ink);stroke-width:2;fill:none}
+#fig rect.lo{fill:var(--pale)}
+#fig rect.hi{fill:#8fc65a;fill-opacity:.45}
+#fig path.g{stroke-width:1;stroke-opacity:.35}
+#fig rect.hot,#fig path.hot{stroke:#d5301a;stroke-width:4}
+#note{max-width:640px;margin:0 auto;background:var(--bg);border-radius:16px;padding:14px 16px;font-weight:700}
+#note ol{margin:0 0 10px;padding:0 0 0 30px;font-size:21px;font-weight:900}
+#note li{border-bottom:1px solid var(--line);padding:4px 0}
+#note button{border-radius:12px;padding:4px 10px;font-weight:900;font-size:22px}
+#note .on{border:3px solid #d5301a}
+#note .ex{display:block;width:100%;min-height:56px;text-align:left;white-space:nowrap}
+#note .long{font-size:17px}
+#note .ph{font-size:16px;font-weight:700;color:var(--soft)}
+#note .an{display:flex;flex-wrap:wrap;align-items:center;margin:12px 0 0}
+#note .an button{width:60px;margin:0 6px}
+#note .an span{margin-right:12px;white-space:nowrap}
+#note .hi{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:var(--pale)}
+#note .hi b{display:block;font-size:22px;font-weight:900}
+.sw{display:flex;flex-wrap:wrap;justify-content:center;margin:9px -5px 0}
+.sw button{margin:5px}
+.sw button:disabled{opacity:.5;cursor:default}
+@media(max-width:600px){.c{width:76px;height:92px;margin:3px}#set.s .c{width:42px;height:50px}.col{font-size:16px}.col.h{flex-basis:40px;font-size:14px}.sw button{padding-left:14px;padding-right:14px}}
+</style>
+<section id="pond"><div class="in"><p id="tip"></p><div id="set"></div>
+  <div id="fig"></div><div id="note"></div>
+  <div id="tb"><div id="cols"></div><div class="sw"><button type="button" id="bk">1つ前にもどす</button><button type="button" id="nx">つるを1匹、かめにかえる</button></div></div>
+  <p id="now"></p></div></section>
+
+<style>
+#main{padding-top:20px;padding-bottom:48px}
+#pad{display:flex;flex-wrap:wrap;max-width:468px;margin:0 auto 14px}
+#pad button{width:20%;width:calc(20% - 8px);margin:4px;min-height:54px;padding:0;border-radius:16px;font-size:24px;font-weight:900;touch-action:manipulation}
+#pad button:active{background:var(--pale)}
+#pad #del{width:calc(40% - 8px);font-size:18px}
+#pad #dec{width:calc(60% - 8px);font-size:20px}
+#pad .op{display:none}
+#pad.full .op{display:block}
+#pad.full #del{width:calc(20% - 8px);font-size:14px}
+#pad.full #dec{width:calc(40% - 8px)}
+#pad #dec:active{background:#a82310}
+.act{display:flex;flex-wrap:wrap;justify-content:center;margin:0 -5px}
+.act button{margin:5px}
+#ok{min-width:170px}
+#msg{min-height:1.6em;margin:16px 0;text-align:center;font-weight:700;font-size:19px}
+#msg.ok{color:var(--redt);font-size:24px;font-weight:900}
+#steps{list-style:none;margin:0;padding:0}
+#steps.up{margin-bottom:18px}
+#steps li{background:var(--pale);border-radius:16px;margin-bottom:8px;padding:12px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center}
+#steps li>:first-child{margin-right:20px}
+#steps .cur{border:3px solid #d5301a;background:var(--bg)}
+#steps input{width:72px;height:50px;margin:0 6px;padding:0;text-align:center;font-size:24px;font-weight:900;border:2px solid #d5301a;border-radius:12px;background:var(--bg)}
+#steps b{font-size:22px;font-weight:900;white-space:nowrap}
+</style>
+<div id="main" class="in" role="main"><form id="fm">
+  <div id="pad" role="group" aria-label="数字ボタン"><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button><button type="button" data-n="5">5</button><button type="button" data-n="6">6</button><button type="button" data-n="7">7</button><button type="button" data-n="8">8</button><button type="button" data-n="9">9</button><button type="button" data-n="0">0</button><button type="button" class="op" data-n="＋" aria-label="たす">＋</button><button type="button" class="op" data-n="−" aria-label="ひく">−</button><button type="button" class="op" data-n="×" aria-label="かける">×</button><button type="button" class="op" data-n="÷" aria-label="わる">÷</button><button type="button" class="op" data-n="＝" aria-label="は">＝</button><button type="button" class="op" data-n="(" aria-label="かっこ">(</button><button type="button" class="op" data-n=")" aria-label="かっことじ">)</button><button type="button" id="del">1字消す</button><button type="button" class="go" id="dec">決定</button></div>
+  <div class="act"><button type="submit" class="go" id="ok">答え合わせ</button><button type="button" id="hint">ヒント</button><button type="button" id="skip">ほかの問題</button></div>
+</form>
+<p id="msg" role="status"></p>
+<ol id="steps"></ol></div>
+
+<script>
+(function(){
+'use strict';
+function $(i){return document.getElementById(i)}
+function R(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function on(id,ev,fn){$(id).addEventListener(ev,fn,false)}
+// クリックされた場所から、いちばん近いボタンをさがす
+function btn(e,root){var x=e.target;while(x&&x!==root){if(x.nodeName==='BUTTON')return x;x=x.parentNode}return null}
+function text(id,v){$(id).textContent=v}
+
+var crane='<svg viewBox="0 0 100 120" aria-hidden="true"><g fill="none" stroke="#d5301a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M45 78V112h-9M61 78V112h-9"/></g><path d="M78 50q18 8 17 28-16-2-26-12z" fill="#12303a"/><path d="M30 60q8-18 32-16 20 2 26 16-8 22-34 22-20 0-24-22z" fill="#fff"/><path d="M34 68q12 14 32 12 14-2 20-14-2 16-32 16-14 0-20-14z" fill="#cfe3e8"/><path d="M36 62Q20 46 30 24" fill="none" stroke="#12303a" stroke-width="9" stroke-linecap="round"/><path d="M36 62Q26 52 26 42" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="M24 18 4 26l20 3z" fill="#e9b93a"/><circle cx="30" cy="21" r="10" fill="#fff"/><path d="M21 16a10 10 0 0 1 18 0q-9-4-18 0z" fill="#d5301a"/><circle cx="27" cy="22" r="2" fill="#12303a"/></svg>';
+var turtle='<svg viewBox="0 0 100 120" aria-hidden="true"><g stroke="#d5301a" stroke-width="10" stroke-linecap="round"><path d="M30 86v20M44 88v18M62 88v18M77 86v20"/></g><path d="M86 82l12 6-14 4z" fill="#8fc65a"/><path d="M24 84Q8 84 6 68q0-12 11-12t12 12z" fill="#8fc65a"/><circle cx="13" cy="66" r="2.4" fill="#12303a"/><path d="M20 88Q20 44 55 44t35 44z" fill="#2f7d43"/><path d="M74 51q16 12 16 37H72q8-18 2-37z" fill="#22643a"/><g fill="#58a75c"><path d="M46 53h17l6 13-14 9-15-9z"/><path d="M33 64l5 8-4 10h-8q1-11 7-18zM44 77l11 4 11-4 2 5H42z"/></g><rect x="17" y="83" width="76" height="8" rx="4" fill="#8fc65a"/></svg>';
+// va,vb: 1匹あたりの足の数
+var t={a:'つる',b:'かめ',va:2,vb:4};
+// lv: 0=表 1=図 2=式 3=式を作る / n: 全部の数 / y: かめの数 / st: いまの式 / h: ヒント
+// 式を作る: ln=書いた式 / xa,ya=答えのつる,かめ / f=入力中のわく(0=式 1=つる 2=かめ) / hi=ヒント表示中
+var S={v:2,ln:[],xa:'',ya:'',f:0,hi:0,lv:0,n:5,y:2,cells:[0,0,0,0,0],ia:'',o:0,st:0,h:0,done:0,msg:'',ok:0,good:0,run:0};
+
+function save(){try{localStorage.setItem('tsurukame',JSON.stringify({v:2,good:S.good,lv:S.lv}))}catch(e){}}
+function total(){return (S.n-S.y)*t.va+S.y*t.vb}
+function countB(){var i,c=0;for(i=0;i<S.cells.length;i++)if(S.cells[i]===1)c++;return c}
+// y匹をかめにする。「表でとく」は左から、ほかは右から変わる
+function fill(y){S.cells=[];for(var i=0;i<S.n;i++)S.cells.push((S.lv===0?i<y:i>=S.n-y)?1:0)}
+function make(){
+  var old=S.n+','+S.y,i=0;
+  do{S.n=S.lv===0?R(4,7):S.lv===1?R(5,9):R(6,12);S.y=R(1,S.n-1)}while(S.n+','+S.y===old&&i++<20);
+  fill(0);
+  S.ia=S.msg=S.xa=S.ya='';S.ln=[];S.f=S.hi=S.o=S.st=S.h=S.done=S.ok=0;
+}
+function steps(){
+  var n=S.n,tot=total(),X=n*2,D=tot-X,g=S.lv===1;
+  return [
+   [g?'下の長方形は、たて2本、よこ'+n+'匹。広さ（足の数）は？':'もし、'+n+'匹全部が「つる」だったら、足は？','2×'+n,X,'本'],
+   [g?'図全体の広さは'+tot+'本。上の長方形の広さは？':'本当の足は'+tot+'本。どれだけ足りない？',tot+'−'+X,D,'本'],
+   [g?'上の長方形のたては、かめとつるの足の差。何本？':'「つる」を1匹「かめ」にかえると、いくつふえる？','4−2',2,'本'],
+   [g?'上の長方形のよこは？ これが「かめ」の数':'足りない分をうめるには、何匹かえればいい？ これが「かめ」の数',D+'÷2',S.y,'匹'],
+   [g?'のこりのよこが「つる」の数':'のこりが「つる」の数',n+'−'+S.y,n-S.y,'匹']];
+}
+// 面積図。たて=1匹の足の数、よこ=匹数、広さ=足の数。とけるまで境目は仮の位置にかく
+function drawFig(){
+  var n=S.n,done=!!S.done,st=done?5:S.st,L=60,W=280,xs=L+W*(done?(n-S.y)/n:.5),D=S.y*2,i,x,g='';
+  function hot(k){return st===k?' hot':''}
+  function tx(x,y,an,cls,v){return '<text x="'+x+'" y="'+y+'" text-anchor="'+an+'" class="'+cls+'">'+v+'</text>'}
+  function val(k,v,u){return (st>k?v:'？')+u}
+  if(done){
+    for(i=1;i<n;i++){x=L+W*i/n;g+='M'+x+' '+(i>n-S.y?62:126)+'V190'}
+    g='<path class="g" d="'+g+'M'+L+' 158H340M'+xs+' 94H340"/>';
+  }
+  $('fig').innerHTML='<svg viewBox="0 0 400 252" role="img" aria-label="面積図。つるは高さ2本、かめは高さ4本、よこはあわせて'+n+'匹">'
+    +'<rect class="hi" x="'+xs+'" y="62" width="'+(340-xs)+'" height="64"/><rect class="lo" x="'+L+'" y="126" width="'+W+'" height="64"/>'+g
+    +(st===0?'<rect class="hot" x="'+L+'" y="126" width="'+W+'" height="64"/>':'')
+    +(st===1?'<rect class="hot" x="'+xs+'" y="62" width="'+(340-xs)+'" height="64"/>':'')
+    +'<path class="'+hot(2)+'" d="M'+xs+' 62V126"/>'
+    +(st===3?'<path class="hot" d="M'+xs+' 190H340M'+xs+' 62H340"/>':'')+(st===4?'<path class="hot" d="M'+L+' 190H'+xs+'"/>':'')
+    +tx(200,24,'middle','','全体の広さ＝足 '+total()+'本')
+    +tx(52,164,'end','','2本')+tx(348,132,'start','','4本')
+    +tx(xs-8,100,'end',hot(2),val(2,2,'本'))
+    +tx(200,165,'middle','v'+hot(0),val(0,n*2,'本'))+tx((xs+340)/2,101,'middle','v'+hot(1),val(1,D,'本'))
+    +tx(L,212,'start',hot(4),'つる '+val(4,n-S.y,'匹'))+tx(340,212,'end',hot(3),'かめ '+val(3,S.y,'匹'))
+    +'<path d="M'+L+' 222v8H340v-8"/>'+tx(200,248,'middle','','あわせて'+n+'匹')+'</svg>';
+}
+// 書かれた式を計算する。正しい形でなければnull。ops には計算の順に [記号,左,右] が入る
+function calc(str){
+  var p=0,ops=[],bad=false;
+  function run(o,a,b){ops.push([o,a,b]);return o==='＋'?a+b:o==='−'?a-b:o==='×'?a*b:a/b}
+  function atom(){
+    var m,v;
+    if(str.charAt(p)==='('){p++;v=sum();if(str.charAt(p)!==')')bad=true;p++;return v}
+    m=/^[0-9]+/.exec(str.slice(p));if(!m){bad=true;p++;return 0}
+    p+=m[0].length;return +m[0];
+  }
+  function mul(){var v=atom(),o;while((o=str.charAt(p))==='×'||o==='÷'){p++;v=run(o,v,atom())}return v}
+  function sum(){var v=mul(),o;while((o=str.charAt(p))==='＋'||o==='−'){p++;v=run(o,v,mul())}return v}
+  var v=sum();
+  return bad||p!==str.length||!ops.length?null:{v:v,ops:ops};
+}
+// 式が何を求めたものかを調べる。a=全部つるの足 b=足りない足 A=全部かめの足 B=多い足 d=足の差 H=足の半分 x=つる y=かめ
+function kind(c){
+  var n=S.n,y=S.y,x=n-y,tot=total(),a=2*n,A=4*n,i,q,o=c.ops[0],
+    L=[['×',2,n,'a'],['×',n,2,'a'],['−',tot,a,'b'],['×',4,n,'A'],['×',n,4,'A'],['−',A,tot,'B'],['−',4,2,'d'],
+       ['÷',tot-a,2,'y'],['−',n,y,'x'],['÷',A-tot,2,'x'],['−',n,x,'y'],['÷',tot,2,'H'],['−',tot/2,n,'y']];
+  if(c.ops.length>1)return c.v===y?'y':c.v===x?'x':c.v===tot-a?'b':c.v===A-tot?'B':'';
+  for(i=0;i<L.length;i++){q=L[i];if(q[0]===o[0]&&q[1]===o[1]&&q[2]===o[2])return q[3]}
+  return '';
+}
+function has(k){for(var i=0;i<S.ln.length;i++)if(S.ln[i].k===k)return true;return false}
+// これまでに書いた式のつづきになるヒント [考え方, 式]
+function nextHint(){
+  var n=S.n,x=n-S.y,tot=total(),q=steps(),k;
+  if(has('x')&&has('y'))return ['式はもうそろったよ。つると かめの数を、答えのわくに入れよう',''];
+  if(has('y'))k=q[4];
+  else if(has('x'))k=['のこりが「かめ」の数',n+'−'+x];
+  else if(has('H'))k=['足を半分にすると、つるは1本、かめは2本。匹数より多い分が「かめ」の数',tot/2+'−'+n];
+  else if((has('A')||has('B'))&&!has('a')&&!has('b')){
+    k=!has('B')?['本当の足は'+tot+'本。どれだけ多い？',4*n+'−'+tot]
+      :!has('d')?['「かめ」を1匹「つる」にかえると、いくつへる？','4−2']
+      :['多い分をへらすには、何匹かえればいい？ これが「つる」の数',(4*n-tot)+'÷2'];
+  }else k=has('b')?(has('d')?q[3]:q[2]):has('a')?q[1]:q[0];
+  return [k[0],k[1]+'＝□'];
+}
+function drawNote(){
+  var done=!!S.done,h='',i,p;
+  function box(f,v,cls,label){return done?'<b>'+v+'</b>':'<button type="button" id="f'+f+'" data-f="'+f+'" class="'+cls+(S.f===f?' on':'')+'" aria-pressed="'+(S.f===f)+'" aria-label="'+label+' '+v+'">'+(v||(f?'&nbsp;':'<span class="ph">ここに式と答えを書こう</span>'))+'</button>'}
+  for(i=0;i<S.ln.length;i++)h+='<li>'+S.ln[i].s+'</li>';
+  h=h?'<ol>'+h+'</ol>':'';
+  if(!done)h+=box(0,S.ia,'ex'+(S.ia.length>13?' long':''),'式');
+  if(S.hi&&!done){p=nextHint();h+='<p class="hi">ヒント：'+p[0]+(p[1]?'<b>'+p[1]+'</b>':'')+'</p>'}
+  $('note').innerHTML=h+'<div class="an"><span>答え</span>つる'+box(1,S.xa,'','つるの数')+'<span>匹</span>かめ'+box(2,S.ya,'','かめの数')+'匹</div>';
+}
+function drawTable(B){
+  var o=S.done?S.n:S.o,i,l,h='<div class="col h"><span>つる</span><span>かめ</span><span class="l">足</span><i>変化</i></div>';
+  for(i=0;i<=S.n;i++){
+    l=S.n*2+i*2;
+    h+=i>o?'<div class="col"><span>&nbsp;</span><span>&nbsp;</span><span>&nbsp;</span></div>'
+      :'<button type="button" id="c'+i+'" data-i="'+i+'" class="col'+(i===B?' on':'')+'"'+(S.done?' disabled':'')+' aria-pressed="'+(i===B)+'" aria-label="つる'+(S.n-i)+'匹、かめ'+i+'匹、足'+l+'本"><span>'+(S.n-i)+'</span><span>'+i+'</span><span class="l">'+l+'</span>'+(i?'<i>＋2</i>':'')+'</button>';
+  }
+  $('cols').innerHTML=h;
+  $('bk').disabled=!!S.done||!B;$('nx').disabled=!!S.done||B===S.n;
+}
+function draw(){
+  var pic=S.lv===0,fig=S.lv===1,free=S.lv===3,done=!!S.done,B=countB(),A=S.n-B,i,h,x,tip='',st,len,up=!pic&&!done;
+  for(i=0;i<4;i++)$('lv'+i).setAttribute('aria-pressed',i===S.lv?'true':'false');
+  text('score','正解 '+S.good+'問　れんぞく '+S.run+'問');
+  $('q').innerHTML='つると かめが、あわせて<b>'+S.n+'匹</b>います。足は全部で<b>'+total()+'本</b>です。つると かめは、それぞれ何匹いますか？';
+  if(done)tip=free?'自分の式と、下のとき方をくらべてみよう':fig?'本当の長さでかいた図（1マスが足1本）':'答えの絵';
+  else if(pic)tip=B?'つるが1匹へって、かめが1匹ふえると、足は2本ふえるよ':'まず、全部つるだったら？ 1匹ずつ かめにかえてみよう';
+  else if(free)tip='つるの足は2本、かめの足は4本。式を自分で書いてみよう';
+  else if(fig)tip=S.st?'赤いところに注目して、下の式をとこう':'たては1匹の足の数、よこは匹数。広さが足の数になるよ';
+  else tip=S.st?'下の式のつづきをといてみよう':'全部つるだと考えて、下の式の□に数を入れよう';
+  text('tip',tip);
+  h='';
+  for(i=0;i<S.cells.length;i++){x=S.cells[i];h+='<div class="c" role="img" aria-label="'+(x?t.b:t.a)+'">'+(x?turtle:crane)+'</div>'}
+  $('set').className=pic||free?'s':'';$('set').innerHTML=fig||(free&&!done)?'':h;
+  $('note').hidden=!free;if(free)drawNote();
+  $('fig').hidden=!fig;if(fig)drawFig();
+  $('tb').hidden=!pic;if(pic)drawTable(B);
+  $('now').innerHTML=pic||done||(!fig&&!free&&S.st)?'つる '+A+'匹・かめ '+B+'匹　足は <b>'+(A*t.va+B*t.vb)+'本</b>':'';
+  $('pad').hidden=!up;$('pad').className=free?'full':'';$('ok').hidden=up;
+  text('ok',done?'次の問題へ':'答え合わせ');
+  $('hint').hidden=$('skip').hidden=done;
+  text('hint',free?'ヒント':!pic?'この式の答えを見る':S.h===0?'ヒント':S.h<3?'次のヒント':'答えを見る');
+  text('msg',S.msg);$('msg').className=S.ok?'ok':'';
+  // 「図でとく」「式でとく」のあいだは、式とメッセージを数字ボタンの上に置く
+  var ol=$('steps'),m=$('main');
+  if(up!==(ol.className==='up')){
+    ol.className=up?'up':'';
+    if(up){m.insertBefore(ol,$('fm'));m.insertBefore($('msg'),$('fm'))}
+    else{m.appendChild($('msg'));m.appendChild(ol)}
+  }
+  st=steps();len=done?5:free?0:pic?S.h:S.st+1;h='';
+  for(i=fig&&up?S.st:0;i<len;i++)h+=up&&i===S.st
+    ?'<li class="cur"><label for="is">'+st[i][0]+'</label><b>'+st[i][1]+'＝<input id="is" type="text" readonly value="'+S.ia+'">'+st[i][3]+'</b></li>'
+    :'<li><span>'+st[i][0]+'</span><b>'+st[i][1]+'＝'+st[i][2]+st[i][3]+'</b></li>';
+  ol.innerHTML=h;
+}
+function win(m){S.done=S.ok=1;S.good++;S.msg=m}
+function checkStep(){
+  if(S.ia==='')S.msg='□に数を入れてね';
+  else if(+S.ia!==steps()[S.st][2]){S.msg='おしい！ もう一度計算してみよう';S.run=0}
+  else{
+    S.st++;S.ia='';S.msg='そのとおり！ 次の式へ';
+    if(S.st===5){fill(S.y);S.run=S.h?0:S.run+1;win('正解！ つる'+(S.n-S.y)+'匹、かめ'+S.y+'匹');save()}
+  }
+  draw();
+}
+function checkFree(){
+  var p,c,v,i,ok=false,a,b,df;
+  if(S.f===0){
+    p=S.ia.split('＝');
+    if(S.ia==='')S.msg='式を書いてから、決定をおそう';
+    else if(p.length===1)S.msg='「＝」と答えも書こう';
+    else if(p.length>2||!/^[0-9]+$/.test(p[1])||!(c=calc(p[0])))S.msg='式の形をたしかめよう。れい：3×5＝15';
+    else if(c.v!==+p[1]){S.msg='おしい！ 計算をもう一度たしかめよう';S.run=0}
+    else{
+      v=kind(c);S.ln.push({s:S.ia,k:v,v:c.v});S.ia='';
+      if(v)S.hi=0;
+      S.msg=v?'いいね！ その式は役に立つよ':'計算は合っているよ。この式で何が分かるか、考えてみよう';
+      if(has('x')&&has('y')){S.f=1;S.msg='つると かめの数が分かったね。答えに入れよう'}
+    }
+    draw();return;
+  }
+  if(S.xa===''||S.ya===''){
+    if(S.f===1&&S.xa!=='')S.f=2;else if(S.f===2&&S.ya!=='')S.f=1;else S.msg='数を入れてから、決定をおそう';
+    draw();return;
+  }
+  a=+S.xa;b=+S.ya;df=total()-a*2-b*4;
+  for(i=0;i<S.ln.length;i++)if(S.ln[i].v===S.n-S.y||S.ln[i].v===S.y)ok=true;
+  if(!ok){S.f=0;S.msg='答えを求める式も書いてみよう。こまったらヒントをおそう'}
+  else if(a+b!==S.n){S.f=1;S.run=0;S.msg='おしい！ あわせて'+(a+b)+'匹になっているよ'}
+  else if(df){S.f=1;S.run=0;S.msg=a===S.y?'おしい！ つると かめが反対かもしれないよ':'おしい！ それだと足は'+(total()-df)+'本になるよ'}
+  else{fill(S.y);S.run=S.h?0:S.run+1;win('正解！ つる'+a+'匹、かめ'+b+'匹');save()}
+  draw();
+}
+function check(){
+  if(S.done){make();draw();return}
+  if(S.lv===3){checkFree();return}
+  if(S.lv){checkStep();return}
+  var b=countB(),df=total()-(S.n-b)*t.va-b*t.vb;
+  if(!df){S.run++;win('正解！');save()}
+  else{S.run=0;S.msg=df>0?'おしい！ 足があと'+df+'本足りないよ':'おしい！ 足が'+(-df)+'本多いよ'}
+  draw();
+}
+var F=['ia','xa','ya'];
+function push(n){
+  if(S.lv===3){
+    if(S.f&&!/^[0-9]$/.test(n))S.msg='ここには数だけを入れてね。式は上のわくに書こう';
+    else{S[F[S.f]]=(S[F[S.f]]+n).slice(0,S.f?2:22);S.msg=''}
+    draw();return;
+  }
+  S.ia=((S.ia==='0'?'':S.ia)+n).slice(0,3);S.msg='';draw()}
+function del(){var k=S.lv===3?F[S.f]:'ia';S[k]=S[k].slice(0,-1);S.msg='';draw()}
+function column(b){fill(b);S.o=Math.max(S.o,b);S.msg='';draw()}
+function start(d){
+  var o;
+  // 前の版の番号（1=式、2=おうよう）を、いまの番号に直す
+  function lvOf(x){return x.v===2?(x.lv===1||x.lv===2||x.lv===3?x.lv:0):x.lv===1?2:0}
+  if(d&&d.S&&d.S.v===2){S=d.S;if(!S.ln){S.ln=[];S.xa=S.ya='';S.f=S.hi=0}}
+  else{
+    try{o=JSON.parse(localStorage.getItem('tsurukame'))}catch(e){}
+    if(d&&d.S)o=d.S;
+    if(o){S.good=+o.good||0;S.run=+o.run||0;S.lv=lvOf(o)}
+    make();
+  }
+  on('fm','submit',function(e){e.preventDefault();check()});
+  on('lv','click',function(e){var b=btn(e,this);if(b){S.lv=+b.id.slice(2);make();save();draw()}});
+  on('cols','click',function(e){var b=btn(e,this),id;if(b&&!b.disabled){id=b.id;column(+b.getAttribute('data-i'));$(id).focus()}});
+  on('nx','click',function(){column(countB()+1)});
+  on('bk','click',function(){column(countB()-1)});
+  on('skip','click',function(){make();draw()});
+  on('hint','click',function(){
+    if(S.lv===3){S.h=S.hi=1;S.msg=''}
+    else if(S.lv){S.h=1;S.ia=''+steps()[S.st][2];S.msg='答えを入れたよ。式とくらべて、決定をおそう'}
+    else if(S.h<3){S.h++;if(S.h===1)fill(0);S.msg=''}
+    else{S.done=1;S.run=0;fill(S.y);S.msg='とき方を見て、次の問題でためしてみよう'}
+    draw();
+  });
+  on('note','click',function(e){var b=btn(e,this),id;if(b){id=b.id;S.f=+b.getAttribute('data-f');S.msg='';draw();if(!e.detail)$(id).focus()}});
+  on('pad','click',function(e){
+    var b=btn(e,this);if(!b)return;
+    if(b.id==='dec')check();else if(b.id==='del')del();else push(b.getAttribute('data-n'));
+    if(e.detail)b.blur();
+  });
+  // 「図でとく」「式でとく」はパソコンのキーボードでも答えられる
+  document.addEventListener('keydown',function(e){
+    var c=e.keyCode,n=c>=48&&c<=57?c-48:c>=96&&c<=105?c-96:-1;
+    if(!S.lv||e.ctrlKey||e.metaKey||e.altKey)return;
+    var sym={'+':'＋','-':'−','*':'×','x':'×','/':'÷','=':'＝','(':'(',')':')'}[e.key];
+    if(S.lv===3&&!S.done&&sym){e.preventDefault();push(sym);return}
+    if(e.shiftKey)return;
+    if(c===13){if((e.target.nodeName!=='BUTTON'||e.target.getAttribute('data-f'))&&!e.repeat){e.preventDefault();check()}}
+    else if(S.done)return;
+    else if(n>=0){e.preventDefault();push(''+n)}
+    else if(c===8){e.preventDefault();del()}
+  },false);
+  draw();
+}
+var hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(function(){return {S:S}});
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
+})();
+</script>
+</body></html>
